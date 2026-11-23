@@ -800,6 +800,8 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 .rsheet.rfix{width:min(980px,94vw);height:min(840px,95vh)}
 @media(max-width:700px){.rsheet.rfix{width:94vw;height:min(640px,94vh)}}
 
+.revealrow.lg:empty{background:none!important;box-shadow:none!important;border-color:transparent!important}
+
 </style>
 <div id="app">
  <section id="menu">
@@ -1270,7 +1272,7 @@ function setupTable(names,o){
       felt.style.cssText=`left:${cx-S/2}px;right:auto;top:${cy-S/2}px;bottom:auto;width:${S}px;height:${S}px`;
       pos=[[cx,cy+S/2+36,'tl'],[cx+S/2+16,cy,'tl'],[cx,cy-S/2-54,'tb'],[cx-S/2-16,cy,'tr']];
       H=cy+S/2+36+56}
-    CATS.forEach((c,i)=>{const[x,y,side]=pos[i];c.side=side;c.el.style.left=o.shape==='round'?`calc(50% + ${x-cx}px)`:x+'px';c.el.style.top=y+'px';c.el.style.zIndex=Math.round(y);if(o.sw)c.el.style.setProperty('--sw',o.sw+'px');S.appendChild(c.el)});
+    CATS.forEach((c,i)=>{const[x,y,side]=pos[i];c.side=side;c.el.style.left=o.shape==='round'?`${(50+(x-cx)/W*100).toFixed(3)}%`:x+'px';c.el.style.top=y+'px';c.el.style.zIndex=Math.round(y);if(o.sw)c.el.style.setProperty('--sw',o.sw+'px');S.appendChild(c.el)});
     rg.style.setProperty('--rh',H+'px');rg.style.height=H+'px'}
   else{rg.style.height='';felt.style.cssText='';
   const pos=layoutBots(m,o.layout);
@@ -1307,7 +1309,7 @@ async function kk(){
   const cols=cfg?shuffleSeed(COLORS,cfg.seed):shuffle(COLORS),nm=cfg?[]:sesNames(6,[myName()]);
   const P=cfg?seatsG.map((s,g)=>({name:s.name,human:g===mi,seat:s})):[{name:myName(),human:true},...nm.map(n=>({name:n,human:false}))];
   const isBotP=p=>p.seat?p.seat.kind==='bot':!p.human;
-  const C=setupTable(Array.from({length:7},(_,k)=>P[(mi+k)%7].name),{shape:'round',mb:30,acc:'kupe',D:304,over:62,rx:32,sw:64,humans:cfg?[1,2,3,4,5,6].filter(k=>P[(mi+k)%7].seat.kind==='human'):[]});
+  const C=setupTable(Array.from({length:7},(_,k)=>P[(mi+k)%7].name),{shape:'round',mb:30,acc:'kupe',D:304,fit:440,over:62,rx:32,sw:64,humans:cfg?[1,2,3,4,5,6].filter(k=>P[(mi+k)%7].seat.kind==='human'):[]});
   window.HANDSC=.78;
   P.forEach((p,i)=>{p.i=i;p.color=cols[i];p.alive=true;p.hand=[];p.masum=false;p.revealed=false;p.susp=Array(7).fill(0);p.said={};p.cat=C[(i-mi+7)%7];if(p.seat)p.seat.cat=p.cat});
   const me=P[mi],katil=P.find(p=>p.color==='murdum');
