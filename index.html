@@ -1251,10 +1251,17 @@ function setupTable(names,o){
   const rg=$('#ring');rg.style.width='';rg.style.setProperty('--rh',(o.rh||800)+'px');rg.style.marginBottom=(o.mb||6)+'px';['ft','fb','fl'].forEach(k=>o[k]?rg.style.setProperty('--'+k,o[k]):rg.style.removeProperty('--'+k));
   const felt=$('#felt');felt.classList.remove('hex','round','sq','tint');
   if(o.shape){
-    const W=rg.clientWidth||380,cx=W/2,N=CATS.length;rg.style.width=W+'px';felt.classList.add(o.shape);let pos=[],H;
+    let W=rg.clientWidth||380,N=CATS.length,PD=0,PK=1;felt.classList.add(o.shape);let pos=[],H;
+    /* telefonda sahne ekrana sığsın diye küçültülür; masayı bu küçültmeye göre büyüt ki ekranı doldursun */
+    if(o.shape==='round'&&o.fit&&innerWidth<=640){
+      const hm=parseFloat(getComputedStyle($('#hand')).minHeight)||190,other=232+hm+(o.mb||6)-6,ov=o.over||48,bt=o.bot||54;
+      const tgt=(typeof vpH==='function'?vpH():innerHeight)-($('#table').getBoundingClientRect().top+scrollY)-2;
+      let Dd=o.D||300;for(let i=0;i<8;i++){PK=Math.max(.5,Math.min(1,tgt/(other+Dd+2*ov+54+bt)));Dd=Math.min((W-56)/PK,o.fit)}
+      PD=Dd;W=W/PK;rg.style.width=W+'px';rg.style.maxWidth='100%'}else{rg.style.width=W+'px';rg.style.maxWidth=''}
+    const cx=W/2;
     if(o.shape==='round'){
-      const D=Math.min(W-(o.D?60:124),o.D||300),R=D/2,RX=o.rx?W/2-o.rx:Math.min(R+18,W/2-46),RY=R+(o.over||48),cy=RY+54;
-      felt.style.cssText=`left:${cx-D/2}px;right:auto;top:${cy-D/2}px;bottom:auto;width:${D}px;height:${D}px`;
+      const D=PD||Math.min(W-(o.D?60:124),o.D||300),R=D/2,RX=o.rx?W/2-o.rx/PK:Math.min(R+18,W/2-46),RY=R+(o.over||48),cy=RY+54;
+      felt.style.cssText=`left:calc(50% - ${D/2}px);right:auto;top:${cy-D/2}px;bottom:auto;width:${D}px;height:${D}px`;
       for(let i=0;i<N;i++){const a=Math.PI/2-i*2*Math.PI/N,c=Math.cos(a),s=Math.sin(a);
         pos.push([cx+RX*c,cy+RY*s,i===0?'tl':c>.35?'tl':c<-.35?'tr':'tb'])}
       H=cy+RY+(o.bot||54)}
@@ -1263,7 +1270,7 @@ function setupTable(names,o){
       felt.style.cssText=`left:${cx-S/2}px;right:auto;top:${cy-S/2}px;bottom:auto;width:${S}px;height:${S}px`;
       pos=[[cx,cy+S/2+36,'tl'],[cx+S/2+16,cy,'tl'],[cx,cy-S/2-54,'tb'],[cx-S/2-16,cy,'tr']];
       H=cy+S/2+36+56}
-    CATS.forEach((c,i)=>{const[x,y,side]=pos[i];c.side=side;c.el.style.left=x+'px';c.el.style.top=y+'px';c.el.style.zIndex=Math.round(y);if(o.sw)c.el.style.setProperty('--sw',o.sw+'px');S.appendChild(c.el)});
+    CATS.forEach((c,i)=>{const[x,y,side]=pos[i];c.side=side;c.el.style.left=o.shape==='round'?`calc(50% + ${x-cx}px)`:x+'px';c.el.style.top=y+'px';c.el.style.zIndex=Math.round(y);if(o.sw)c.el.style.setProperty('--sw',o.sw+'px');S.appendChild(c.el)});
     rg.style.setProperty('--rh',H+'px');rg.style.height=H+'px'}
   else{rg.style.height='';felt.style.cssText='';
   const pos=layoutBots(m,o.layout);
@@ -1634,7 +1641,7 @@ async function bluff(n){
   const nm=cfg?[]:sesNames(n-1,[myName()]);
   const P=cfg?Array.from({length:n},(_,k)=>{const s=seatsG[(mi+k)%n];return{name:s.name,human:k===0,seat:s}}):[{name:myName(),human:true},...nm.map(x=>({name:x,human:false}))];
   const isBotP=p=>p.seat?p.seat.kind==='bot':!p.human,gidx=p=>(p.i+mi)%n;
-  const C=setupTable(P.map(p=>p.name),{shape:'round',mb:30,acc:'loko',D:326,over:60,rx:32,sw:64,humans:cfg?P.map((p,k)=>k).filter(k=>k>0&&P[k].seat.kind==='human'):[]});
+  const C=setupTable(P.map(p=>p.name),{shape:'round',mb:30,acc:'loko',D:326,fit:470,over:60,rx:32,sw:64,humans:cfg?P.map((p,k)=>k).filter(k=>k>0&&P[k].seat.kind==='human'):[]});
   if(P[0].seat)P.forEach((p,i)=>{p.seat.cat=C[i]});
   const rseed=r=>cfg?((cfg.seed^Math.imul(r,2654435761))>>>0):0;
   let seq=0;window.__blMoves=[];window.__blRes=null;
@@ -1855,7 +1862,7 @@ async function varmi(level){
   if(iWon){sfx('win');FX.confetti()}else sfx('bad');
   await banner(iWon?'Kazandın!':`${bot.name} kazandı`,{icon:iWon?'crown':'skull',bg:iWon?'var(--sari)':'var(--murdum)',fg:iWon?'#3a1a2a':'#fff',sub:iWon?`${bot.name}'in elini bitirdin`:'Elin bitti',ms:1600});
   window.__vmRes={w:winner.name,n:seq,sid:cfg?cfg.sid:null};const onlineGuest=cfg&&!isHost;
-  const res=await showResult({title:iWon?'Kazandın!':`${bot.name} kazandı`,sub:iWon?`${bot.name}'in elini bitirdin.`:'Elin önce bitti.',html:rcat(winner.cat)+sesTable([me.name,bot.name])+(onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''),buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
+  const res=await showResult({title:iWon?'Kazandın!':`${bot.name} kazandı`,sub:iWon?`${bot.name}'in elini bitirdin.`:'Elin önce bitti.',html:rcat(winner.cat)+(iWon?'':`<div class="cinfo" style="margin-top:6px">${bot.name}'in eli</div><div class="revealrow">${bot.hand.map(k=>`<div class="rc">${cimg(k)}</div>`).join('')}</div>`)+sesTable([me.name,bot.name])+(onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''),buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 
 /* ---------- Eşleştirme ---------- */
