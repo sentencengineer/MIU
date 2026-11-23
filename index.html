@@ -1251,7 +1251,7 @@ function setupTable(names,o){
   const rg=$('#ring');rg.style.width='';rg.style.setProperty('--rh',(o.rh||800)+'px');rg.style.marginBottom=(o.mb||6)+'px';['ft','fb','fl'].forEach(k=>o[k]?rg.style.setProperty('--'+k,o[k]):rg.style.removeProperty('--'+k));
   const felt=$('#felt');felt.classList.remove('hex','round','sq','tint');
   if(o.shape){
-    const W=rg.clientWidth||380,cx=W/2,N=CATS.length;felt.classList.add(o.shape);let pos=[],H;
+    const W=rg.clientWidth||380,cx=W/2,N=CATS.length;rg.style.width=W+'px';felt.classList.add(o.shape);let pos=[],H;
     if(o.shape==='round'){
       const D=Math.min(W-(o.D?60:124),o.D||300),R=D/2,RX=o.rx?W/2-o.rx:Math.min(R+18,W/2-46),RY=R+(o.over||48),cy=RY+54;
       felt.style.cssText=`left:${cx-D/2}px;right:auto;top:${cy-D/2}px;bottom:auto;width:${D}px;height:${D}px`;
