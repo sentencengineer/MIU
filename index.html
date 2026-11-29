@@ -2646,7 +2646,16 @@ bl:['Renk Blöfü','<ul><li>3–6 oyuncu. Her tur kartlar baştan dağıtılır,
 function openModal(title,html){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="rsheet" role="dialog" aria-label="${title}"><h3>${title}</h3><div class="rules">${html}</div><div class="row"><button class="gbtn p" id="mok">Tamam</button></div></div>`;
   const close=()=>{m.hidden=true;m.innerHTML=''};m.querySelector('#mok').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
 /* adım adım, GIF'li kurallar (olmayan oyunlarda eski yazılı kural açılır) */
-const STEPS={ ok:[
+const STEPS={ ab:[
+ ['rules/ab1.webp','Herkesin 2 saf + 2 hibrit kartı var. Bunlar senin gemilerin: 6×6 alana gizlice dizeceksin.'],
+ ['rules/ab2.webp','Bir kart seç, Çevir ile 90° döndür. Sarı kareler kartın konabileceği yerleri gösterir; gemiler yan yana ya da köşe köşe değemez.'],
+ ['rules/ab3.webp','Kartı tahtaya sürükleyip bırak (ya da sarı bir kareye dokun). Dört gemiyi de aynı şekilde yerleştir.'],
+ ['rules/ab4.webp','Hepsi yerleşince Hazır\'a bas, savaş başlar.'],
+ ['rules/ab5.webp','Elinde hep 2 saf + 2 hibrit kart olur. Sıran sürerken Yenile ile tüm eli değiştirebilirsin (oyun boyunca 2 hak).'],
+ ['rules/ab6.webp','Kartı rakibin tahtasına sürükle. Gemi var ama renk tutmadıysa o karenin gerçek rengi açılır.'],
+ ['rules/ab7.webp','Gerçek rengi bildin mi o renkteki yarıyı oraya at: kare kırmızı pati olur.'],
+ ['rules/ab8.webp','Geminin iki karesi de kırmızı pati olunca gemi batar ve kırmızı çarpıya döner. 4 gemiyi önce batıran kazanır!']
+ ], ok:[
  ['rules/ok1.webp','Herkesin elinde 4 kart var. Ortada kapalı deste, yanında da en son atılan açık kart duruyor.'],
  ['rules/ok2.webp','Sıran gelince desteden bir kart çek ya da açık kartı kap. Elinde 5 kart olur.'],
  ['rules/ok3.webp','Sonra işine en az yarayan kartı masaya at, yine 4 kartla kalırsın.'],
