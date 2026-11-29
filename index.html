@@ -802,6 +802,37 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 
 .revealrow.lg:empty{background:none!important;box-shadow:none!important;border-color:transparent!important}
 
+[data-w="ab"]{--bg:#081a2c;--wall:#0f3252;--felt:#2d7aa8;--felt2:#1c4f74;--glow:var(--mavi);--acc:var(--turuncu);--sky:linear-gradient(#071a30,#2a6b96 75%,#9bd0e6 140%)}
+[data-w="ab"]{--bg:#2a6f9c;--wall:#4aa6d4;--w1:#4aa6d4;--w2:#3a92c0;--felt:#5bbbe6;--felt2:#2d82b8;--sky:linear-gradient(#245f8e,#8fd4f0 70%,#f2cf5b 150%);--fl1:#d9b27a;--fl2:#c79f68;--rug:#e0704f}
+#stage[data-m=ab] #prompt{box-sizing:border-box;min-height:70px}
+/* Amiral Battı */
+.abwrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.abinfo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:26px}
+.abrow{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.abcol{display:flex;flex-direction:column;align-items:center}
+.abtl{font-weight:700;font-size:12px;color:#fbf1dc;opacity:.9;margin-bottom:4px;text-align:center;text-shadow:0 1px 2px #0006}
+.abbd{position:relative;background:rgba(8,28,48,.38);border-radius:8px;box-shadow:0 0 0 3px rgba(251,241,220,.55)}
+.abbd .abc{position:absolute;width:var(--cw);height:var(--cw);border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.2);cursor:default}
+.abbd.tap .abc{cursor:pointer}
+.abbd .abc.hot{background:rgba(242,207,91,.62);box-shadow:inset 0 0 0 2px #f2cf5b}
+.abbd .abc.anc{box-shadow:inset 0 0 0 3px #fff;background:rgba(255,255,255,.5)}
+.abships,.abmarks,.abghost{position:absolute;inset:0;pointer-events:none}
+.abship{position:absolute}
+.abship img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot));width:var(--cw);height:calc(var(--cw)*2 + var(--g));border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.abghost .abship{opacity:.85;filter:drop-shadow(0 0 6px #fff);animation:abg .8s ease-in-out infinite alternate}
+@keyframes abg{from{transform:scale(1)}to{transform:scale(1.04)}}
+.mk{position:absolute;width:var(--cw);height:var(--cw);display:flex;align-items:center;justify-content:center}
+.mk svg{width:88%;height:88%;stroke:rgba(40,20,30,.55);stroke-width:.8}
+.mk.m1::after{content:'';width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.6)}
+.mk.m2 svg{fill:var(--pc,#fff);position:relative}.mk.m2::before{content:'';position:absolute;inset:6%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(40,20,30,.25)}.mk.m2 svg{width:74%;height:74%}.mk.m3 svg{fill:#f2cf5b}.mk.m4 svg{fill:#e0383b;stroke:#fff;stroke-width:1.1}
+.mk.pop svg{animation:abpop .5s cubic-bezier(.2,1.7,.4,1)}.mk.pop.m1::after{animation:abpop .4s ease-out}
+@keyframes abpop{0%{transform:scale(.1) rotate(-35deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.abbd.mini{box-shadow:0 0 0 2px rgba(251,241,220,.5)}
+.abbd.mini .abc{border-radius:1px}
+@media(min-width:700px){.abwrap{padding-top:30px}}
+@media(min-width:700px){.abinfo{margin-top:26px}}
+#hand .hc img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+
 </style>
 <div id="app">
  <section id="menu">
@@ -1185,6 +1216,7 @@ const MUSIC=(()=>{
     gozlem:{t:80,sw:0,ch:[[65,69,72,76],[64,67,71,74],[62,65,69,72],[60,64,67,71]],bass:[1,0,0,0,0,0,0,0],comp:[0,0,0,0,1,0,0,0],pad:1,lead:'box',sc:[72,74,76,79,81,84],dn:.3,bv:'sine'},
     fut:{t:96,sw:.1,ch:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],bass:[1,0,0,1,0,0,1,0],comp:[0,0,1,0,0,1,0,0],pad:1,lead:'pluck',sc:[72,76,79,81,84,88],dn:.35,bv:'triangle',hat:1},
     rd:{t:88,sw:.08,ch:[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,56,59,62]],bass:[1,0,0,0,1,0,0,1],comp:[0,0,1,0,0,1,0,0],pad:1,lead:'pluck',sc:[69,72,76,79,81,84],dn:.38,bv:'triangle',hat:1},
+    ab:{t:84,sw:.12,ch:[[55,59,62,66],[52,55,59,62],[57,60,64,67],[50,54,57,61]],bass:[1,0,0,1,0,0,1,0],comp:[0,0,1,0,0,0,1,0],pad:1,lead:'pluck',sc:[67,71,74,76,79,83],dn:.34,bv:'triangle',hat:0},
     loko:{t:116,sw:0,ch:[[57,60,64],[57,60,64],[53,57,60],[55,59,62]],bass:[1,0,1,1,0,1,0,1],comp:[0,0,1,0,0,1,0,0],pad:0,lead:'pluck',sc:[69,72,74,75,76,79,81],dn:.45,bv:'triangle',hat:1}
   };
   function inst(k,f,t,d,v){if(f<20)return;try{const a=AC,o=a.createOscillator(),g=a.createGain();
@@ -2077,6 +2109,287 @@ async function rdort(){
   if(res==='again'&&cfg)netNext();
   return res}
 
+/* ---------- Amiral Battı (Kedi Donanması): gemiler = kartlar ---------- */
+const ABN=6,ABG=3,ABS=36;
+const abXY=i=>[i%ABN,(i/ABN)|0];
+const abAdj=(a,b)=>{if(a<0||b<0||a>=ABS||b>=ABS)return false;const[ax,ay]=abXY(a),[bx,by]=abXY(b);return Math.abs(ax-bx)+Math.abs(ay-by)===1};
+const abNb=i=>{const[x,y]=abXY(i),r=[];if(x>0)r.push(i-1);if(x<ABN-1)r.push(i+1);if(y>0)r.push(i-ABN);if(y<ABN-1)r.push(i+ABN);return r};
+const abNb8=i=>{const[x,y]=abXY(i),r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<ABN&&ny<ABN)r.push(ny*ABN+nx)}return r};
+const abCI=c=>COLORS.indexOf(c);
+/* dizilim: ships[{k,a,b}] (k.cols[0] a karesinde, cols[1] b karesinde); own[kare]=gemi no; st[kare]: 0 sağlam, 1 beyaz, 2 sarı */
+function abLay(){return{ships:[],own:Array(ABS).fill(-1),st:Array(ABS).fill(0)}}
+function abRebuild(L){L.own.fill(-1);L.ships.forEach((s,i)=>{L.own[s.a]=i;L.own[s.b]=i})}
+function abCan(L,a,b){
+  if(!abAdj(a,b))return false;
+  for(const c of [a,b]){if(L.own[c]>=0)return false;for(const n of abNb8(c)){if(n===a||n===b)continue;if(L.own[n]>=0)return false}}
+  return true}
+function abPut(L,k,a,b){L.ships.push({k,a,b});abRebuild(L)}
+function abCol(L,c){const s=L.ships[L.own[c]];return c===s.a?s.k.cols[0]:s.k.cols[1]}
+function abRandom(cards,rf){const r=rf||Math.random;const L=abLay();
+  for(let t=0;t<400&&L.ships.length<cards.length;t++){const k=cards[L.ships.length],a=Math.floor(r()*ABS),nb=abNb(a),b=nb[Math.floor(r()*nb.length)];if(abCan(L,a,b))abPut(L,k,a,b)}
+  if(L.ships.length<cards.length)return abRandom(cards,rf);return L}
+/* bir saldırı: cells=[a,b], cols=[renk1,renk2]; m: 0 boş, 1 beyaz, 2 sarı */
+function abHit(L,cells,cols){
+  const m=[0,0],rc=[null,null];
+  cells.forEach((c,i)=>{if(L.own[c]<0){m[i]=0;return}
+    if(L.st[c]===2){m[i]=2;return}
+    if(abCol(L,c)===cols[i]){L.st[c]=2;m[i]=2}else{L.st[c]=1;m[i]=1;rc[i]=abCol(L,c)}});
+  const sunk=[];L.ships.forEach(s=>{if(!s.sunk&&L.st[s.a]===2&&L.st[s.b]===2){s.sunk=true;sunk.push([s.a,s.b])}});
+  return{m,sunk,rc}}
+/* işaretler: 0 bilinmiyor, 1 ıska, 2 beyaz, 3 sarı, 4 kırmızı */
+function abApply(M,cells,m,sunk,rc,MC){
+  if(MC)cells.forEach((c,i)=>{if(rc&&rc[i])MC[c]=rc[i]});
+  cells.forEach((c,i)=>{const v=m[i];if(v===0){if(M[c]===0)M[c]=1}else if(v===1){if(M[c]<3)M[c]=2}else if(v===2){if(M[c]<4)M[c]=3}});
+  sunk.forEach(([a,b])=>{M[a]=4;M[b]=4})}
+const abEncRes=(m,sunk,rc)=>({u:m[0]+3*m[1]+9*((rc&&rc[0]?abCI(rc[0]):0)*7+(rc&&rc[1]?abCI(rc[1]):0)),c:(sunk[0]?1+sunk[0][0]*ABS+sunk[0][1]:0)+1297*(sunk[1]?1+sunk[1][0]*ABS+sunk[1][1]:0),r:0});
+function abDecRes(g){const u=g.u|0,c=g.c|0;if(u<0||u>=441||c<0||c>=1297*1297)return null;
+  const m=[u%3,((u/3)|0)%3],q=(u/9)|0,rc=[m[0]===1?COLORS[(q/7)|0]:null,m[1]===1?COLORS[q%7]:null],s=[];[c%1297,(c/1297)|0].forEach(v=>{if(v>0){v--;const a=(v/ABS)|0,b=v%ABS;if(a<ABS&&b<ABS&&abAdj(a,b))s.push([a,b])}});return{m,sunk:s,rc}}
+const abFnv=a=>{let h=0x811c9dc5;a.forEach(x=>{for(let i=0;i<4;i++){h^=(x>>>(i*8))&255;h=Math.imul(h,16777619)>>>0}});return h>>>0};
+const abEncShips=L=>L.ships.map(s=>s.a+ABS*s.b+ABS*ABS*(abCI(s.k.cols[0])*7+abCI(s.k.cols[1])));
+function abDecShips(arr){
+  const L=abLay();if(arr.length!==4)return null;
+  for(const v of arr){if(v<0||v>=ABS*ABS*49)return null;const a=v%ABS,b=((v/ABS)|0)%ABS,cc=(v/(ABS*ABS))|0,c0=COLORS[(cc/7)|0],c1=COLORS[cc%7];
+    if(!c0||!c1||!abCan(L,a,b))return null;abPut(L,{cols:[c0,c1],kind:c0===c1?'pure':'hyb'},a,b)}
+  const np=L.ships.filter(s=>s.k.kind==='pure').length;return np===2?L:null}
+/* ---------- bot / otomatik: bilgiye göre en iyi kart + yer ---------- */
+function abKnow(){return{ex:Array.from({length:ABS},()=>new Set()),kc:{}}}
+function abLearn(K,cells,cols,m,rc){cells.forEach((c,i)=>{if(m[i]===1){K.ex[c].add(cols[i]);if(rc&&rc[i])K.kc[c]=rc[i]}else if(m[i]===2)K.kc[c]=cols[i]})}
+function abBotMove(M,K,hand,rf){
+  const r=rf||Math.random;let best=null,bs=-1e9;
+  const shipLike=c=>M[c]===2||M[c]===3;
+  const partnerCands=n=>abNb(n).filter(x=>M[x]===0);
+  const hasPartner=n=>abNb(n).some(x=>shipLike(x));
+  const val=(c,col)=>{const v=M[c];
+    if(v===0){let p=.2;
+      for(const n of abNb(c)){if(M[n]===4)p=.02;if(shipLike(n)){if(hasPartner(n))p=Math.min(p,.02);else p=Math.max(p,.5/partnerCands(n).length+.2)}}
+      return p+.02}
+    if(v===2){if(K.kc[c])return K.kc[c]===col?1.1:-.05;const left=7-K.ex[c].size;return K.ex[c].has(col)?-.05:.9/left+.15}
+    if(v===1)return -.02;return v===3?-.05:-.1};
+  for(const k of hand)for(let a=0;a<ABS;a++)for(const b of abNb(a)){
+    const s=val(a,k.cols[0])+val(b,k.cols[1])+r()*.06;
+    if(s>bs){bs=s;best={k,a,b}}}
+  return best}
+
+async function amiral(){
+  SPEED=1;
+  const cfg=(NETL.cur&&NETL.cur.game==='ab')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
+  if(cfg)cfg.live=seats;
+  const mi=Math.max(0,seats.findIndex(x=>x.local)),oi=1-mi,WIDE=window.innerWidth>=700;
+  if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  const RW=($('#ring').clientWidth||388);
+  let FT=150,cw,cwm,RH,feltH;
+  if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(36,Math.min(66,(feltH-150-5*ABG)/ABN)));cwm=Math.max(14,Math.floor(cw*.38))}
+  else{cw=Math.floor(Math.min(50,(RW-28-5*ABG)/ABN));cwm=14;feltH=ABN*cw+5*ABG+ABN*cwm+5*2+150;RH=FT+feltH+118}
+  const C=setupTable([seats[mi].name,seats[oi].name],{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:seats[oi].kind==='human'?[1]:[]});
+  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
+  window.HANDSC=WIDE?1:.8;
+  const me=seats[mi],opp=seats[oi];me.cat=C[0];opp.cat=C[1];
+  const CU=new Map(mkDeck().map(k=>[k.uid,k])),sd=cfg?cfg.seed:((Math.random()*4294967296)>>>0);
+  window.__abMoves=[];window.__abRes=null;window.__abCheat=false;
+
+  /* ---- tahta çizimi ---- */
+  const PAW='<svg viewBox="0 0 24 24"><path d="M12 11.2c-3.1 0-6.3 3.3-6.3 6.1 0 2.1 1.5 3.2 3.2 3.2 1.2 0 2-.6 3.1-.6s1.9.6 3.1.6c1.7 0 3.2-1.1 3.2-3.2 0-2.8-3.2-6.1-6.3-6.1z"/><ellipse cx="4.5" cy="10.6" rx="2" ry="2.8" transform="rotate(-22 4.5 10.6)"/><ellipse cx="8.9" cy="5.3" rx="2.2" ry="3" transform="rotate(-7 8.9 5.3)"/><ellipse cx="15.1" cy="5.3" rx="2.2" ry="3" transform="rotate(7 15.1 5.3)"/><ellipse cx="19.5" cy="10.6" rx="2" ry="2.8" transform="rotate(22 19.5 10.6)"/></svg>';
+  const abSec=(a,r)=>{const[x,y]=abXY(a),d=[[0,1],[-1,0],[0,-1],[1,0]][r],nx=x+d[0],ny=y+d[1];return nx<0||ny<0||nx>=ABN||ny>=ABN?-1:ny*ABN+nx};
+  /* kartı ekranda sürükleyip bırakma: kartın tamamı baz, ortası iki karenin arasına oturur */
+  let lastDrag=0;
+  const cellsAt=(B,x,y,rot)=>{const r=B.el.getBoundingClientRect(),sc=r.width/B.el.offsetWidth,st=B.c+B.g,u=(x-r.left)/sc/st,v=(y-r.top)/sc/st;
+    if(u<-1||v<-1||u>ABN+1||v>ABN+1)return null;const cl=(n,m)=>Math.max(0,Math.min(m,n));let p,q;
+    if(rot%2===0){const col=cl(Math.floor(u),ABN-1),top=cl(Math.round(v)-1,ABN-2);p=[col,top];q=[col,top+1]}
+    else{const row=cl(Math.floor(v),ABN-1),left=cl(Math.round(u)-1,ABN-2);p=[left,row];q=[left+1,row]}
+    const I=z=>z[1]*ABN+z[0];/* rot0: a üstte; rot1: a sağda; rot2: a altta; rot3: a solda */
+    return rot===0||rot===3?[I(p),I(q)]:[I(q),I(p)]};
+  function dragHand(o){
+    handEls.forEach((el,uid)=>{const k=CU.get(uid);if(!k)return;el.style.touchAction='none';el.ondragstart=e=>e.preventDefault();el.querySelectorAll('img').forEach(i=>{i.draggable=false});
+      el.addEventListener('pointerdown',e=>{if(e.button>0||!o.B())return;const x0=e.clientX,y0=e.clientY,touch=e.pointerType==='touch';let fl=null,cur=null,B=o.B();
+        const mv=ev=>{
+          if(!fl){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;o.pick(k);el.classList.add('picked');el.style.opacity='.35';
+            const sc=B.el.getBoundingClientRect().width/B.el.offsetWidth;fl=document.createElement('img');fl.src=k.img;
+            fl.style.cssText=`position:fixed;z-index:80;pointer-events:none;width:${B.c*sc}px;height:${(2*B.c+B.g)*sc}px;transform:translate(-50%,-50%) rotate(${o.rot()*90}deg);border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.45);opacity:.92`;document.body.appendChild(fl)}
+          const px=ev.clientX,py=ev.clientY-(touch?46:0);fl.style.left=px+'px';fl.style.top=py+'px';
+          const c=cellsAt(B,px,py,o.rot());cur=c&&o.valid(c[0],c[1])?c:null;B.ghost(cur?k:null,cur?cur[0]:0,cur?cur[1]:0)};
+        const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+          if(!fl)return;fl.remove();lastDrag=Date.now();B.ghost(null);if(cur)o.drop(cur[0],cur[1]);else o.cancel()};
+        window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)})})}
+  const showRot=(k,r)=>{const e=handEls.get(k.uid);if(!e)return;e.classList.add('picked');const im=e.querySelector('img');if(im)im.style.transform='rotate('+(r*90)+'deg)'+(r%2?' scale(.78)':'')};
+  function shipEl(k,a,b,c,g){const[ax,ay]=abXY(a),[bx,by]=abXY(b),x0=Math.min(ax,bx),y0=Math.min(ay,by),sx=Math.abs(ax-bx)+1,sy=Math.abs(ay-by)+1;
+    const rot=bx===ax?(by>ay?0:180):(bx>ax?270:90),d=document.createElement('div');d.className='abship';
+    d.style.cssText=`left:${x0*(c+g)}px;top:${y0*(c+g)}px;width:${sx*c+(sx-1)*g}px;height:${sy*c+(sy-1)*g}px;--rot:${rot}deg;--cw:${c}px;--g:${g}px`;
+    d.innerHTML=`<img src="${k.img}" alt="${cardName(k)}">`;return d}
+  function mkBoard(el,c,g,mini){
+    el.className='abbd'+(mini?' mini':'');el.style.cssText=`--cw:${c}px;--g:${g}px;width:${ABN*c+(ABN-1)*g}px;height:${ABN*c+(ABN-1)*g}px`;el.innerHTML='';
+    const B={el,c,g,cells:[],prev:Array(ABS).fill(0),tap:null};
+    for(let i=0;i<ABS;i++){const[x,y]=abXY(i),b=document.createElement('button');b.className='abc';b.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px`;b.setAttribute('aria-label',`Kare ${x+1}-${y+1}`);b.onclick=()=>{if(B.tap)B.tap(i)};b.onmouseenter=()=>{if(B.hover)B.hover(i)};b.onmouseleave=()=>{if(B.hover)B.hover(-1)};el.appendChild(b);B.cells.push(b)}
+    B.sl=document.createElement('div');B.sl.className='abships';B.gl=document.createElement('div');B.gl.className='abghost';B.ml=document.createElement('div');B.ml.className='abmarks';
+    el.append(B.sl,B.gl,B.ml);
+    B.ships=L=>{B.sl.innerHTML='';if(L)L.ships.forEach(s=>B.sl.appendChild(shipEl(s.k,s.a,s.b,c,g)))};
+    B.ghost=(k,a,b)=>{B.gl.innerHTML='';if(k)B.gl.appendChild(shipEl(k,a,b,c,g))};
+    B.mark=(M,anim,MC)=>{B.ml.innerHTML='';M.forEach((v,i)=>{if(!v)return;const[x,y]=abXY(i),d=document.createElement('div');d.className='mk m'+v+(anim&&B.prev[i]!==v?' pop':'');d.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px;transform:rotate(${((i*37)%41)-20}deg)`;d.innerHTML=v>1?PAW:'';if(v===2&&MC&&MC[i])d.style.setProperty('--pc',CH[MC[i]]);B.ml.appendChild(d)});B.prev=M.slice()};
+    B.hot=(set,anc)=>B.cells.forEach((b,i)=>{b.classList.toggle('hot',!!set&&set.has(i));b.classList.toggle('anc',i===anc)});
+    B.on=f=>{B.tap=f;el.classList.toggle('tap',!!f)};
+    return B}
+  setCenter(`<div class="abwrap"><div class="abinfo" id="abi"></div><div class="abrow"><div class="abcol"><div class="abtl" id="abt1">Senin tahtan</div><div id="abm"></div></div><div class="abcol side"><div class="abtl" id="abt2"></div><div id="abs"></div></div></div></div>`);
+  let mainB=mkBoard($('#abm'),cw,ABG,false),sideB=mkBoard($('#abs'),cwm,2,true);
+  $('#abs').parentElement.hidden=true;
+
+  const abInfo=(...c)=>{const e=$('#abi');if(e)e.innerHTML=c.map(x=>chip(x)).join('')};
+  const dock=(h)=>{const e=$('#abi');if(e)e.innerHTML=h};
+  /* ---- gizli kendi gemilerim: 2 saf + 2 hibrit (yerel rastgele, rakip bilmez) ---- */
+  const pool=shuffle(mkDeck());
+  const myCards=[...pool.filter(k=>k.kind==='pure').slice(0,2),...pool.filter(k=>k.kind==='hyb').slice(0,2)];
+  window.__ab={seats,myCards};
+
+  /* ---- yerleştirme ---- */
+  async function placement(){
+    const L=abLay();mainB.ships(L);mainB.mark(Array(ABS).fill(0));
+    $('#abt1').textContent='Gemilerini yerleştir';
+    return ask(done=>{
+      let sel=null,rot=0;const tray=()=>myCards.filter(k=>!L.ships.some(s=>s.k===k));
+      const pairAt=i=>{const j=abSec(i,rot);if(j>=0&&abCan(L,i,j))return[i,j];const f=abSec(i,(rot+2)%4);if(f>=0&&abCan(L,f,i))return[f,i];return null};
+      const hotUpd=()=>{const hs=new Set();if(sel)for(let i=0;i<ABS;i++){const j=abSec(i,rot);if(j>=0&&abCan(L,i,j)){hs.add(i);hs.add(j)}}mainB.hot(hs,-1)};
+      const flip=()=>{if(!sel)return;rot=(rot+1)%4;sfx('flip');refresh()};
+      const refresh=()=>{
+        const t=tray();mainB.ships(L);mainB.ghost(null);
+        hotUpd();
+        showHand(t,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
+        dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}hotUpd()},rot:()=>rot,valid:(a,b)=>abCan(L,a,b),drop:(a,b)=>{abPut(L,sel,a,b);sel=null;rot=0;sfx('put');refresh()},cancel:()=>refresh()});
+        if(sel)showRot(sel,rot);
+        dock(chip(sel?'Kartı sürükle ya da tahtada bir kare seç · <b>Çevir</b> ile yönü değiştir':t.length?'Bir kartı tahtaya sürükle ya da seç':'Hazırsan <b>Hazır</b>\'a bas')+chip('Yerleşen <b>'+L.ships.length+'/4</b>'));
+        btns([...(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[]),{id:'rnd',label:'Rastgele',kind:'n'},...(L.ships.length?[{id:'clr',label:'Temizle',kind:'n'}]:[]),...(L.ships.length===4?[{id:'ok',label:'Hazır',kind:'p',pulse:1}]:[])],id=>{
+          if(id==='rot')flip();
+          else if(id==='rnd'){const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);sel=null;rot=0;sfx('deal');refresh()}
+          else if(id==='clr'){L.ships=[];abRebuild(L);sel=null;rot=0;refresh()}
+          else if(id==='ok'){mainB.on(null);mainB.hover=null;mainB.hot(null);mainB.ghost(null);done(L)}})};
+      mainB.hover=i=>{const p=sel&&i>=0?pairAt(i):null;if(!p){mainB.ghost(null);return}mainB.ghost(sel,p[0],p[1])};
+      mainB.on(i=>{
+        if(L.own[i]>=0){L.ships.splice(L.own[i],1);abRebuild(L);sel=null;rot=0;sfx('tap');refresh();return}
+        if(!sel)return;
+        const p=pairAt(i);if(p){abPut(L,sel,p[0],p[1]);sel=null;rot=0;sfx('put');refresh();return}
+        sfx('bad')});
+      refresh();
+      if(AUTO()){const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);setTimeout(()=>done(L),5)}})}
+
+  window.__abBoards=()=>({mainB,sideB});
+  await banner('Amiral Battı',{icon:'bolt',bg:'var(--mavi)',fg:'#fff',sub:`${opp.name} ile karşı karşıyasın · gemilerin kartlar`,ms:1300});
+  const Lme=await placement();
+  if(!(Lme&&Lme.ships.length===4))return'menu';
+  const salt=(Math.random()*4294967296)>>>0,commit=abFnv([...abEncShips(Lme),salt]);
+  let seq=2,oppLeft=false,oppCommit=null;
+  /* rakibin dizilimi: çevrimdışıysa bot kendi dizer, çevrimiçiyse gizli */
+  let Lopp=null;if(!cfg){const bp=shuffle(mkDeck());Lopp=abRandom([...bp.filter(k=>k.kind==='pure').slice(0,2),...bp.filter(k=>k.kind==='hyb').slice(0,2)])}
+  if(cfg){
+    dock(chip('Rakip hazırlanıyor…'));btns([]);
+    netSend(mi,{u:commit|0,c:0,r:0});
+    const got=await NETL.wait(oi,opp.peer);if(got._bot)oppLeft=true;else oppCommit=got.u>>>0}
+  /* ---- savaş durumu ---- */
+  const Mown=Array(ABS).fill(0),Menemy=Array(ABS).fill(0),MCe=Array(ABS).fill(null),MCo=Array(ABS).fill(null),Kme=abKnow(),Kbot=abKnow();
+  const dk=[null,null],hands=[[],[]],used=[0,0];
+  const draw=s=>{if(!dk[s]||!dk[s].length){dk[s]=shuffleSeed(mkDeck(),(sd^(0x1234+s*977+used[s]))>>>0);used[s]++}return dk[s].pop()};
+  [0,1].forEach(s=>{for(let i=0;i<4;i++)hands[s].push(draw(s))});
+  let turn=cfg?cfg.start:(Math.random()<.5?0:1);
+  let oppSunk=0,meSunk=0;const attLog=[];
+  const sunkTxt=()=>abInfo('Senin gemilerin: <b>'+(4-meSunk)+'/4</b>','Rakibin: <b>'+(4-oppSunk)+'/4</b>');
+  $('#abt1').textContent=opp.name+' tahtası';$('#abt2').textContent='Senin tahtan';$('#abs').parentElement.hidden=false;
+  mainB=mkBoard($('#abm'),cw,ABG,false);sideB=mkBoard($('#abs'),cwm,2,true);
+  mainB.mark(Menemy);sideB.ships(Lme);sideB.mark(Mown);
+  const paint=()=>{me.cat.sub(sesStar(me.name)+' · '+(4-meSunk)+' gemi');opp.cat.sub(sesStar(opp.name)+' · '+(4-oppSunk)+' gemi')};
+  paint();sunkTxt();
+  const sfxFor=(m,sunk)=>{if(sunk.length){sfx('ding')}else if(m.includes(2)){sfx('good')}else if(m.includes(1)){sfx('flip')}else sfx('tap')};
+  const MARKS_DELAY=()=>sleep(T(500));
+  /* kullanıcı saldırısı */
+  function pickAttack(){
+    const hand=hands[mi];
+    return ask(done=>{
+      let sel=null,rot=0;
+      const flip=()=>{if(!sel)return;rot=(rot+1)%4;sfx('flip');refresh()};
+      const refresh=()=>{
+        mainB.ghost(null);
+        showHand(hand,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
+        dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}},rot:()=>rot,valid:()=>true,drop:(a,b)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a,b})},cancel:()=>refresh()});
+        if(sel)showRot(sel,rot);
+        dock(chip(!sel?'Saldırı için bir kartı rakip tahtasına sürükle':'Kartı sürükle ya da rakip tahtasında bir kare seç · <b>Çevir</b> ile yönü değiştir')+chip('Sıra <b>sende</b>')+chip('Rakip <b>'+(4-oppSunk)+'/4</b>'));
+        btns(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[],id=>{if(id==='rot')flip()})};
+      mainB.hover=i=>{if(!sel||i<0){mainB.ghost(null);return}const j=abSec(i,rot);if(j<0){mainB.ghost(null);return}mainB.ghost(sel,i,j)};
+      mainB.on(i=>{if(!sel)return;const j=abSec(i,rot);if(j<0){sfx('bad');return}
+        mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a:i,b:j})});
+      refresh();
+      if(AUTO()){const mv=abBotMove(Menemy,Kme,hand);setTimeout(()=>{mainB.on(null);mainB.hover=null;done(mv)},5)}})}
+  /* ana döngü */
+  let winner=null;
+  while(!winner&&!oppLeft){
+    const att=turn===mi;paint();actOnly((att?me:opp).cat);
+    let cells,cols,k,res;
+    if(att){
+      showHand(hands[mi],{ok:()=>true,onClick:()=>{}});
+      const mv=await pickAttack();k=mv.k;cells=[mv.a,mv.b];cols=[k.cols[0],k.cols[1]];
+      if(cfg){netSend(seq,{u:k.uid,c:mv.a+ABS*mv.b,r:0});
+        const got=await NETL.wait(seq+1,opp.peer);if(got._bot){oppLeft=true;break}
+        res=abDecRes(got);if(!res)res={m:[0,0],sunk:[],rc:[null,null]};
+        seq+=2}
+      else res=abHit(Lopp,cells,cols);
+      const kk=hands[mi].indexOf(k);hands[mi].splice(kk,1);hands[mi].push(draw(mi));
+      /* kart rakip tahtasında bir an görünür */
+      mainB.ghost(k,cells[0],cells[1]);await sleep(T(550));mainB.ghost(null);
+      abApply(Menemy,cells,res.m,res.sunk,res.rc,MCe);abLearn(Kme,cells,cols,res.m,res.rc);
+      mainB.mark(Menemy,true,MCe);sfxFor(res.m,res.sunk);
+      if(res.sunk.length){oppSunk+=res.sunk.length;shake();opp.cat.mood('sad',900);me.cat.mood('happy',900)}
+      else if(res.m.includes(2)){opp.cat.mood('shock',700);me.cat.mood('happy',700)}
+      else if(res.m.includes(1))me.cat.mood('think',700);
+      attLog.push({att:mi,cells,cols,m:res.m,sunk:res.sunk,rc:res.rc});window.__abMoves.push(['me',cells.join(','),res.m.join('')]);
+      paint();sunkTxt();await sleep(T(900));
+      if(oppSunk>=4)winner=me;
+    }else{
+      dock(chip('Sıra <b>'+opp.name+'</b> kartında…')+chip('Senin gemilerin <b>'+(4-meSunk)+'/4</b>'));btns([]);
+      opp.cat.mood('think',700);
+      let a,b;
+      if(cfg){
+        const got=await NETL.wait(seq,opp.peer);if(got._bot){oppLeft=true;break}
+        k=CU.get(got.u|0);const x=got.c|0;a=x%ABS;b=((x/ABS)|0);
+        if(!k||b>=ABS||!abAdj(a,b)){/* geçersiz hamle */window.__abCheat=true;k=hands[oi][0];a=0;b=1}
+        else if(!hands[oi].some(h=>h.uid===k.uid)){window.__abCheat=true}
+        cells=[a,b];cols=[k.cols[0],k.cols[1]];
+        res=abHit(Lme,cells,cols);netSend(seq+1,abEncRes(res.m,res.sunk,res.rc));seq+=2}
+      else{await sleep(T(900));const mv=abBotMove(Mown,Kbot,hands[oi]);k=mv.k;a=mv.a;b=mv.b;cells=[a,b];cols=[k.cols[0],k.cols[1]];res=abHit(Lme,cells,cols)}
+      const kk=hands[oi].findIndex(h=>h.uid===k.uid);if(kk>=0)hands[oi].splice(kk,1);hands[oi].push(draw(oi));
+      sideB.ghost(k,cells[0],cells[1]);opp.cat.look&&opp.cat.look(sideB.el);await sleep(T(650));sideB.ghost(null);
+      abApply(Mown,cells,res.m,res.sunk,res.rc,MCo);abLearn(Kbot,cells,cols,res.m,res.rc);
+      sideB.mark(Mown,true,MCo);sfxFor(res.m,res.sunk);
+      if(res.sunk.length){meSunk+=res.sunk.length;shake();me.cat.mood('sad',900);opp.cat.mood('happy',900)}
+      else if(res.m.includes(2)){me.cat.mood('shock',700);opp.cat.mood('happy',700)}
+      attLog.push({att:oi,cells,cols,m:res.m,sunk:res.sunk,rc:res.rc});window.__abMoves.push(['opp',cells.join(','),res.m.join('')]);
+      paint();sunkTxt();await sleep(T(900));
+      if(meSunk>=4)winner=opp}
+    turn=1-turn}
+  actOnly(null);btns([]);mainB.on(null);mainB.hot(null);
+  /* ---- açılış: dizilimler ortaya çıkar, dürüstlük denetimi ---- */
+  let cheat=window.__abCheat?'Rakip geçersiz bir hamle gönderdi.':'';
+  if(cfg&&!oppLeft){
+    const send=3,mine=abEncShips(Lme);
+    const part=[[mine[0],mine[1]],[mine[2],mine[3]],[salt|0,0]];
+    let oppArr=[],oppSalt=0,ok=true;
+    for(const s of [0,1]){
+      if(s===mi){for(let j=0;j<send;j++){netSend(seq,{u:part[j][0],c:part[j][1],r:0});seq++}}
+      else{for(let j=0;j<send;j++){const got=await NETL.wait(seq,opp.peer);seq++;if(got._bot){ok=false;break}
+          if(j<2)oppArr.push(got.u,got.c);else oppSalt=got.u|0}}}
+    if(ok){
+      const Lr=abDecShips(oppArr);
+      if(!Lr||abFnv([...oppArr,oppSalt>>>0])!==oppCommit)cheat='Rakibin gemi dizilimi başta bildirdiğiyle uyuşmuyor.';
+      else{
+        const Lt=abDecShips(oppArr);attLog.filter(x=>x.att===mi).forEach(x=>{const r=abHit(Lt,x.cells,x.cols);if(r.m.join('')!==x.m.join('')||r.sunk.length!==x.sunk.length||r.rc.join()!==x.rc.join())cheat='Rakibin verdiği sonuçlar dizilimiyle tutmuyor.'});
+        mainB.ghost(null);mainB.ships(Lr);mainB.mark(Menemy,false,MCe)}}}
+  else if(!cfg&&Lopp){mainB.ships(Lopp);mainB.mark(Menemy,false,MCe)}
+  if(cheat)window.__abCheat=cheat;
+  const iWon=oppLeft||winner===me,w=iWon?me:opp;
+  sesAdd(w.name,1);
+  w.cat.mood('happy',0);(iWon?opp:me).cat.mood('sad',0);
+  if(iWon){sfx('win');FX.confetti()}else sfx('bad');
+  window.__abRes={w:w.name,seq,sid:cfg?cfg.sid:null,left:oppLeft,cheat:cheat||null,rounds:attLog.length,meSunk,oppSunk};
+  const onlineGuest=cfg&&!isHost;
+  const ttl=oppLeft?'Rakip ayrıldı, kazandın!':iWon?'Kazandın!':`${opp.name} kazandı`,sub=`Batan gemi: sen ${meSunk}/4 · rakip ${oppSunk}/4`;
+  await banner(ttl,{icon:iWon?'crown':'skull',bg:iWon?'var(--sari)':'var(--murdum)',fg:iWon?'#3a1a2a':'#fff',sub,ms:1600});
+  const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}</div>${rcat(w.cat)}${sesTable([me.name,opp.name])}${cheat?`<div class="cinfo" style="margin-top:6px">⚠ ${cheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
+  if(res==='again'&&cfg)netNext();return res}
+
 /* ---------- oyuncu profili ---------- */
 const PROFILE={name:''};
 try{PROFILE.name=localStorage.getItem('miu-name')||''}catch(e){}
@@ -2099,7 +2412,7 @@ function mkRoomTransport(rm){let nr=null;const subs=[],psubs=[];
     onMsg(f){subs.push(f)},onPeers(f){psubs.push(f)},
     async leave(){const r=nr;nr=null;subs.length=0;psubs.length=0;if(r)try{await r.leave()}catch(e){}}}}
 const NETL={tr:null,code:'',host:false,cur:null,phase:'off',game:'rd',waiters:[],log:{},ui:null,gone:null};
-const GAMEMAX={rd:2,es:2,vm:2,ok:4,bl:6,kk:7};
+const GAMEMAX={rd:2,es:2,vm:2,ab:2,ok:4,bl:6,kk:7};
 const ONLINE_READY=['rd'];
 /* PeerJS (WebRTC) taşıması: kurucu yıldız merkezidir; hesap/uygulama gerekmez, her tarayıcıda çalışır */
 function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||window.Peer;
@@ -2304,6 +2617,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
+ab:['Amiral Battı','<ul><li>2 oyuncu. Gemilerin kart: başta 2 Saf + 2 Hibrit kart alırsın ve 6×6 alana gizlice yerleştirirsin. Kartı tahtaya sürükleyip bırakırsın; Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Sırayla elindeki 4 karttan birini rakibin alanına sürüklersin (iki kare kaplar).</li><li>Kartın bir karesi rakibin gemi karesine denk gelirse: aynı renkse sarı, farklı renkse o karenin gerçek rengi beyaz zeminli pati olarak açılır (sonraki atışta o rengi atarsan sarıya döner). Bir geminin iki karesi de sarı olunca gemi batar ve iki kare kırmızı olur.</li><li>Rakibin 4 gemisini de önce batıran kazanır. Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
 rd:['Renk Dörtlüsü','<ul><li>2 oyuncu. Ortada 8 sütun var, her sütuna en çok 4 kart konur. Elinde 4 kart bulunur; dördü de bitince yeni 4 kart gelir. Hibrit kartı koymadan önce döndürebilirsin.</li><li>Sırası gelen, elinden bir kart seçip bir sütuna koyar; kart sütunun en üstüne oturur.</li><li>Saf kart aynı renkten 2 kare, Hibrit kart iki farklı renkten 1\'er kare sayılır. Kareler kartın üst ve alt yarısıdır.</li><li>Renkler ortaktır: aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamlayan oyuncu kazanır. Başkasının başladığı hattı sen de bitirebilirsin.</li><li>Rakibe 3\'lü hazır bırakma. Tahta dolarsa oyun berabere biter.</li></ul>'],
@@ -2369,6 +2683,7 @@ const WAGONS=[
  {k:'vm',id:'gozlem',name:'Kütüphane',title:'Var mı Yok mu',meta:'2 oyuncu · 1 bot',desc:'Rakibin kartlarını evet/hayır sorularıyla bul. Elini önce bitiren kazanır.',seg:'seg2',acc:'gozlem',look:5},
  {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
+ {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin kartlar: 6×6 alana gizlice diz, rakibin donanmasını kart atarak vur. Aynı renk sarı pati; farklı renkse karenin gerçek rengi açılır.',acc:'fut',look:6},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
 ];
 
@@ -2422,6 +2737,7 @@ const DECOR={
    ${[0,90,180,270].map(a=>`<circle cx="${210+Math.cos(a*Math.PI/180)*23}" cy="${64+Math.sin(a*Math.PI/180)*23}" r="2" fill="#3a1a2a"/>`).join('')}
    <path d="M60 0V28M60 28 m-14 0a14 14 0 0 0 28 0Z" stroke="#3a1a2a" fill="${CH.sari}"/><path d="M360 0V24" stroke="#3a1a2a" stroke-width="2"/><path d="M346 24a14 14 0 0 0 28 0Z" fill="${CH.sari}"/><circle cx="360" cy="40" r="22" fill="url(#gl)"/>`),
  rd:()=>DECOR.fut().split(CH.eflatun).join(CH.murdum),
+ ab:()=>DECOR.fut().split(CH.eflatun).join(CH.mavi).split(CH.sari).join(CH.turuncu),
  fut:()=>svgD(`${frame(30,44,64,56,`<rect x="30" y="44" width="64" height="56" fill="#fbf1dc"/><circle cx="62" cy="72" r="14" fill="${CH.eflatun}"/>`)}${frame(326,44,64,56,`<circle cx="358" cy="72" r="14" fill="${CH.sari}"/>`)}
    ${[0,1,2,3,4].map(i=>`<rect x="${150+i*26}" y="${50+(i%2)*8}" width="20" height="40" rx="3" fill="${[CH.pembe,CH.mavi,CH.sari,CH.yesil,CH.turuncu][i]}" transform="rotate(${(i-2)*6} ${160+i*26} 90)"/>`).join('')}
    ${glowLamp(120,64)}${glowLamp(300,64)}`),
@@ -2437,7 +2753,7 @@ function trainSVG(){const cols=[CH.turuncu,CH.murdum,CH.yesil,CH.mavi,CH.eflatun
   cols.forEach((c,i)=>{const x=92+i*88;o+=`<g><rect x='${x-8}' y='30' width='10' height='2' fill='#cdb7c4'/><rect x='${x}' y='10' width='80' height='26' rx='3' fill='${c}'/><rect x='${x}' y='10' width='80' height='4' fill='rgba(255,255,255,.22)'/>`;for(let k=0;k<4;k++)o+=`<rect x='${x+8+k*18}' y='17' width='12' height='9' fill='${CH.sari}' opacity='.9'/>`;o+=`<circle cx='${x+16}' cy='40' r='5' fill='#170c15'/><circle cx='${x+64}' cy='40' r='5' fill='#170c15'/></g>`});
   return `<svg viewBox='-6 0 ${92+6*88} 48' xmlns='http://www.w3.org/2000/svg'>${o}</svg>`}
 let vmN=3,blN=4,esN=1,lastMode=null;
-const TITLES={kk:'Katil Kim',ok:'Renk Okeyi',bl:'Renk Blöfü',vm:'Var mı Yok mu',es:'Eşleştirme',rd:'Renk Dörtlüsü'};
+const TITLES={ab:'Amiral Battı',kk:'Katil Kim',ok:'Renk Okeyi',bl:'Renk Blöfü',vm:'Var mı Yok mu',es:'Eşleştirme',rd:'Renk Dörtlüsü'};
 function mkTile(src,rc,cb){const im=new Image();im.onload=()=>{const mg=14,w=im.width-2*mg,h=im.height-2*mg,c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');
   [[0,0,1,1],[1,0,-1,1],[0,1,1,-1],[1,1,-1,-1]].forEach(([i,j,sx,sy])=>{x.save();x.translate(i*w+(sx<0?w:0),j*h+(sy<0?h:0));x.scale(sx,sy);x.drawImage(im,mg,mg,w,h,0,0,w,h);x.restore()});
   if(rc){const d=x.getImageData(0,0,c.width,c.height),a=d.data,[bg,fg]=rc;for(let i=0;i<a.length;i+=4){const l=a[i]/255;a[i]=fg[0]+(bg[0]-fg[0])*l;a[i+1]=fg[1]+(bg[1]-fg[1])*l;a[i+2]=fg[2]+(bg[2]-fg[2])*l}x.putImageData(d,0,0)}
@@ -2450,7 +2766,7 @@ function buildMenu(){
     <div class="mbody"><div class="plq">${w.name}</div><span class="meta">${w.meta}</span><h2>${w.title}</h2><p>${w.desc}</p>
     ${w.seg?`<div class="row"><span class="seg" id="${w.seg}"></span></div>`:''}
     <div class="row"><button class="gbtn p" data-play="${w.k}">Oyna</button><button class="gbtn n s" data-rules="${w.k}">Kurallar</button></div></div></article>`).join('');
-  $$('#modes .mode').forEach(a=>mkTile(ART.pure[({rd:'murdum',es:'sari'})[a.dataset.k]||PC[a.dataset.w]],null,u=>a.style.setProperty('--cp',`url(${u})`)));
+  $$('#modes .mode').forEach(a=>mkTile(ART.pure[({rd:'murdum',es:'sari',ab:'mavi'})[a.dataset.k]||PC[a.dataset.w]],null,u=>a.style.setProperty('--cp',`url(${u})`)));
   $$('#modes .peek').forEach(p=>{const l=LOOKS[+p.dataset.look];p.innerHTML=`<div class="catwrap"><div class="catbox">${catSVG(l,p.dataset.acc)}</div></div>`;
     const art=p.closest('.mode'),w=p.firstChild;art.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;w.classList.add('m-happy');sfx('pop')});art.addEventListener('pointerleave',()=>w.classList.remove('m-happy'))});
 }
@@ -2460,12 +2776,12 @@ function enterWagon(mode){const w=WAGONS.find(x=>x.k===mode);lastRoom=w.id;MUSIC
 let lastRoom=null;
 function showMenu(){document.querySelectorAll('.espiles.out').forEach(e=>e.remove());if(NETL.phase==='game'){NETL.phase='party';NETL.cur=null;NETL.waiters.forEach(w=>clearInterval(w.timer));NETL.waiters=[]}partyRender();syncHud();document.body.classList.remove("ingame");FIT=1;{const t=$('#table'),s=$('#stage');s.style.transform='';t.style.height=''}MUSIC.play('menu');delete document.documentElement.dataset.w;cancelAll();$('#modal').hidden=true;$('#menu').hidden=false;setTimeout(fitMenu,30);$('#table').hidden=true;window.scrollTo(0,0)}
 async function launch(mode,opt,keep){document.querySelectorAll('.espiles.out').forEach(e=>e.remove());
-  if(!keep&&(mode==='rd'||mode==='es'||mode==='vm'||mode==='ok'||mode==='bl'||mode==='kk')&&NETL.phase==='party'&&NETL.host&&netPlayers().length>=2){netStartHost(mode,mode==='es'?(opt||esN):mode==='vm'?(opt||vmN):mode==='bl'?(opt||blN):0);return}
+  if(!keep&&(mode==='rd'||mode==='ab'||mode==='es'||mode==='vm'||mode==='ok'||mode==='bl'||mode==='kk')&&NETL.phase==='party'&&NETL.host&&netPlayers().length>=2){netStartHost(mode,mode==='es'?(opt||esN):mode==='vm'?(opt||vmN):mode==='bl'?(opt||blN):0);return}
   cancelAll();$('#modal').hidden=true;lastMode=mode;
-  document.body.classList.add('ingame');$('#menu').hidden=true;$('#table').hidden=false;enterWagon(mode);$('#stage').classList.toggle('noidle',mode==='ok');$('#stage').dataset.m=mode;$('#stage').classList.toggle('hasHand',mode==='kk'||mode==='ok'||mode==='vm'||mode==='bl'||mode==='rd');
+  document.body.classList.add('ingame');$('#menu').hidden=true;$('#table').hidden=false;enterWagon(mode);$('#stage').classList.toggle('noidle',mode==='ok');$('#stage').dataset.m=mode;$('#stage').classList.toggle('hasHand',mode==='kk'||mode==='ok'||mode==='vm'||mode==='bl'||mode==='rd'||mode==='ab');
   $('#hand').innerHTML='';$('#center').innerHTML='';$('#seats').innerHTML='';say('');
   if(!keep){if(NETL.phase==='game')NETL.phase='party';NETL.cur=null;NETL.lastGame=null;sesReset()}else if(NETL.cur){if(!NETL.cur.re&&NETL.lastGame!==mode)sesReset();NETL.lastGame=mode}fitLock=FLK;const my=SID;let r='again';
-  try{while(r==='again'){r=await({kk:()=>kk(),ok:()=>okey(),bl:()=>bluff(opt||blN),vm:()=>varmi(opt||vmN),es:()=>esles(opt||esN),rd:()=>rdort()}[mode])()}}
+  try{while(r==='again'){r=await({kk:()=>kk(),ok:()=>okey(),bl:()=>bluff(opt||blN),vm:()=>varmi(opt||vmN),es:()=>esles(opt||esN),rd:()=>rdort(),ab:()=>amiral()}[mode])()}}
   catch(e){if(!(e instanceof Cancel)){console.error(e);window.__ERR=e.message+' '+e.stack;say('Bir hata oluştu: '+e.message);return}}
   if(my===SID&&r==='menu')showMenu()}
 function syncHud(){{const ep=effPace(),lock=NETL.tr&&NETL.phase==='game'&&!NETL.host;$('#spd').textContent=(lock?'Hız (kurucu): ':'Hız: ')+PACES.find(p=>p[0]===ep)[1]}['#snd','#snd2'].forEach(s=>$(s).innerHTML=ic(MUTE?'mute':'spk'));['#mus','#mus2'].forEach(s=>$(s).innerHTML=ic(NOMUS||MUTE?'nonote':'note'))}
