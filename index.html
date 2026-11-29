@@ -824,7 +824,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 .mk{position:absolute;width:var(--cw);height:var(--cw);display:flex;align-items:center;justify-content:center}
 .mk svg{width:88%;height:88%;stroke:rgba(40,20,30,.55);stroke-width:.8}
 .mk.m1::after{content:'';width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.6)}
-.mk.m2 svg{fill:var(--pc,#fff);position:relative}.mk.m2::before{content:'';position:absolute;inset:6%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(40,20,30,.25)}.mk.m2 svg{width:74%;height:74%}.mk.m3 svg{fill:#f2cf5b}.mk.m4 svg{fill:#e0383b;stroke:#fff;stroke-width:1.1}
+.mk.m2 svg,.mk.m3 svg{fill:var(--pc,#fff);position:relative}.mk.m3 svg{fill:var(--pc,#f2cf5b)}.mk.m3::before{content:'';position:absolute;inset:6%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 3px #f2cf5b,0 0 0 1px rgba(40,20,30,.3)}.mk.m3 svg{width:74%;height:74%}.mk.m2::before{content:'';position:absolute;inset:6%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(40,20,30,.25)}.mk.m2 svg{width:74%;height:74%}.mk.m3 svg{fill:#f2cf5b}.mk.m4 svg{fill:#e0383b;stroke:#fff;stroke-width:1.1}
 .mk.pop svg{animation:abpop .5s cubic-bezier(.2,1.7,.4,1)}.mk.pop.m1::after{animation:abpop .4s ease-out}
 @keyframes abpop{0%{transform:scale(.1) rotate(-35deg);opacity:0}100%{transform:scale(1);opacity:1}}
 .abbd.mini{box-shadow:0 0 0 2px rgba(251,241,220,.5)}
@@ -2224,7 +2224,7 @@ async function amiral(){
     el.append(B.sl,B.gl,B.ml);
     B.ships=L=>{B.sl.innerHTML='';if(L)L.ships.forEach(s=>B.sl.appendChild(shipEl(s.k,s.a,s.b,c,g)))};
     B.ghost=(k,a,b)=>{B.gl.innerHTML='';if(k)B.gl.appendChild(shipEl(k,a,b,c,g))};
-    B.mark=(M,anim,MC)=>{B.ml.innerHTML='';M.forEach((v,i)=>{if(!v)return;const[x,y]=abXY(i),d=document.createElement('div');d.className='mk m'+v+(anim&&B.prev[i]!==v?' pop':'');d.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px;transform:rotate(${((i*37)%41)-20}deg)`;d.innerHTML=v>1?PAW:'';if(v===2&&MC&&MC[i])d.style.setProperty('--pc',CH[MC[i]]);B.ml.appendChild(d)});B.prev=M.slice()};
+    B.mark=(M,anim,MC)=>{B.ml.innerHTML='';M.forEach((v,i)=>{if(!v)return;const[x,y]=abXY(i),d=document.createElement('div');d.className='mk m'+v+(anim&&B.prev[i]!==v?' pop':'');d.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px;transform:rotate(${((i*37)%41)-20}deg)`;d.innerHTML=v>1?PAW:'';if((v===2||v===3)&&MC&&MC[i])d.style.setProperty('--pc',CH[MC[i]]);B.ml.appendChild(d)});B.prev=M.slice()};
     B.hot=(set,anc)=>B.cells.forEach((b,i)=>{b.classList.toggle('hot',!!set&&set.has(i));b.classList.toggle('anc',i===anc)});
     B.on=f=>{B.tap=f;el.classList.toggle('tap',!!f)};
     return B}
@@ -2330,7 +2330,7 @@ async function amiral(){
       const kk=hands[mi].indexOf(k);hands[mi].splice(kk,1);hands[mi].push(draw(mi));
       /* kart rakip tahtasında bir an görünür */
       mainB.ghost(k,cells[0],cells[1]);await sleep(T(550));mainB.ghost(null);
-      abApply(Menemy,cells,res.m,res.sunk,res.rc,MCe);abLearn(Kme,cells,cols,res.m,res.rc);
+      cells.forEach((c,i)=>{if(res.m[i]===2&&Menemy[c]!==3&&Menemy[c]!==4)MCe[c]=cols[i]});abApply(Menemy,cells,res.m,res.sunk,res.rc,MCe);abLearn(Kme,cells,cols,res.m,res.rc);
       mainB.mark(Menemy,true,MCe);sfxFor(res.m,res.sunk);
       if(res.sunk.length){oppSunk+=res.sunk.length;shake();opp.cat.mood('sad',900);me.cat.mood('happy',900)}
       else if(res.m.includes(2)){opp.cat.mood('shock',700);me.cat.mood('happy',700)}
@@ -2352,7 +2352,7 @@ async function amiral(){
       else{await sleep(T(900));const mv=abBotMove(Mown,Kbot,hands[oi]);k=mv.k;a=mv.a;b=mv.b;cells=[a,b];cols=[k.cols[0],k.cols[1]];res=abHit(Lme,cells,cols)}
       const kk=hands[oi].findIndex(h=>h.uid===k.uid);if(kk>=0)hands[oi].splice(kk,1);hands[oi].push(draw(oi));
       sideB.ghost(k,cells[0],cells[1]);opp.cat.look&&opp.cat.look(sideB.el);await sleep(T(650));sideB.ghost(null);
-      abApply(Mown,cells,res.m,res.sunk,res.rc,MCo);abLearn(Kbot,cells,cols,res.m,res.rc);
+      cells.forEach((c,i)=>{if(res.m[i]===2&&Mown[c]!==3&&Mown[c]!==4)MCo[c]=cols[i]});abApply(Mown,cells,res.m,res.sunk,res.rc,MCo);abLearn(Kbot,cells,cols,res.m,res.rc);
       sideB.mark(Mown,true,MCo);sfxFor(res.m,res.sunk);
       if(res.sunk.length){meSunk+=res.sunk.length;shake();me.cat.mood('sad',900);opp.cat.mood('happy',900)}
       else if(res.m.includes(2)){me.cat.mood('shock',700);opp.cat.mood('happy',700)}
@@ -2617,7 +2617,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
-ab:['Amiral Battı','<ul><li>2 oyuncu. Gemilerin kart: başta 2 Saf + 2 Hibrit kart alırsın ve 6×6 alana gizlice yerleştirirsin. Kartı tahtaya sürükleyip bırakırsın; Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Sırayla elindeki 4 karttan birini rakibin alanına sürüklersin (iki kare kaplar).</li><li>Kartın bir karesi rakibin gemi karesine denk gelirse: aynı renkse sarı, farklı renkse o karenin gerçek rengi beyaz zeminli pati olarak açılır (sonraki atışta o rengi atarsan sarıya döner). Bir geminin iki karesi de sarı olunca gemi batar ve iki kare kırmızı olur.</li><li>Rakibin 4 gemisini de önce batıran kazanır. Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
+ab:['Amiral Battı','<ul><li>2 oyuncu. Gemilerin kart: başta 2 Saf + 2 Hibrit kart alırsın ve 6×6 alana gizlice yerleştirirsin. Kartı tahtaya sürükleyip bırakırsın; Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Sırayla elindeki 4 karttan birini rakibin alanına sürüklersin (iki kare kaplar).</li><li>Kartın bir karesi rakibin gemi karesine denk gelirse: aynı renkse altın halkalı pati (rengi görünür kalır), farklı renkse o karenin gerçek rengi beyaz zeminli pati olarak açılır (sonraki atışta o rengi atarsan altın halkalı pata döner). Bir geminin iki karesi de sarı olunca gemi batar ve iki kare kırmızı olur.</li><li>Rakibin 4 gemisini de önce batıran kazanır. Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
 rd:['Renk Dörtlüsü','<ul><li>2 oyuncu. Ortada 8 sütun var, her sütuna en çok 4 kart konur. Elinde 4 kart bulunur; dördü de bitince yeni 4 kart gelir. Hibrit kartı koymadan önce döndürebilirsin.</li><li>Sırası gelen, elinden bir kart seçip bir sütuna koyar; kart sütunun en üstüne oturur.</li><li>Saf kart aynı renkten 2 kare, Hibrit kart iki farklı renkten 1\'er kare sayılır. Kareler kartın üst ve alt yarısıdır.</li><li>Renkler ortaktır: aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamlayan oyuncu kazanır. Başkasının başladığı hattı sen de bitirebilirsin.</li><li>Rakibe 3\'lü hazır bırakma. Tahta dolarsa oyun berabere biter.</li></ul>'],
@@ -2683,7 +2683,7 @@ const WAGONS=[
  {k:'vm',id:'gozlem',name:'Kütüphane',title:'Var mı Yok mu',meta:'2 oyuncu · 1 bot',desc:'Rakibin kartlarını evet/hayır sorularıyla bul. Elini önce bitiren kazanır.',seg:'seg2',acc:'gozlem',look:5},
  {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
- {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin kartlar: 6×6 alana gizlice diz, rakibin donanmasını kart atarak vur. Aynı renk sarı pati; farklı renkse karenin gerçek rengi açılır.',acc:'fut',look:6},
+ {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin kartlar: 6×6 alana gizlice diz, rakibin donanmasını kart atarak vur. Aynı renk altın halkalı pati; farklı renkse karenin gerçek rengi açılır.',acc:'fut',look:6},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
 ];
 
