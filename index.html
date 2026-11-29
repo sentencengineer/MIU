@@ -839,6 +839,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 #vpop label{display:flex;flex-direction:column;gap:4px}
 #vpop input[type=range]{width:100%;accent-color:#f2cf5b;height:22px}
 #vpop button{align-self:stretch;padding:7px 10px}
+#vpop label[hidden],#vpop button[hidden]{display:none}
 
 </style>
 <div id="app">
@@ -2831,15 +2832,15 @@ function initUI(){
   $('#spd').onclick=()=>{if(NETL.tr&&NETL.phase==='game'&&!NETL.host){say('Hızı kurucu belirler');return}const i=PACES.findIndex(p=>p[0]===PACE);PACE=PACES[(i+1)%PACES.length][0];try{localStorage.setItem('miu-pace',String(PACE))}catch(e){}syncHud();if(NETL.tr&&NETL.host&&NETL.phase==='game')NETL.tr.send({t:'pace',v:PACE})};
   const togSnd=()=>{MUTE=!MUTE;try{localStorage.setItem('miu-mute2',MUTE?'1':'0')}catch(e){}applyMute();syncHud();MUSIC.refresh();if(!MUTE)sfx('pop')};
   const togMus=()=>{NOMUS=!NOMUS;try{localStorage.setItem('miu-nomus2',NOMUS?'1':'0')}catch(e){}syncHud();MUSIC.refresh();sfx('ui')};
-  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label>Müzik<input type="range" id="vmus" min="0" max="100"></label><label>Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button>';document.body.appendChild(vp);
+  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label id="lmus">Müzik<input type="range" id="vmus" min="0" max="100"></label><label id="lsfx">Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button>';document.body.appendChild(vp);
   const vmSync=()=>{$('#vmus').value=Math.round(VOLM*100);$('#vsfx').value=Math.round(VOLS*100);$('#vmute').textContent=MUTE?'Sesi aç':'Sessiz'};
   $('#vmus').oninput=e=>{if(MUTE){MUTE=false;try{localStorage.setItem('miu-mute2','0')}catch(x){}applyMute();vmSync()}setVols(null,e.target.value/100);syncHud()};
   $('#vsfx').oninput=e=>{setVols(e.target.value/100,null);syncHud()};
   $('#vsfx').onchange=()=>{if(!MUTE)sfx('pop')};
   $('#vmute').onclick=()=>{togSnd();vmSync()};
-  const openVol=btn=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
+  const openVol=(btn,mus)=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();$('#lmus').hidden=!mus;$('#lsfx').hidden=mus;$('#vmute').hidden=mus;vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
   document.addEventListener('pointerdown',e=>{if(!vp.hidden&&!e.target.closest('#vpop,#snd,#snd2,#mus,#mus2'))vp.hidden=true},true);
-  $('#snd').onclick=e=>openVol(e.currentTarget);$('#snd2').onclick=e=>openVol(e.currentTarget);$('#mus').onclick=e=>openVol(e.currentTarget);$('#mus2').onclick=e=>openVol(e.currentTarget);
+  $('#snd').onclick=e=>openVol(e.currentTarget,false);$('#snd2').onclick=e=>openVol(e.currentTarget,false);$('#mus').onclick=e=>openVol(e.currentTarget,true);$('#mus2').onclick=e=>openVol(e.currentTarget,true);
   document.addEventListener('click',e=>{if(e.target.closest('.gbtn,.ibtn,.seg button'))sfx('ui')},true);
   ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>unlockAudio($('#menu').hidden?lastRoom:'menu'),true));
   const seg=$('#seg');[3,4,5,6].forEach(k=>{const b=document.createElement('button');b.textContent=k+' kişi';b.setAttribute('aria-pressed',k===blN);b.onclick=()=>{blN=k;[...seg.children].forEach((x,i)=>x.setAttribute('aria-pressed',i+3===k))};seg.appendChild(b)});
