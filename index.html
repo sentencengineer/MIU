@@ -2266,7 +2266,7 @@ async function amiral(){
         showHand(t,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
         dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}hotUpd()},rot:()=>rot,valid:(a,b)=>abCan(L,a,b),drop:(a,b)=>{abPut(L,sel,a,b);sel=null;rot=0;sfx('put');refresh()},cancel:()=>refresh()});
         if(sel)showRot(sel,rot);
-        dock(chip(sel?'Kartı sürükle ya da tahtada bir kare seç · <b>Çevir</b> ile yönü değiştir':t.length?'Bir kartı tahtaya sürükle ya da seç':'Hazırsan <b>Hazır</b>\'a bas')+chip('Yerleşen <b>'+L.ships.length+'/4</b>'));
+        dock(chip(sel?'Kartı sürükle ya da sarı bir kareye dokun · <b>Çevir</b> ile yönünü değiştir':t.length?'Bir kartı tahtaya sürükle ya da kartı seçip bir kareye dokun':'Hazırsan <b>Hazır</b>\'a bas')+chip('Yerleşen gemi <b>'+L.ships.length+'/4</b>'));
         btns([...(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[]),{id:'rnd',label:'Rastgele',kind:'n'},...(L.ships.length?[{id:'clr',label:'Temizle',kind:'n'}]:[]),...(L.ships.length===4?[{id:'ok',label:'Hazır',kind:'p',pulse:1}]:[])],id=>{
           if(id==='rot')flip();
           else if(id==='rnd'){const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);sel=null;rot=0;sfx('deal');refresh()}
@@ -2282,7 +2282,7 @@ async function amiral(){
       if(AUTO()){const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);setTimeout(()=>done(L),5)}})}
 
   window.__abBoards=()=>({mainB,sideB});
-  await banner('Amiral Battı',{icon:'bolt',bg:'var(--mavi)',fg:'#fff',sub:`${opp.name} ile karşı karşıyasın · gemilerin kartlar`,ms:1300});
+  await banner('Amiral Battı',{icon:'bolt',bg:'var(--mavi)',fg:'#fff',sub:`Rakibin ${opp.name} · gemilerin birer kart`,ms:1300});
   const Lme=await placement();
   if(!(Lme&&Lme.ships.length===4))return'menu';
   const salt=(Math.random()*4294967296)>>>0,commit=abFnv([...abEncShips(Lme),salt]);
@@ -2304,7 +2304,7 @@ async function amiral(){
   [0,1].forEach(deal);
   let turn=cfg?cfg.start:(Math.random()<.5?0:1);
   let oppSunk=0,meSunk=0;const attLog=[];
-  const sunkTxt=()=>abInfo('Senin gemilerin: <b>'+(4-meSunk)+'/4</b>','Rakibin: <b>'+(4-oppSunk)+'/4</b>');
+  const sunkTxt=()=>abInfo('Senin gemilerin <b>'+(4-meSunk)+'/4</b>','Rakibin gemileri <b>'+(4-oppSunk)+'/4</b>');
   $('#abt1').textContent=opp.name+' tahtası';$('#abt2').textContent='Senin tahtan';$('#abs').parentElement.hidden=false;
   mainB=mkBoard($('#abm'),cw,ABG,false);sideB=mkBoard($('#abs'),cwm,2,true);
   mainB.mark(Menemy);sideB.ships(Lme);sideB.mark(Mown);
@@ -2324,7 +2324,7 @@ async function amiral(){
         showHand(hand,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
         dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}},rot:()=>rot,valid:()=>true,drop:(a,b)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a,b,nref:turnRef})},cancel:()=>refresh()});
         if(sel)showRot(sel,rot);
-        dock(chip(!sel?'Saldırı için bir kartı rakip tahtasına sürükle':'Kartı sürükle ya da rakip tahtasında bir kare seç · <b>Çevir</b> ile yönü değiştir')+chip('Sıra <b>sende</b>')+chip('Rakip <b>'+(4-oppSunk)+'/4</b>'));
+        dock(chip(!sel?'Bir kart seç ve rakibin tahtasına sürükle':'Kartı sürükle ya da bir kareye dokun · <b>Çevir</b> ile yönünü değiştir')+chip('Sıra <b>sende</b>')+chip('Rakibin gemileri <b>'+(4-oppSunk)+'/4</b>'));
         btns([...(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[]),...(refLeft[mi]>0?[{id:'ref',label:'Yenile ('+refLeft[mi]+')',kind:'n'}]:[])],id=>{if(id==='rot')flip();else if(id==='ref'&&refLeft[mi]>0){refLeft[mi]--;turnRef++;deal(mi);sel=null;rot=0;sfx('deal');refresh()}})};
       mainB.hover=i=>{if(!sel||i<0){mainB.ghost(null);return}const j=abSec(i,rot);if(j<0){mainB.ghost(null);return}mainB.ghost(sel,i,j)};
       mainB.on(i=>{if(!sel)return;const j=abSec(i,rot);if(j<0){sfx('bad');return}
@@ -2356,7 +2356,7 @@ async function amiral(){
       paint();sunkTxt();await sleep(T(900));
       if(oppSunk>=4)winner=me;
     }else{
-      dock(chip('Sıra <b>'+opp.name+'</b> kartında…')+chip('Senin gemilerin <b>'+(4-meSunk)+'/4</b>'));btns([]);
+      dock(chip('Sıra: <b>'+opp.name+'</b>')+chip('Senin gemilerin <b>'+(4-meSunk)+'/4</b>'));btns([]);
       opp.cat.mood('think',700);
       let a,b;
       if(cfg){
@@ -2635,7 +2635,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
-ab:['Amiral Battı','<ul><li>2 oyuncu. Gemilerin kart: başta 2 Saf + 2 Hibrit kart alırsın ve 6×6 alana gizlice yerleştirirsin. Kartı tahtaya sürükleyip bırakırsın; Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Elinde hep 2 saf + 2 hibrit kart olur; oynadığın türden yenisi gelir. Oyun boyunca 2 kez eli yenileyebilirsin (sıran sürerken istediğin zaman). Sırayla bir kartı rakibin alanına sürüklersin (iki kare kaplar).</li><li>Kartın bir karesi rakibin gemi karesine denk gelirse: aynı renkse kırmızı pati; farklı renkse o karenin gerçek rengi beyaz zeminli pati olarak açılır (sonraki atışta o rengi atarsan kırmızı pata döner). Bir geminin iki karesi de sarı olunca gemi batar ve iki kare kırmızı çarpıya döner.</li><li>Rakibin 4 gemisini de önce batıran kazanır. Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
+ab:['Amiral Battı','<ul><li>2 oyuncu oynar. Gemilerin kartlardır: başta 2 saf, 2 hibrit kart alırsın ve onları 6×6\'lık alana gizlice yerleştirirsin. Kartları sürükleyerek koyarsın, Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Elinde hep 2 saf, 2 hibrit kart olur; oynadığın kartın türünden yenisi gelir. Oyun boyunca 2 kez tüm elini yenileyebilirsin (sıran sürerken istediğin zaman).</li><li>Sıra sende olunca bir kartı rakibin alanına sürüklersin. Kart iki kareyi kaplar. Karedeki gemiyle renk aynıysa kare kırmızı pati olur. Karede gemi var ama renk farklıysa o karenin gerçek rengi açılır; o rengi sonradan atarsan kare kırmızı pati olur.</li><li>Bir geminin iki karesi de kırmızı pati olunca gemi batar ve kareler kırmızı çarpıya döner. Rakibin 4 gemisini ilk batıran kazanır.</li><li>Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
 rd:['Renk Dörtlüsü','<ul><li>2 oyuncu. Ortada 8 sütun var, her sütuna en çok 4 kart konur. Elinde 4 kart bulunur; dördü de bitince yeni 4 kart gelir. Hibrit kartı koymadan önce döndürebilirsin.</li><li>Sırası gelen, elinden bir kart seçip bir sütuna koyar; kart sütunun en üstüne oturur.</li><li>Saf kart aynı renkten 2 kare, Hibrit kart iki farklı renkten 1\'er kare sayılır. Kareler kartın üst ve alt yarısıdır.</li><li>Renkler ortaktır: aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamlayan oyuncu kazanır. Başkasının başladığı hattı sen de bitirebilirsin.</li><li>Rakibe 3\'lü hazır bırakma. Tahta dolarsa oyun berabere biter.</li></ul>'],
@@ -2647,14 +2647,14 @@ function openModal(title,html){const m=$('#modal');m.hidden=false;m.innerHTML=`<
   const close=()=>{m.hidden=true;m.innerHTML=''};m.querySelector('#mok').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
 /* adım adım, GIF'li kurallar (olmayan oyunlarda eski yazılı kural açılır) */
 const STEPS={ ab:[
- ['rules/ab1.webp','Herkesin 2 saf + 2 hibrit kartı var. Bunlar senin gemilerin: 6×6 alana gizlice dizeceksin.'],
- ['rules/ab2.webp','Bir kart seç, Çevir ile 90° döndür. Sarı kareler kartın konabileceği yerleri gösterir; gemiler yan yana ya da köşe köşe değemez.'],
- ['rules/ab3.webp','Kartı tahtaya sürükleyip bırak (ya da sarı bir kareye dokun). Dört gemiyi de aynı şekilde yerleştir.'],
- ['rules/ab4.webp','Hepsi yerleşince Hazır\'a bas, savaş başlar.'],
- ['rules/ab5.webp','Elinde hep 2 saf + 2 hibrit kart olur. Sıran sürerken Yenile ile tüm eli değiştirebilirsin (oyun boyunca 2 hak).'],
- ['rules/ab6.webp','Kartı rakibin tahtasına sürükle. Gemi var ama renk tutmadıysa o karenin gerçek rengi açılır.'],
- ['rules/ab7.webp','Gerçek rengi bildin mi o renkteki yarıyı oraya at: kare kırmızı pati olur.'],
- ['rules/ab8.webp','Geminin iki karesi de kırmızı pati olunca gemi batar ve kırmızı çarpıya döner. 4 gemiyi önce batıran kazanır!']
+ ['rules/ab1.webp','Her oyuncu 2 saf, 2 hibrit kart alır. Bu kartlar senin gemilerin. Onları 6×6\'lık alana gizlice yerleştirirsin.'],
+ ['rules/ab2.webp','Bir kart seç, Çevir\'e basarak 90° döndür. Sarı kareler kartı koyabileceğin yerleri gösterir. Gemiler yan yana ya da köşe köşe değemez.'],
+ ['rules/ab3.webp','Kartı tahtaya sürükleyip bırak ya da sarı bir kareye dokun. Dört gemiyi de böyle yerleştir.'],
+ ['rules/ab4.webp','Hepsini yerleştirince Hazır\'a bas. Savaş başlar.'],
+ ['rules/ab5.webp','Elinde her zaman 2 saf, 2 hibrit kart olur. Sıran sürerken Yenile\'ye basarak tüm elini değiştirebilirsin. Oyun boyunca 2 hakkın var.'],
+ ['rules/ab6.webp','Kartı rakibin tahtasına sürükle. Karede gemi var ama renk tutmadıysa o karenin gerçek rengi açılır.'],
+ ['rules/ab7.webp','Gerçek rengi öğrendin mi? O renkteki kartı o kareye at, kare kırmızı pati olur.'],
+ ['rules/ab8.webp','Bir geminin iki karesi de kırmızı pati olunca gemi batar ve kareler kırmızı çarpıya döner. 4 gemiyi ilk batıran kazanır!']
  ], ok:[
  ['rules/ok1.webp','Herkesin elinde 4 kart var. Ortada kapalı deste, yanında da en son atılan açık kart duruyor.'],
  ['rules/ok2.webp','Sıran gelince desteden bir kart çek ya da açık kartı kap. Elinde 5 kart olur.'],
@@ -2710,7 +2710,7 @@ const WAGONS=[
  {k:'vm',id:'gozlem',name:'Kütüphane',title:'Var mı Yok mu',meta:'2 oyuncu · 1 bot',desc:'Rakibin kartlarını evet/hayır sorularıyla bul. Elini önce bitiren kazanır.',seg:'seg2',acc:'gozlem',look:5},
  {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
- {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin kartlar: 6×6 alana gizlice diz, rakibin donanmasını kart atarak vur. Aynı renk kırmızı pati; farklı renkse karenin gerçek rengi açılır.',acc:'fut',look:6},
+ {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizlice yerleştir, sonra kart atarak rakibin donanmasını batır. Rengi tutturursan kırmızı pati, tutturamazsan karenin gerçek rengi açılır.',acc:'fut',look:6},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
 ];
 
