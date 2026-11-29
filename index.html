@@ -834,6 +834,12 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 #hand .hc img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 .mk.m4 svg{fill:none;stroke:#e0383b;stroke-width:3.6;stroke-linecap:round;width:86%;height:86%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}
 
+#vpop{position:fixed;z-index:200;width:190px;padding:12px 14px;border-radius:14px;background:rgba(40,16,40,.96);color:#fbf1dc;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px;font:700 13px var(--body,inherit)}
+#vpop[hidden]{display:none}
+#vpop label{display:flex;flex-direction:column;gap:4px}
+#vpop input[type=range]{width:100%;accent-color:#f2cf5b;height:22px}
+#vpop button{align-self:stretch;padding:7px 10px}
+
 </style>
 <div id="app">
  <section id="menu">
@@ -1111,8 +1117,8 @@ const sesStar=(n,x)=>`<b style="color:var(--sari)">${ic('star','mini')}${sesPts(
 const sesTable=ns=>`<div class="score">${ns.map(n=>`<div>${n}<b>${sesPts(n)}</b></div>`).join('')}</div>`;
 
 /* ---------- ses motoru: efektler + kedi sesleri + üretken müzik ---------- */
-let AC=null,MUTE=false,NOMUS=false,HID=false,MG,SB,MB,NB;
-try{MUTE=localStorage.getItem('miu-mute2')==='1';NOMUS=localStorage.getItem('miu-nomus2')==='1'}catch(e){(window.__SE=window.__SE||[]).push(String(e))}
+let AC=null,MUTE=false,NOMUS=false,HID=false,MG,SB,MB,NB,VOLS=1,VOLM=1;
+try{MUTE=localStorage.getItem('miu-mute2')==='1';NOMUS=localStorage.getItem('miu-nomus2')==='1';const a=parseFloat(localStorage.getItem('miu-vols')),b=parseFloat(localStorage.getItem('miu-volm'));if(a>=0&&a<=1)VOLS=a;if(b>=0&&b<=1)VOLM=b}catch(e){(window.__SE=window.__SE||[]).push(String(e))}
 function ac(){
   if(MUTE||AUTO())return null;
   try{
@@ -1121,7 +1127,7 @@ function ac(){
       try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
       const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
       if(ios&&AC.createMediaStreamDestination){const md=AC.createMediaStreamDestination();cp.connect(md);const el=new Audio();el.srcObject=md.stream;el.setAttribute('playsinline','');el.play().catch(()=>{});window.__ael=el}else cp.connect(AC.destination);
-      SB=AC.createGain();SB.gain.value=1;SB.connect(MG);MB=AC.createGain();MB.gain.value=.0001;MB.connect(MG);
+      SB=AC.createGain();SB.gain.value=VOLS;SB.connect(MG);MB=AC.createGain();MB.gain.value=.0001;MB.connect(MG);
       NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 function applyMute(){try{if(!AC||!MG)return;const t=AC.currentTime;MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.linearRampToValueAtTime(MUTE||HID?.0001:.9,t+(MUTE||HID?.04:.1))}catch(e){(window.__SE=window.__SE||[]).push(String(e))}}
@@ -1240,11 +1246,12 @@ const MUSIC=(()=>{
   function tick(){if(!AC||MUTE||NOMUS||!cur)return;const c=R[cur];if(!c)return;
     const bpm=c.t*(night?.85:1)*(1+.22*tens),beat=60/bpm/2;
     while(next<AC.currentTime+.4){play(c,step,next,beat);next+=beat;step++}}
-  function gain(v,s){if(!MB)return;const t=AC.currentTime;MB.gain.cancelScheduledValues(t);MB.gain.setValueAtTime(Math.max(.0001,MB.gain.value),t);MB.gain.linearRampToValueAtTime(v,t+s)}
+  function gain(v,s){if(!MB)return;if(v>.001)v*=VOLM;v=Math.max(.0001,v);const t=AC.currentTime;MB.gain.cancelScheduledValues(t);MB.gain.setValueAtTime(Math.max(.0001,MB.gain.value),t);MB.gain.linearRampToValueAtTime(v,t+s)}
   const api={
     play(room){if(MUTE||AUTO()){cur=room;return}cur=room;tens=0;night=false;if(!ac())return;
       if(NOMUS){return}step=0;mi=2;next=AC.currentTime+.15;gain(.0001,.01);gain(.3,1.6);if(!timer)timer=setInterval(tick,120)},
     stop(){cur=null;if(AC)gain(.0001,.4)},
+    vol(){if(AC&&MB&&!MUTE&&!NOMUS&&cur)gain(night?.34:.3,.12)},
     refresh(){if(MUTE||NOMUS){if(AC&&MB)gain(.0001,.3);return}if(cur){const r=cur;cur=null;api.play(r)}},
     night(on){night=!!on;if(AC&&!MUTE&&!NOMUS&&cur)gain(on?.34:.3,1)},
     tension(x){tens=Math.max(0,Math.min(1,x||0))},
@@ -1268,6 +1275,8 @@ function unlockAudio(room){try{if(MUTE||AUTO())return;const was=AC&&AC.state==='
   if(window.__ael&&window.__ael.paused)window.__ael.play().catch(()=>{});
   if(!AC._u){AC._u=1;const b=AC.createBuffer(1,1,22050),n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0)}
   if(!was&&!NOMUS){if(MUSIC.cur())MUSIC.refresh();else MUSIC.play(room||'menu')}}catch(e){(window.__SE=window.__SE||[]).push(String(e))}}
+
+function setVols(vs,vm){if(vs!=null)VOLS=vs;if(vm!=null)VOLM=vm;try{localStorage.setItem('miu-vols',String(VOLS));localStorage.setItem('miu-volm',String(VOLM))}catch(e){}try{if(SB){const t=AC.currentTime;SB.gain.cancelScheduledValues(t);SB.gain.setValueAtTime(SB.gain.value,t);SB.gain.linearRampToValueAtTime(Math.max(.0001,VOLS),t+.05)}}catch(e){}if(vm!=null){const was=NOMUS;NOMUS=VOLM<=0;try{localStorage.setItem('miu-nomus2',NOMUS?'1':'0')}catch(e){}if(was!==NOMUS)MUSIC.refresh();else MUSIC.vol()}}
 
 /* masa kurulumu */
 let CATS=[],ME=null;
@@ -2180,7 +2189,7 @@ async function amiral(){
   if(WIDE)$('#ring').style.width='min(100%,1100px)';
   const RW=($('#ring').clientWidth||388);
   let FT=150,cw,cwm,RH,feltH;
-  if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(36,Math.min(66,(feltH-150-5*ABG)/ABN)));cwm=Math.max(14,Math.floor(cw*.38))}
+  if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(36,Math.min(66,(feltH-150-5*ABG)/ABN)));cwm=Math.max(22,Math.floor(cw*.66))}
   else{cw=Math.floor(Math.min(50,(RW-28-5*ABG)/ABN));cwm=14;feltH=ABN*cw+5*ABG+ABN*cwm+5*2+150;RH=FT+feltH+118}
   const C=setupTable([seats[mi].name,seats[oi].name],{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:seats[oi].kind==='human'?[1]:[]});
   $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
@@ -2237,7 +2246,7 @@ async function amiral(){
   const abInfo=(...c)=>{const e=$('#abi');if(e)e.innerHTML=c.map(x=>chip(x)).join('')};
   const dock=(h)=>{const e=$('#abi');if(e)e.innerHTML=h};
   /* ---- gizli kendi gemilerim: 2 saf + 2 hibrit (yerel rastgele, rakip bilmez) ---- */
-  const pool=shuffle(mkDeck());
+  const pool=shuffle([...CU.values()]);
   const myCards=[...pool.filter(k=>k.kind==='pure').slice(0,2),...pool.filter(k=>k.kind==='hyb').slice(0,2)];
   window.__ab={seats,myCards};
 
@@ -2246,7 +2255,7 @@ async function amiral(){
     const L=abLay();mainB.ships(L);mainB.mark(Array(ABS).fill(0));
     $('#abt1').textContent='Gemilerini yerleştir';
     return ask(done=>{
-      let sel=null,rot=0;const tray=()=>myCards.filter(k=>!L.ships.some(s=>s.k===k));
+      let sel=null,rot=0;const tray=()=>myCards.filter(k=>!L.ships.some(s=>s.k.uid===k.uid));
       const pairAt=i=>{const j=abSec(i,rot);if(j>=0&&abCan(L,i,j))return[i,j];const f=abSec(i,(rot+2)%4);if(f>=0&&abCan(L,f,i))return[f,i];return null};
       const hotUpd=()=>{const hs=new Set();if(sel)for(let i=0;i<ABS;i++){const j=abSec(i,rot);if(j>=0&&abCan(L,i,j)){hs.add(i);hs.add(j)}}mainB.hot(hs,-1)};
       const flip=()=>{if(!sel)return;rot=(rot+1)%4;sfx('flip');refresh()};
@@ -2278,17 +2287,20 @@ async function amiral(){
   const salt=(Math.random()*4294967296)>>>0,commit=abFnv([...abEncShips(Lme),salt]);
   let seq=2,oppLeft=false,oppCommit=null;
   /* rakibin dizilimi: çevrimdışıysa bot kendi dizer, çevrimiçiyse gizli */
-  let Lopp=null;if(!cfg){const bp=shuffle(mkDeck());Lopp=abRandom([...bp.filter(k=>k.kind==='pure').slice(0,2),...bp.filter(k=>k.kind==='hyb').slice(0,2)])}
+  let Lopp=null;if(!cfg){const bp=shuffle([...CU.values()]);Lopp=abRandom([...bp.filter(k=>k.kind==='pure').slice(0,2),...bp.filter(k=>k.kind==='hyb').slice(0,2)])}
   if(cfg){
     dock(chip('Rakip hazırlanıyor…'));btns([]);
     netSend(mi,{u:commit|0,c:0,r:0});
     const got=await NETL.wait(oi,opp.peer);if(got._bot)oppLeft=true;else oppCommit=got.u>>>0}
   /* ---- savaş durumu ---- */
   const Mown=Array(ABS).fill(0),Menemy=Array(ABS).fill(0),MCe=Array(ABS).fill(null),MCo=Array(ABS).fill(null),Kme=abKnow(),Kbot=abKnow();
-  window.__abDbg=()=>({Lopp,MCe,Menemy,Mown,MCo});
-  const dk=[null,null],hands=[[],[]],used=[0,0];
-  const draw=s=>{if(!dk[s]||!dk[s].length){dk[s]=shuffleSeed(mkDeck(),(sd^(0x1234+s*977+used[s]))>>>0);used[s]++}return dk[s].pop()};
-  [0,1].forEach(s=>{for(let i=0;i<4;i++)hands[s].push(draw(s))});
+  window.__abDbg=()=>({Lopp,MCe,Menemy,Mown,MCo,hands,refLeft});
+  const KC=[...CU.values()],hands=[[],[]],pile=[{},{}],used=[{pure:0,hyb:0},{pure:0,hyb:0}],refLeft=[2,2];
+  /* her oyuncunun iki ayrı çekme destesi var: saf ve hibrit; oynanan kartın türünden yenisi gelir */
+  const draw=(s,kind)=>{let p=pile[s][kind];if(!p||!p.length){const ex=new Set(hands[s].map(h=>h.uid));p=pile[s][kind]=shuffleSeed(KC.filter(k=>k.kind===kind&&!ex.has(k.uid)),(sd^(0x1234+s*977+(kind==='hyb'?5011:0)+used[s][kind]*31))>>>0);used[s][kind]++}return p.pop()};
+  const deal=s=>{hands[s].length=0;for(const kind of ['pure','pure','hyb','hyb'])hands[s].push(draw(s,kind))};
+  const spend=(s,k)=>{const kk=hands[s].findIndex(h=>h.uid===k.uid);if(kk<0)return;hands[s].splice(kk,1);hands[s].splice(kk,0,draw(s,k.kind))};
+  [0,1].forEach(deal);
   let turn=cfg?cfg.start:(Math.random()<.5?0:1);
   let oppSunk=0,meSunk=0;const attLog=[];
   const sunkTxt=()=>abInfo('Senin gemilerin: <b>'+(4-meSunk)+'/4</b>','Rakibin: <b>'+(4-oppSunk)+'/4</b>');
@@ -2300,23 +2312,24 @@ async function amiral(){
   const sfxFor=(m,sunk)=>{if(sunk.length){sfx('ding')}else if(m.includes(2)){sfx('good')}else if(m.includes(1)){sfx('flip')}else sfx('tap')};
   const MARKS_DELAY=()=>sleep(T(500));
   /* kullanıcı saldırısı */
+  let turnRef=0;
   function pickAttack(){
-    const hand=hands[mi];
+    const hand=hands[mi];turnRef=0;
     return ask(done=>{
       let sel=null,rot=0;
       const flip=()=>{if(!sel)return;rot=(rot+1)%4;sfx('flip');refresh()};
       const refresh=()=>{
         mainB.ghost(null);
         showHand(hand,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
-        dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}},rot:()=>rot,valid:()=>true,drop:(a,b)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a,b})},cancel:()=>refresh()});
+        dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}},rot:()=>rot,valid:()=>true,drop:(a,b)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a,b,nref:turnRef})},cancel:()=>refresh()});
         if(sel)showRot(sel,rot);
         dock(chip(!sel?'Saldırı için bir kartı rakip tahtasına sürükle':'Kartı sürükle ya da rakip tahtasında bir kare seç · <b>Çevir</b> ile yönü değiştir')+chip('Sıra <b>sende</b>')+chip('Rakip <b>'+(4-oppSunk)+'/4</b>'));
-        btns(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[],id=>{if(id==='rot')flip()})};
+        btns([...(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[]),...(refLeft[mi]>0?[{id:'ref',label:'Yenile ('+refLeft[mi]+')',kind:'n'}]:[])],id=>{if(id==='rot')flip();else if(id==='ref'&&refLeft[mi]>0){refLeft[mi]--;turnRef++;deal(mi);sel=null;rot=0;sfx('deal');refresh()}})};
       mainB.hover=i=>{if(!sel||i<0){mainB.ghost(null);return}const j=abSec(i,rot);if(j<0){mainB.ghost(null);return}mainB.ghost(sel,i,j)};
       mainB.on(i=>{if(!sel)return;const j=abSec(i,rot);if(j<0){sfx('bad');return}
-        mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a:i,b:j})});
+        mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a:i,b:j,nref:turnRef})});
       refresh();
-      if(AUTO()){const mv=abBotMove(Menemy,Kme,hand);setTimeout(()=>{mainB.on(null);mainB.hover=null;done(mv)},5)}})}
+      if(AUTO()){while(refLeft[mi]>0&&turnRef<2&&Math.random()<.35){refLeft[mi]--;turnRef++;deal(mi)}const mv=abBotMove(Menemy,Kme,hand);mv.nref=turnRef;setTimeout(()=>{mainB.on(null);mainB.hover=null;done(mv)},5)}})}
   /* ana döngü */
   let winner=null;
   while(!winner&&!oppLeft){
@@ -2325,12 +2338,12 @@ async function amiral(){
     if(att){
       showHand(hands[mi],{ok:()=>true,onClick:()=>{}});
       const mv=await pickAttack();k=mv.k;cells=[mv.a,mv.b];cols=[k.cols[0],k.cols[1]];
-      if(cfg){netSend(seq,{u:k.uid,c:mv.a+ABS*mv.b,r:0});
+      if(cfg){netSend(seq,{u:k.uid,c:mv.a+ABS*mv.b+ABS*ABS*(mv.nref|0),r:0});
         const got=await NETL.wait(seq+1,opp.peer);if(got._bot){oppLeft=true;break}
         res=abDecRes(got);if(!res)res={m:[0,0],sunk:[],rc:[null,null]};
         seq+=2}
       else res=abHit(Lopp,cells,cols);
-      const kk=hands[mi].indexOf(k);hands[mi].splice(kk,1);hands[mi].push(draw(mi));
+      spend(mi,k);
       /* kart rakip tahtasında bir an görünür */
       mainB.ghost(k,cells[0],cells[1]);await sleep(T(550));mainB.ghost(null);
       cells.forEach((c,i)=>{if(res.m[i]===2&&Menemy[c]!==3&&Menemy[c]!==4)MCe[c]=cols[i]});abApply(Menemy,cells,res.m,res.sunk,res.rc,MCe);abLearn(Kme,cells,cols,res.m,res.rc);
@@ -2347,13 +2360,14 @@ async function amiral(){
       let a,b;
       if(cfg){
         const got=await NETL.wait(seq,opp.peer);if(got._bot){oppLeft=true;break}
-        k=CU.get(got.u|0);const x=got.c|0;a=x%ABS;b=((x/ABS)|0);
+        k=CU.get(got.u|0);let x=got.c|0;const nr=Math.min(3,Math.max(0,(x/(ABS*ABS))|0));x%=ABS*ABS;a=x%ABS;b=((x/ABS)|0);
+        for(let q=0;q<nr;q++){if(refLeft[oi]>0){refLeft[oi]--;deal(oi)}else window.__abCheat=true}
         if(!k||b>=ABS||!abAdj(a,b)){/* geçersiz hamle */window.__abCheat=true;k=hands[oi][0];a=0;b=1}
         else if(!hands[oi].some(h=>h.uid===k.uid)){window.__abCheat=true}
         cells=[a,b];cols=[k.cols[0],k.cols[1]];
         res=abHit(Lme,cells,cols);netSend(seq+1,abEncRes(res.m,res.sunk,res.rc));seq+=2}
       else{await sleep(T(900));const mv=abBotMove(Mown,Kbot,hands[oi]);k=mv.k;a=mv.a;b=mv.b;cells=[a,b];cols=[k.cols[0],k.cols[1]];res=abHit(Lme,cells,cols)}
-      const kk=hands[oi].findIndex(h=>h.uid===k.uid);if(kk>=0)hands[oi].splice(kk,1);hands[oi].push(draw(oi));
+      spend(oi,k);
       sideB.ghost(k,cells[0],cells[1]);opp.cat.look&&opp.cat.look(sideB.el);await sleep(T(650));sideB.ghost(null);
       cells.forEach((c,i)=>{if(res.m[i]===2&&Mown[c]!==3&&Mown[c]!==4)MCo[c]=cols[i]});abApply(Mown,cells,res.m,res.sunk,res.rc,MCo);abLearn(Kbot,cells,cols,res.m,res.rc);
       sideB.mark(Mown,true,MCo);sfxFor(res.m,res.sunk);
@@ -2620,7 +2634,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
-ab:['Amiral Battı','<ul><li>2 oyuncu. Gemilerin kart: başta 2 Saf + 2 Hibrit kart alırsın ve 6×6 alana gizlice yerleştirirsin. Kartı tahtaya sürükleyip bırakırsın; Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Sırayla elindeki 4 karttan birini rakibin alanına sürüklersin (iki kare kaplar).</li><li>Kartın bir karesi rakibin gemi karesine denk gelirse: aynı renkse kırmızı pati; farklı renkse o karenin gerçek rengi beyaz zeminli pati olarak açılır (sonraki atışta o rengi atarsan kırmızı pata döner). Bir geminin iki karesi de sarı olunca gemi batar ve iki kare kırmızı çarpıya döner.</li><li>Rakibin 4 gemisini de önce batıran kazanır. Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
+ab:['Amiral Battı','<ul><li>2 oyuncu. Gemilerin kart: başta 2 Saf + 2 Hibrit kart alırsın ve 6×6 alana gizlice yerleştirirsin. Kartı tahtaya sürükleyip bırakırsın; Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Elinde hep 2 saf + 2 hibrit kart olur; oynadığın türden yenisi gelir. Oyun boyunca 2 kez eli yenileyebilirsin (sıran sürerken istediğin zaman). Sırayla bir kartı rakibin alanına sürüklersin (iki kare kaplar).</li><li>Kartın bir karesi rakibin gemi karesine denk gelirse: aynı renkse kırmızı pati; farklı renkse o karenin gerçek rengi beyaz zeminli pati olarak açılır (sonraki atışta o rengi atarsan kırmızı pata döner). Bir geminin iki karesi de sarı olunca gemi batar ve iki kare kırmızı çarpıya döner.</li><li>Rakibin 4 gemisini de önce batıran kazanır. Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
 rd:['Renk Dörtlüsü','<ul><li>2 oyuncu. Ortada 8 sütun var, her sütuna en çok 4 kart konur. Elinde 4 kart bulunur; dördü de bitince yeni 4 kart gelir. Hibrit kartı koymadan önce döndürebilirsin.</li><li>Sırası gelen, elinden bir kart seçip bir sütuna koyar; kart sütunun en üstüne oturur.</li><li>Saf kart aynı renkten 2 kare, Hibrit kart iki farklı renkten 1\'er kare sayılır. Kareler kartın üst ve alt yarısıdır.</li><li>Renkler ortaktır: aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamlayan oyuncu kazanır. Başkasının başladığı hattı sen de bitirebilirsin.</li><li>Rakibe 3\'lü hazır bırakma. Tahta dolarsa oyun berabere biter.</li></ul>'],
@@ -2817,7 +2831,15 @@ function initUI(){
   $('#spd').onclick=()=>{if(NETL.tr&&NETL.phase==='game'&&!NETL.host){say('Hızı kurucu belirler');return}const i=PACES.findIndex(p=>p[0]===PACE);PACE=PACES[(i+1)%PACES.length][0];try{localStorage.setItem('miu-pace',String(PACE))}catch(e){}syncHud();if(NETL.tr&&NETL.host&&NETL.phase==='game')NETL.tr.send({t:'pace',v:PACE})};
   const togSnd=()=>{MUTE=!MUTE;try{localStorage.setItem('miu-mute2',MUTE?'1':'0')}catch(e){}applyMute();syncHud();MUSIC.refresh();if(!MUTE)sfx('pop')};
   const togMus=()=>{NOMUS=!NOMUS;try{localStorage.setItem('miu-nomus2',NOMUS?'1':'0')}catch(e){}syncHud();MUSIC.refresh();sfx('ui')};
-  $('#snd').onclick=$('#snd2').onclick=togSnd;$('#mus').onclick=$('#mus2').onclick=togMus;
+  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label>Müzik<input type="range" id="vmus" min="0" max="100"></label><label>Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button>';document.body.appendChild(vp);
+  const vmSync=()=>{$('#vmus').value=Math.round(VOLM*100);$('#vsfx').value=Math.round(VOLS*100);$('#vmute').textContent=MUTE?'Sesi aç':'Sessiz'};
+  $('#vmus').oninput=e=>{if(MUTE){MUTE=false;try{localStorage.setItem('miu-mute2','0')}catch(x){}applyMute();vmSync()}setVols(null,e.target.value/100);syncHud()};
+  $('#vsfx').oninput=e=>{setVols(e.target.value/100,null);syncHud()};
+  $('#vsfx').onchange=()=>{if(!MUTE)sfx('pop')};
+  $('#vmute').onclick=()=>{togSnd();vmSync()};
+  const openVol=btn=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
+  document.addEventListener('pointerdown',e=>{if(!vp.hidden&&!e.target.closest('#vpop,#snd,#snd2,#mus,#mus2'))vp.hidden=true},true);
+  $('#snd').onclick=e=>openVol(e.currentTarget);$('#snd2').onclick=e=>openVol(e.currentTarget);$('#mus').onclick=e=>openVol(e.currentTarget);$('#mus2').onclick=e=>openVol(e.currentTarget);
   document.addEventListener('click',e=>{if(e.target.closest('.gbtn,.ibtn,.seg button'))sfx('ui')},true);
   ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>unlockAudio($('#menu').hidden?lastRoom:'menu'),true));
   const seg=$('#seg');[3,4,5,6].forEach(k=>{const b=document.createElement('button');b.textContent=k+' kişi';b.setAttribute('aria-pressed',k===blN);b.onclick=()=>{blN=k;[...seg.children].forEach((x,i)=>x.setAttribute('aria-pressed',i+3===k))};seg.appendChild(b)});
