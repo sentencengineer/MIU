@@ -2457,16 +2457,16 @@ const yBN=yBase.map((b,s)=>{const set=new Set();b.forEach(c=>yNB[c].forEach(q=>{
 const yCI=c=>COLORS.indexOf(c);
 const ySec=(a,r)=>{const[x,y]=yXY(a),d=[[0,1],[-1,0],[0,-1],[1,0]][r],nx=x+d[0],ny=y+d[1];return nx<0||ny<0||nx>=YN||ny>=YN||!yAct[ny*YN+nx]?-1:ny*YN+nx};
 const yAdj=(a,b)=>a>=0&&b>=0&&a<YS&&b<YS&&yNB[a].includes(b);
-/* bir kare bu renkteki yarımla boyanabilir mi: boşsa evet; başkasınınsa yalnız aynı renkteyse; kendi karen ve üsler hayır */
-const yHalfOK=(own,colr,p,c,col)=>yAct[c]===1&&yBaseOf[c]<0&&(own[c]===-1||(own[c]!==p&&colr[c]===col));
+/* bir kare boyanabilir mi: kendi karen ve üsler hariç her kare (boş ya da rakibin, rengi fark etmez) */
+const yHalfOK=(own,colr,p,c,col)=>yAct[c]===1&&yBaseOf[c]<0&&own[c]!==p;
 const YFW=(typeof YFRONT!=='undefined')?YFRONT:.25;
 const yD=new Int32Array(YS),yQ=new Int32Array(YS*8);
-/* en kısa yol maliyeti: kendi kare 0, boş 1, başkasının karesi 2, üsler geçilmez. yD[i]===0&&own[i]===p olan kareler üsse bağlıdır */
+/* en kısa yol maliyeti: kendi kare 0, diğer kareler 1, üsler geçilmez. yD[i]===0&&own[i]===p olan kareler üsse bağlıdır */
 function yDist(own,p){
   yD.fill(1e9);let qh=0,qt=0;for(const s of yBase[p]){yD[s]=0;yQ[qt++]=s}
   while(qh<qt){const u=yQ[qh++],du=yD[u],nb=yNB[u];
     for(let k=0;k<nb.length;k++){const v=nb[k],o=own[v];let c;
-      if(o===p)c=0;else if(o===-1)c=1;else if(yBaseOf[v]>=0)continue;else c=2;
+      if(o===p)c=0;else if(yBaseOf[v]>=0)continue;else c=1;
       const nd=du+c;if(nd<yD[v]){yD[v]=nd;yQ[qt++]=v}}}}
 /* p'nin e'nin üssüne uzaklığı (yDist çağrısından sonra) */
 const yTo=e=>{let b=1e9;for(const c of yBN[e])if(yD[c]<b)b=yD[c];return b};
@@ -2494,7 +2494,7 @@ function yBotMove(own,colr,p,hand,alive,rf,eps){
         own[a]=p;colr[a]=ca;own[b]=p;colr[b]=cb;
         let kills=0;for(const e of en)if(yDead(own,e))kills++;
         yDist(own,p);let dm=1e9;for(const e of en)if(!yDead(own,e)){const t=yTo(e);if(t<dm)dm=t}
-        const th=en.length?thr():9;const nr=yNear(own,colr,p);let fr=0;for(let q=0;q<YS;q++)if(nr[q]&&own[q]===-1)fr++;
+        const th=en.length?thr():9;const nr=yNear(own,colr,p);let fr=0;for(let q=0;q<YS;q++)if(nr[q]&&own[q]!==p&&yBaseOf[q]<0)fr++;
         own[a]=oa;own[b]=ob;colr[a]=xa;colr[b]=xb;
         all.push({k,a,b,dm:dm===1e9?0:dm,th,kills,sc:kills*1000+(Math.min(th,6)-Math.min(dm===1e9?0:dm,12))+YFW*Math.min(fr,14)+r()*.9})}}}
   if(!all.length)return null;
@@ -2931,7 +2931,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
-yr:['Yol Yarışı','<ul><li>4 oyuncu oynar. Tahta sekizgen; her oyuncunun üssü (3 kare) kendi kenarının ortasındadır. Herkesin ayrı bir takım rengi vardır.</li><li>Elinde 4 hibrit kart olur; her kartın bir yarısı senin takım renginde, diğer yarısı başka bir renktedir. Bir kart yan yana iki kareyi boyar. Çevir ile kartı döndürürsün.</li><li>Kartın en az bir yarımı, üssüne bağlı yolundaki <b>aynı renkli</b> bir karenin <b>kenar komşusu</b> olmalı. Köşe teması yetmez. Üs, takım renginde sayılır; ilk kartta takım rengi yarımı üsse değmeli. Diğer yarım serbesttir.</li><li>Boş kareyi her yarımla boyayabilirsin. Başkasının karesini yalnızca karenin rengindeki yarımla boyayabilirsin; kare senin olur. Kendi karelerini ve üsleri boyayamazsın.</li><li>Yolun bir yerinden kesilirse kopan kareler soluk görünür ve yol sayılmaz.</li><li>Bir üssün kenar komşu karelerinden birine başka oyuncunun rengi gelirse o oyuncu elenir. Elenenin sahası temizlenir: attığı kartlar tahtadan kalkar, üssü boş kalır; sırası atlanır.</li><li>Son kalan oyuncu kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.</li><li>Sıran sürerken Yenile ile tüm elini değiştirebilirsin; oyun boyunca 2 hakkın var. Oynayacak hamlen yoksa Pas geçersin ve elin otomatik yenilenir.</li></ul>'],
+yr:['Yol Yarışı','<ul><li>4 oyuncu oynar. Tahta sekizgen; her oyuncunun üssü (3 kare) kendi kenarının ortasındadır. Herkesin ayrı bir takım rengi vardır.</li><li>Elinde 4 hibrit kart olur; her kartın bir yarısı senin takım renginde, diğer yarısı başka bir renktedir. Bir kart yan yana iki kareyi boyar. Çevir ile kartı döndürürsün.</li><li>Kartın en az bir yarımı, üssüne bağlı yolundaki <b>aynı renkli</b> bir karenin <b>kenar komşusu</b> olmalı. Köşe teması yetmez. Üs, takım renginde sayılır; ilk kartta takım rengi yarımı üsse değmeli. Diğer yarım serbesttir.</li><li>Kendi karelerin ve üsler hariç her kareyi boyayabilirsin: boş kareyi de, rakibin karesini de (rengi fark etmez). Rakibin karesini boyarsan kare senin olur. Önemli olan, yarımın rengiyle yolundaki komşu karenin renginin aynı olmasıdır.</li><li>Yolun bir yerinden kesilirse kopan kareler soluk görünür ve yol sayılmaz.</li><li>Bir üssün kenar komşu karelerinden birine başka oyuncunun rengi gelirse o oyuncu elenir. Elenenin sahası temizlenir: attığı kartlar tahtadan kalkar, üssü boş kalır; sırası atlanır.</li><li>Son kalan oyuncu kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.</li><li>Sıran sürerken Yenile ile tüm elini değiştirebilirsin; oyun boyunca 2 hakkın var. Oynayacak hamlen yoksa Pas geçersin ve elin otomatik yenilenir.</li></ul>'],
 ab:['Amiral Battı','<ul><li>2 oyuncu oynar. Gemilerin kartlardır: başta 2 saf, 2 hibrit kart alırsın ve onları 6×6\'lık alana gizlice yerleştirirsin. Kartları sürükleyerek koyarsın, Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Elinde hep 2 saf, 2 hibrit kart olur; oynadığın kartın türünden yenisi gelir. Oyun boyunca 2 kez tüm elini yenileyebilirsin (sıran sürerken istediğin zaman).</li><li>Sıra sende olunca bir kartı rakibin alanına sürüklersin. Kart iki kareyi kaplar. Karedeki gemiyle renk aynıysa kare kırmızı pati olur. Karede gemi var ama renk farklıysa o karenin gerçek rengi açılır; o rengi sonradan atarsan kare kırmızı pati olur.</li><li>Bir geminin iki karesi de kırmızı pati olunca gemi batar ve kareler kırmızı çarpıya döner. Rakibin 4 gemisini ilk batıran kazanır.</li><li>Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
@@ -2949,7 +2949,7 @@ const STEPS={ yr:[
  ['rules/yr3.webp','Bir kart seç, Çevir\'e basarak döndür. Elin işine yaramazsa Yenile\'ye bas; tüm kartların değişir (2 hakkın var).'],
  ['rules/yr4.webp','Kartı tahtaya sürükleyip bırak ya da sarı bir kareye dokun. Kart yan yana iki kareyi boyar.'],
  ['rules/yr5.webp','Kartın en az bir yarımı, yolundaki aynı renkli bir karenin kenar komşusu olmalı (üs takım renginde sayılır). Köşe teması yetmez. Sarı kareler bu yerlerdir.'],
- ['rules/yr6.webp','Başkasının karesini yalnızca karenin rengindeki yarımla boyayabilirsin. Kare senin olur; kırmızı kareler çevirebileceklerindir. Yolu kopan kareler soluk görünür.'],
+ ['rules/yr6.webp','Rakibin karesini de boyayabilirsin; rengi fark etmez, kare senin olur. Şart yine aynı: yarımın rengi, yolundaki komşu karenin rengiyle aynı olmalı. Kırmızı kareler çevirebileceklerindir. Yolu kopan kareler soluk görünür.'],
  ['rules/yr7.webp','Bir üssün kenar komşu karelerinden birine başka oyuncunun rengi değerse o oyuncu elenir; attığı kartlar tahtadan kalkar ve sırası atlanır. Son kalan kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.']
  ],
   ab:[
