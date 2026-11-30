@@ -846,7 +846,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 #stage[data-m=yr] #prompt{box-sizing:border-box;min-height:70px}
 .ywrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .yinfo,.yhint{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:28px;align-items:center}
-.ybd{position:relative;background:rgba(6,40,36,.42);border-radius:8px;box-shadow:0 0 0 3px rgba(251,241,220,.55)}
+.ybd{position:relative;filter:drop-shadow(0 0 0 transparent)}
 .ybd .yc{position:absolute;width:var(--cw);height:var(--cw);border:0;padding:0;border-radius:4px;background:rgba(255,255,255,.2);cursor:default;overflow:hidden}
 .ybd.tap .yc{cursor:pointer}
 .yc .yf{position:absolute;inset:0;border-radius:inherit;background:var(--pc,transparent)}
@@ -854,8 +854,9 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 .yc .yp svg{width:60%;height:60%}
 .yc.mine{box-shadow:inset 0 0 0 3px #fff}
 .yc.theirs{box-shadow:inset 0 0 0 3px #2a1226}
-.yc.mine .yp svg{fill:#fff;stroke:#2a1226;stroke-width:1.1}
-.yc.theirs .yp svg{fill:#2a1226;stroke:#fff;stroke-width:1.1}
+.yc .yp svg{fill:var(--oc,#fff);stroke:#2a1226;stroke-width:1.6;paint-order:stroke}
+.yc.base .yp svg{fill:#fff}
+.yc.bdead{filter:grayscale(1);opacity:.55}
 .yc.base .yp svg{width:66%;height:66%}
 .yc.det{opacity:.5}
 .yc.det::after{content:'';position:absolute;inset:3px;border:2px dashed rgba(255,255,255,.8);border-radius:3px}
@@ -2438,48 +2439,62 @@ async function amiral(){
   const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}</div>${rcat(w.cat)}${sesTable([me.name,opp.name])}${cheat?`<div class="cinfo" style="margin-top:6px">⚠ ${cheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 
-/* ---------- Yol Yarışı: kartlarla yol çiz, rakibin üssüne ilk ulaş ---------- */
-const YN=7,YS=49,YG=3,YK=16;
+/* ---------- Yol Yarışı: 4 oyuncu, sekizgen tahta. Üssünden yol uzat, rakibin üssünün yanına kart koyarak onu ele ---------- */
+const YC=(typeof YCFG!=='undefined')?YCFG:{n:13,cut:4,k:30};
+const YN=YC.n,YS=YN*YN,YK=YC.k,YG=3,YP=4;
 const yXY=i=>[i%YN,(i/YN)|0];
-const yNB=(()=>{const a=[];for(let i=0;i<YS;i++){const[x,y]=yXY(i),r=[];if(y>0)r.push(i-YN);if(y<YN-1)r.push(i+YN);if(x>0)r.push(i-1);if(x<YN-1)r.push(i+1);a.push(r)}return a})();
-/* üsler: oyuncu 0 üst kenarın ortasında, oyuncu 1 alt kenarın ortasında (3 kare) */
-const yBase=[[2,3,4],[44,45,46]];
-const yIsBase=(()=>{const a=new Uint8Array(YS);yBase.forEach(b=>b.forEach(i=>{a[i]=1}));return a})();
-/* hedef kareler: rakibin üssüne kenardan bitişik kareler (5 tane) */
-const yGoal=[0,1].map(p=>{const a=new Uint8Array(YS);yBase[1-p].forEach(s=>yNB[s].forEach(q=>{if(!yIsBase[q])a[q]=1}));return a});
+/* tahtanın dört köşesi merdiven gibi kesilir: sekizgen */
+const yAct=(()=>{const a=new Uint8Array(YS),m=YN-1;for(let i=0;i<YS;i++){const[x,y]=yXY(i);a[i]=(x+y>=YC.cut&&m-x+y>=YC.cut&&x+m-y>=YC.cut&&m-x+m-y>=YC.cut)?1:0}return a})();
+const yNB=(()=>{const a=[];for(let i=0;i<YS;i++){const[x,y]=yXY(i),r=[];if(yAct[i]){if(y>0&&yAct[i-YN])r.push(i-YN);if(y<YN-1&&yAct[i+YN])r.push(i+YN);if(x>0&&yAct[i-1])r.push(i-1);if(x<YN-1&&yAct[i+1])r.push(i+1)}a.push(r)}return a})();
+const yRotCCW=i=>{const[x,y]=yXY(i);return(YN-1-x)*YN+y};/* bir çeyrek tur saat yönünün tersine: alt kenar sağ kenara gider */
+const yRotCW=i=>{const[x,y]=yXY(i);return x*YN+(YN-1-y)};
+const yRot=(i,n,f)=>{for(let k=0;k<n;k++)i=f(i);return i};
+/* üsler: oyuncu 0 altta, 1 sağda, 2 üstte, 3 solda; her biri kenarın ortasında 3 kare */
+const yBase=(()=>{const m=(YN-1)/2,b0=[m-1,m,m+1].map(x=>(YN-1)*YN+x);return[0,1,2,3].map(s=>b0.map(c=>yRot(c,s,yRotCCW)))})();
+const yBaseOf=(()=>{const a=new Int8Array(YS).fill(-1);yBase.forEach((b,s)=>b.forEach(i=>{a[i]=s}));return a})();
+/* üssün kenar komşusu kareler: bir rakip rengi buraya gelirse üs elenir */
+const yBN=yBase.map((b,s)=>{const set=new Set();b.forEach(c=>yNB[c].forEach(q=>{if(yBaseOf[q]<0)set.add(q)}));return[...set]});
 const yCI=c=>COLORS.indexOf(c);
-const ySec=(a,r)=>{const[x,y]=yXY(a),d=[[0,1],[-1,0],[0,-1],[1,0]][r],nx=x+d[0],ny=y+d[1];return nx<0||ny<0||nx>=YN||ny>=YN?-1:ny*YN+nx};
+const ySec=(a,r)=>{const[x,y]=yXY(a),d=[[0,1],[-1,0],[0,-1],[1,0]][r],nx=x+d[0],ny=y+d[1];return nx<0||ny<0||nx>=YN||ny>=YN||!yAct[ny*YN+nx]?-1:ny*YN+nx};
 const yAdj=(a,b)=>a>=0&&b>=0&&a<YS&&b<YS&&yNB[a].includes(b);
-/* bir kare, bu renkteki yarımla boyanabilir mi: boşsa evet, rakibinse yalnız aynı renkteyse, kendinse ve üsse hayır */
-const yHalfOK=(own,colr,p,c,col)=>!yIsBase[c]&&(own[c]===-1||(own[c]===1-p&&colr[c]===col));
-const yLegal=(own,colr,p,a,b,ca,cb)=>a!==b&&yAdj(a,b)&&yHalfOK(own,colr,p,a,ca)&&yHalfOK(own,colr,p,b,cb);
-/* en kısa yol maliyeti: kendi kare 0, boş 1, rakip karesi 2; döner [hedefe uzaklık, üsse bağlı kare sayısı]; yD[i]===0 olan kendi kareler bağlıdır */
-const yD=new Int32Array(YS),yQ=new Int32Array(YS*40);
+/* bir kare bu renkteki yarımla boyanabilir mi: boşsa evet; başkasınınsa yalnız aynı renkteyse; kendi karen ve üsler hayır */
+const yHalfOK=(own,colr,p,c,col)=>yAct[c]===1&&yBaseOf[c]<0&&(own[c]===-1||(own[c]!==p&&colr[c]===col));
+const yD=new Int32Array(YS),yQ=new Int32Array(YS*8);
+/* en kısa yol maliyeti: kendi kare 0, boş 1, başkasının karesi 2, üsler geçilmez. yD[i]===0&&own[i]===p olan kareler üsse bağlıdır */
 function yDist(own,p){
   yD.fill(1e9);let qh=0,qt=0;for(const s of yBase[p]){yD[s]=0;yQ[qt++]=s}
   while(qh<qt){const u=yQ[qh++],du=yD[u],nb=yNB[u];
     for(let k=0;k<nb.length;k++){const v=nb[k],o=own[v];let c;
-      if(o===p)c=0;else if(o===-1)c=1;else if(yIsBase[v])continue;else c=2;
-      const nd=du+c;if(nd<yD[v]){yD[v]=nd;yQ[qt++]=v}}}
-  let best=1e9,cc=0;for(let i=0;i<YS;i++){if(yGoal[p][i]&&yD[i]<best)best=yD[i];if(yD[i]===0&&own[i]===p&&!yIsBase[i])cc++}
-  return[best,cc]}
+      if(o===p)c=0;else if(o===-1)c=1;else if(yBaseOf[v]>=0)continue;else c=2;
+      const nd=du+c;if(nd<yD[v]){yD[v]=nd;yQ[qt++]=v}}}}
+/* p'nin e'nin üssüne uzaklığı (yDist çağrısından sonra) */
+const yTo=e=>{let b=1e9;for(const c of yBN[e])if(yD[c]<b)b=yD[c];return b};
 function yConn(own,p){yDist(own,p);const a=new Uint8Array(YS);for(let i=0;i<YS;i++)if(yD[i]===0&&own[i]===p)a[i]=1;return a}
-/* kazanan yolun kareleri (üsten hedefe en kısa kendi kare zinciri) */
-function yPath(own,p){const prev=new Int16Array(YS).fill(-2),q=[];yBase[p].forEach(s=>{prev[s]=-1;q.push(s)});
-  for(let h=0;h<q.length;h++){const u=q[h];if(yGoal[p][u]&&!yIsBase[u]){const r=[];for(let x=u;x>=0;x=prev[x])r.push(x);return r}
+/* bağlı ağın (üs dahil) kenar komşuları: kart ancak buraya değerek konabilir */
+function yNear(own,p){yDist(own,p);const a=new Uint8Array(YS);for(let i=0;i<YS;i++)if(yD[i]===0&&(own[i]===p||yBaseOf[i]===p))for(const q of yNB[i])a[q]=1;return a}
+const yLegal=(own,colr,p,a,b,ca,cb,near)=>a!==b&&yAdj(a,b)&&(near[a]||near[b])&&yHalfOK(own,colr,p,a,ca)&&yHalfOK(own,colr,p,b,cb);
+/* e'nin üssüne başkasının rengi değdi mi */
+const yDead=(own,e)=>{for(const c of yBN[e])if(own[c]>=0&&own[c]!==e)return true;return false};
+const yCells=(own,p)=>{let n=0;for(let i=0;i<YS;i++)if(own[i]===p&&yBaseOf[i]<0)n++;return n};
+/* hedefe ulaşan yol: üsten, elenen üssün komşu karesine kadar p'nin karelerinden zincir */
+function yPath(own,p,e){const prev=new Int16Array(YS).fill(-2),q=[];yBase[p].forEach(s=>{prev[s]=-1;q.push(s)});
+  for(let h=0;h<q.length;h++){const u=q[h];if(yBN[e].includes(u)&&own[u]===p){const r=[];for(let x=u;x>=0;x=prev[x])r.push(x);return r}
     for(const v of yNB[u])if(prev[v]===-2&&own[v]===p){prev[v]=u;q.push(v)}}
   return[]}
-/* bot: her kart ve yön için "rakibin uzaklığı - benim uzaklığım" en iyisini seçer; ara sıra rastgele oynar */
-function yBotMove(own,colr,p,hand,rf,eps){
-  const r=rf||Math.random,e=1-p,all=[];
+/* bot: her kart ve yön için "kaç kişiyi elerim, rakibe uzaklığım, bana en yakın rakibin uzaklığı" bakar */
+function yBotMove(own,colr,p,hand,alive,rf,eps){
+  const r=rf||Math.random,en=[0,1,2,3].filter(e=>e!==p&&alive[e]),all=[],near=yNear(own,p);
+  const thr=()=>{let b=1e9;for(const e of en){yDist(own,e);const t=yTo(p);if(t<b)b=t}return b};
   for(const k of hand){const ca=yCI(k.cols[0]),cb=yCI(k.cols[1]);
-    for(let a=0;a<YS;a++){if(!yHalfOK(own,colr,p,a,ca))continue;
-      for(const b of yNB[a]){if(!yHalfOK(own,colr,p,b,cb))continue;
+    for(let a=0;a<YS;a++){if(!yAct[a]||!yHalfOK(own,colr,p,a,ca))continue;
+      for(const b of yNB[a]){if(!(near[a]||near[b])||!yHalfOK(own,colr,p,b,cb))continue;
         const oa=own[a],ob=own[b],xa=colr[a],xb=colr[b];
         own[a]=p;colr[a]=ca;own[b]=p;colr[b]=cb;
-        const dm=yDist(own,p)[0],de=yDist(own,e)[0];
+        let kills=0;for(const e of en)if(yDead(own,e))kills++;
+        yDist(own,p);let dm=1e9;for(const e of en)if(!yDead(own,e)){const t=yTo(e);if(t<dm)dm=t}
+        const th=en.length?thr():9;
         own[a]=oa;own[b]=ob;colr[a]=xa;colr[b]=xb;
-        all.push({k,a,b,dm,de,sc:(dm===0?1000:0)+(de-dm)+r()*.9})}}}
+        all.push({k,a,b,dm:dm===1e9?0:dm,th,kills,sc:kills*1000+(Math.min(th,6)-Math.min(dm===1e9?0:dm,12))+r()*.9})}}}
   if(!all.length)return null;
   if(eps&&r()<eps)return all[Math.floor(r()*all.length)];
   let best=all[0];for(const m of all)if(m.sc>best.sc)best=m;return best}
@@ -2487,38 +2502,45 @@ function yBotMove(own,colr,p,hand,rf,eps){
 async function yol(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='yr')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
-  const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
+  const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},...sesNames(3,[myName()]).map(n=>({name:n,kind:'bot'}))];
   if(cfg)cfg.live=seats;
-  const mi=Math.max(0,seats.findIndex(x=>x.local)),oi=1-mi,WIDE=window.innerWidth>=700;
-  /* ekranda her oyuncu kendi üssünü altta görür: oyuncu 0 için tahta dikey çevrilir (oyun mantığı hep asıl koordinatlarda) */
-  const vf=c=>mi===0?((YN-1-((c/YN)|0))*YN+c%YN):c;
-  if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  const mi=Math.max(0,seats.findIndex(x=>x.local)),WIDE=window.innerWidth>=700;
+  /* oyun mantığı hep asıl koordinatlarda; her oyuncu kendi üssünü altta görür */
+  const c2d=c=>yRot(c,mi,yRotCW),d2c=d=>yRot(d,mi,yRotCCW);
+  const rel=s=>(s-mi+4)%4;
   const RW=($('#ring').clientWidth||388);
-  let FT=150,cw,RH,feltH;
-  const TOPR=154;/* tahtanın üstündeki alan: rakip plakası boşluğu + bilgi + ipucu */
-  if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(36,Math.min(66,(feltH-TOPR-14-(YN-1)*YG)/YN)))}
-  else{cw=Math.floor(Math.min(50,(RW-28-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+118}
-  const C=setupTable([seats[mi].name,seats[oi].name],{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:seats[oi].kind==='human'?[1]:[]});
-  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
+  let FT=WIDE?96:112,cw,RH,feltH;const TOPR=WIDE?74:70;
+  if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(28,Math.min(54,(feltH-TOPR-14-(YN-1)*YG)/YN)))}
+  else{cw=Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+118}
+  const BWID=YN*cw+(YN-1)*YG;
+  const humansRel=[1,2,3].filter(k=>seats[(mi+k)%4].kind==='human');
+  const C=setupTable([0,1,2,3].map(k=>seats[(mi+k)%4].name),{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',acc:'fut',humans:humansRel});
+  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  const cats=[0,1,2,3].map(s=>C[rel(s)]);seats.forEach((x,s)=>{x.cat=cats[s]});
+  /* rakipler kendi kenarlarında: yan ve üst */
+  {const mid=FT+TOPR+(YN*cw+(YN-1)*YG)/2,sx=BWID/2+(WIDE?92:0);
+   C[2].el.style.left='50%';C[2].el.style.top=(WIDE?FT-34:56)+'px';
+   if(WIDE){C[1].el.style.left=`calc(50% + ${sx}px)`;C[3].el.style.left=`calc(50% - ${sx}px)`;C[1].el.style.top=C[3].el.style.top=mid+'px'}
+   else{C[1].el.style.left='83%';C[3].el.style.left='17%';C[1].el.style.top=C[3].el.style.top='56px'}
+   C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px'}
   window.HANDSC=WIDE?1:.8;
-  const me=seats[mi],opp=seats[oi];me.cat=C[0];opp.cat=C[1];
   const CU=new Map(mkDeck().map(k=>[k.uid,k])),KC=[...CU.values()],sd=cfg?cfg.seed:((Math.random()*4294967296)>>>0);
   window.__yrMoves=[];window.__yrRes=null;window.__yrCheat=false;
-  /* takım renkleri: iki oyuncuda farklı */
-  const t0=sd%7,tc=[t0,(t0+1+((sd>>>5)%6))%7];
-  const own=new Int8Array(YS).fill(-1),colr=new Int8Array(YS).fill(-1);
+  /* takım renkleri: dört oyuncuda farklı */
+  const tc=shuffleSeed([0,1,2,3,4,5,6],(sd^0x5bd1e995)>>>0).slice(0,4);
+  const own=new Int8Array(YS).fill(-1),colr=new Int8Array(YS).fill(-1),alive=[true,true,true,true];
   yBase.forEach((a,s)=>a.forEach(i=>{own[i]=s;colr[i]=tc[s]}));
   const tcn=s=>COLORS[tc[s]];
 
-  /* ---- el: her oyuncunun kartları kendi takım rengini taşıyan hibritlerdir ---- */
-  const hands=[[],[]],pile=[[],[]],used=[0,0],refLeft=[2,2];
+  /* ---- el: herkesin kartları kendi takım rengini taşıyan hibritlerdir ---- */
+  const hands=[[],[],[],[]],pile=[[],[],[],[]],used=[0,0,0,0],refLeft=[2,2,2,2];
   const drawC=s=>{let p=pile[s];if(!p.length){const ex=new Set(hands[s].map(h=>h.uid));p=pile[s]=shuffleSeed(KC.filter(k=>k.kind==='hyb'&&k.cols.includes(tcn(s))&&!ex.has(k.uid)),(sd^(0x1234+s*977+used[s]*31))>>>0);used[s]++}return p.pop()};
   const deal=s=>{hands[s].length=0;for(let i=0;i<4;i++)hands[s].push(drawC(s))};
   const spend=(s,k)=>{const j=hands[s].findIndex(h=>h.uid===k.uid);if(j<0)return;hands[s].splice(j,1,drawC(s))};
-  [0,1].forEach(deal);
-  const legalK=(p,k,a,b)=>yLegal(own,colr,p,a,b,yCI(k.cols[0]),yCI(k.cols[1]));
-  const hasMove=p=>hands[p].some(k=>{for(let a=0;a<YS;a++)for(const b of yNB[a])if(legalK(p,k,a,b))return true;return false});
-  const cells=p=>{let n=0;for(let i=0;i<YS;i++)if(own[i]===p&&!yIsBase[i])n++;return n};
+  [0,1,2,3].forEach(deal);
+  const legalK=(p,k,a,b,near)=>yLegal(own,colr,p,a,b,yCI(k.cols[0]),yCI(k.cols[1]),near||yNear(own,p));
+  const hasMove=p=>{const near=yNear(own,p);return hands[p].some(k=>{for(let a=0;a<YS;a++)if(yAct[a])for(const b of yNB[a])if(legalK(p,k,a,b,near))return true;return false})};
+  const aliveN=()=>alive.filter(Boolean).length;
 
   /* ---- çizim ---- */
   const PAW='<svg viewBox="0 0 24 24"><path d="M12 11.2c-3.1 0-6.3 3.3-6.3 6.1 0 2.1 1.5 3.2 3.2 3.2 1.2 0 2-.6 3.1-.6s1.9.6 3.1.6c1.7 0 3.2-1.1 3.2-3.2 0-2.8-3.2-6.1-6.3-6.1z"/><ellipse cx="4.5" cy="10.6" rx="2" ry="2.8" transform="rotate(-22 4.5 10.6)"/><ellipse cx="8.9" cy="5.3" rx="2.2" ry="3" transform="rotate(-7 8.9 5.3)"/><ellipse cx="15.1" cy="5.3" rx="2.2" ry="3" transform="rotate(7 15.1 5.3)"/><ellipse cx="19.5" cy="10.6" rx="2" ry="2.8" transform="rotate(22 19.5 10.6)"/></svg>';
@@ -2549,47 +2571,49 @@ async function yol(){
     d.innerHTML=`<img src="${k.img}" alt="${cardName(k)}">`;return d}
   function mkBoard(el,c,g){
     el.className='ybd';el.style.cssText=`--cw:${c}px;--g:${g}px;width:${YN*c+(YN-1)*g}px;height:${YN*c+(YN-1)*g}px`;el.innerHTML='';
-    const B={el,c,g,cells:[],prev:Array(YS).fill(''),tap:null,hover:null};
-    for(let d=0;d<YS;d++){const[x,y]=yXY(d),b=document.createElement('button');b.className='yc';b.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px`;b.setAttribute('aria-label',`Kare ${x+1}-${y+1}`);
+    const B={el,c,g,cells:Array(YS).fill(null),prev:Array(YS).fill(''),tap:null,hover:null};
+    for(let d=0;d<YS;d++){if(!yAct[d])continue;const[x,y]=yXY(d),b=document.createElement('button');b.className='yc';b.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px`;b.setAttribute('aria-label',`Kare ${x+1}-${y+1}`);b.dataset.d=d;
       b.innerHTML='<i class="yf"></i><span class="yp"></span>';
-      b.onclick=()=>{if(B.tap)B.tap(d)};b.onmouseenter=()=>{if(B.hover)B.hover(d)};b.onmouseleave=()=>{if(B.hover)B.hover(-1)};el.appendChild(b);B.cells.push(b)}
+      b.onclick=()=>{if(B.tap)B.tap(d)};b.onmouseenter=()=>{if(B.hover)B.hover(d)};b.onmouseleave=()=>{if(B.hover)B.hover(-1)};el.appendChild(b);B.cells[d]=b}
     B.gl=document.createElement('div');B.gl.className='abghost';el.appendChild(B.gl);
     B.ghost=(k,a,b)=>{B.gl.innerHTML='';if(k)B.gl.appendChild(cardEl(k,a,b,c,g))};
     /* kareleri asıl durumdan boya; değişenler pop yapar */
-    B.paint=(anim,path)=>{const cn=[yConn(own,0),yConn(own,1)],pset=new Set(path||[]);
-      for(let d=0;d<YS;d++){const cc=vf(d),o=own[cc],b=B.cells[d],key=o+':'+colr[cc];
-        let cls='yc';if(o===mi)cls+=' mine';else if(o===oi)cls+=' theirs';if(yIsBase[cc])cls+=' base';else if(o>=0&&!cn[o][cc])cls+=' det';
-        if(yGoal[mi][cc]&&o<0)cls+=' goal';if(pset.has(cc))cls+=' winp';
-        if(anim&&B.prev[d]!==key&&o>=0&&!yIsBase[cc])cls+=' pop';
+    B.paint=(anim,path)=>{const cn=alive.map((al,s)=>al?yConn(own,s):null),pset=new Set(path||[]),tgt=new Set();
+      for(let e=0;e<4;e++)if(e!==mi&&alive[e])yBN[e].forEach(q=>tgt.add(q));
+      for(let d=0;d<YS;d++){const b=B.cells[d];if(!b)continue;const cc=d2c(d),o=own[cc],key=o+':'+colr[cc]+':'+(o>=0&&yBaseOf[cc]>=0&&!alive[o]?'x':'');
+        let cls='yc';if(o===mi)cls+=' mine';else if(o>=0)cls+=' theirs';
+        if(yBaseOf[cc]>=0){cls+=' base';if(!alive[o])cls+=' bdead'}else if(o>=0&&(!alive[o]||!cn[o][cc]))cls+=' det';
+        if(tgt.has(cc)&&o<0)cls+=' goal';if(pset.has(cc))cls+=' winp';
+        if(anim&&B.prev[d]!==key&&o>=0&&yBaseOf[cc]<0)cls+=' pop';
         b.className=cls+(b.classList.contains('hot')?' hot':'')+(b.classList.contains('hotf')?' hotf':'');
-        b.style.setProperty('--pc',o>=0?CH[COLORS[colr[cc]]]:'transparent');
-        b.querySelector('.yp').innerHTML=yIsBase[cc]?HOME:(o>=0?PAW:'');
+        b.style.setProperty('--pc',o>=0?CH[COLORS[colr[cc]]]:'transparent');b.style.setProperty('--oc',o>=0?CH[COLORS[tc[o]]]:'#fff');
+        b.querySelector('.yp').innerHTML=yBaseOf[cc]>=0?HOME:(o>=0?PAW:'');
         B.prev[d]=key}};
-    B.hot=(plain,flip)=>B.cells.forEach((b,d)=>{b.classList.toggle('hot',!!plain&&plain.has(d));b.classList.toggle('hotf',!!flip&&flip.has(d))});
+    B.hot=(plain,flip)=>B.cells.forEach((b,d)=>{if(!b)return;b.classList.toggle('hot',!!plain&&plain.has(d));b.classList.toggle('hotf',!!flip&&flip.has(d))});
     B.on=f=>{B.tap=f;el.classList.toggle('tap',!!f)};
     return B}
-  setCenter(`<div class="ywrap" style="padding-top:${WIDE?68:70}px"><div class="yinfo" id="yri"></div><div class="yhint" id="yrd"></div><div id="ybd"></div></div>`);
+  setCenter(`<div class="ywrap" style="padding-top:${WIDE?40:44}px"><div class="yinfo" id="yri"></div><div class="yhint" id="yrd"></div><div id="ybd"></div></div>`);
   const mainB=mkBoard($('#ybd'),cw,YG);window.__yrBoard=()=>mainB;
   let roundNo=1;
-  const info=()=>{const e=$('#yri');if(e)e.innerHTML=chip(dotc(tcn(mi))+' Senin rengin <b>'+CN[tcn(mi)]+'</b>')+chip(dotc(tcn(oi))+' '+opp.name+' <b>'+CN[tcn(oi)]+'</b>')+chip('Hamle <b>'+Math.min(roundNo,YK)+'/'+YK+'</b>')};
+  const info=()=>{const e=$('#yri');if(e)e.innerHTML=chip(dotc(tcn(mi))+' Senin rengin <b>'+CN[tcn(mi)]+'</b>')+chip('Hamle <b>'+Math.min(roundNo,YK)+'/'+YK+'</b>')+chip('Kalan <b>'+aliveN()+'</b>')};
   const dock=h=>{const e=$('#yrd');if(e)e.innerHTML=h};
-  const paint=()=>{me.cat.sub(sesStar(me.name)+' · '+cells(mi)+' kare');opp.cat.sub(sesStar(opp.name)+' · '+cells(oi)+' kare')};
-  window.__yrDbg=()=>({own:[...own],colr:[...colr],hands,refLeft,tc,mi,oi,first,roundNo,legal:(p,k,a,b)=>legalK(p,k,a,b),dist:p=>yDist(own,p)[0]});
+  const ARW=['','▶','▲','◀'];
+  const paint=()=>{seats.forEach((x,s)=>{const r=rel(s);x.cat.sub(r===0?sesStar(x.name)+' · '+yCells(own,s)+' kare':dotc(tcn(s))+' '+ARW[r]+' '+yCells(own,s)+(alive[s]?'':' · elendi'))})};
+  window.__yrDbg=()=>({own:[...own],colr:[...colr],hands,refLeft,tc,mi,first,roundNo,alive:[...alive],legal:(p,k,a,b)=>legalK(p,k,a,b),dist:(p,e)=>{yDist(own,p);return yTo(e)},d2c,c2d});
   mainB.paint(false);info();paint();
-  const first=cfg?cfg.start:(Math.random()<.5?0:1),second=1-first;
-  await banner('Yol Yarışı',{icon:'bolt',bg:'var(--yesil)',fg:'#fff',sub:`Rakibin ${opp.name} · senin rengin ${CN[tcn(mi)]}`,ms:1300});
+  const first=cfg?cfg.start%4:Math.floor(Math.random()*4);
+  await banner('Yol Yarışı',{icon:'bolt',bg:'var(--yesil)',fg:'#fff',sub:`Senin rengin ${CN[tcn(mi)]} · rakibin üssüne bir kart değdirirsen elenir`,ms:1500});
 
   /* ---- sırası gelen oyuncunun hamlesini seçmesi ---- */
   let turnRef=0;
   function pickMove(){
     const hand=hands[mi];turnRef=0;
-    const cmine=yConn(own,mi),near=new Uint8Array(YS);for(let i=0;i<YS;i++)if(cmine[i])yNB[i].forEach(q=>{near[q]=1});
     return ask(done=>{
-      let sel=null,rot=0;
-      const ok=(k,ad,bd)=>ad>=0&&bd>=0&&legalK(mi,k,vf(ad),vf(bd));
+      let sel=null,rot=0,near=yNear(own,mi);
+      const ok=(k,ad,bd)=>ad>=0&&bd>=0&&legalK(mi,k,d2c(ad),d2c(bd),near);
       const pairAt=d=>{if(!sel)return null;const j=ySec(d,rot);if(j>=0&&ok(sel,d,j))return[d,j];const f=ySec(d,(rot+2)%4);if(f>=0&&ok(sel,f,d))return[f,d];return null};
-      const hotUpd=()=>{const hp=new Set(),hf=new Set();if(sel)for(let d=0;d<YS;d++){const j=ySec(d,rot);if(j>=0&&ok(sel,d,j)){const ext=near[vf(d)]||near[vf(j)];[d,j].forEach(x=>{if(own[vf(x)]===oi)hf.add(x);else if(ext)hp.add(x)})}}mainB.hot(hp,hf)};
-      const fin=(k,ad,bd)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);mainB.hot(null);done({k,a:vf(ad),b:vf(bd),nref:turnRef})};
+      const hotUpd=()=>{const hp=new Set(),hf=new Set();if(sel)for(let d=0;d<YS;d++){if(!yAct[d])continue;const j=ySec(d,rot);if(j>=0&&ok(sel,d,j))[d,j].forEach(x=>{if(own[d2c(x)]>=0)hf.add(x);else hp.add(x)})}mainB.hot(hp,hf)};
+      const fin=(k,ad,bd)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);mainB.hot(null);done({k,a:d2c(ad),b:d2c(bd),nref:turnRef})};
       const flip=()=>{if(!sel)return;rot=(rot+1)%4;sfx('flip');refresh()};
       const stuck=()=>!hasMove(mi);
       const refresh=()=>{
@@ -2597,7 +2621,7 @@ async function yol(){
         showHand(hand,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
         dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}hotUpd()},rot:()=>rot,valid:(a,b)=>ok(sel,a,b),drop:(a,b)=>fin(sel,a,b),cancel:()=>refresh()});
         if(sel)showRot(sel,rot);
-        dock(chip(stuck()?'Oynayacak hamle yok · <b>Yenile</b> ya da <b>Pas</b>':!sel?'Bir kart seç ve tahtaya sürükle':'Sürükle · <span class="yk y">Sarı</span> yol uzatır · <span class="yk r">Kırmızı</span> çevirir'));
+        dock(chip(stuck()?'Oynayacak hamle yok · <b>Yenile</b> ya da <b>Pas</b>':!sel?'Bir kart seç ve yoluna değecek şekilde sürükle':'Sürükle · <span class="yk y">Sarı</span> boyar · <span class="yk r">Kırmızı</span> çevirir'));
         btns([...(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[]),...(refLeft[mi]>0?[{id:'ref',label:'Yenile ('+refLeft[mi]+')',kind:'n'}]:[]),...(stuck()?[{id:'pas',label:'Pas',kind:'p',pulse:1}]:[])],id=>{
           if(id==='rot')flip();
           else if(id==='ref'&&refLeft[mi]>0){refLeft[mi]--;turnRef++;deal(mi);sel=null;rot=0;sfx('deal');refresh()}
@@ -2606,71 +2630,71 @@ async function yol(){
       mainB.on(d=>{if(!sel){sfx('bad');return}const p=pairAt(d);if(p){fin(sel,p[0],p[1]);return}sfx('bad')});
       refresh();
       if(AUTO()){while(refLeft[mi]>0&&turnRef<2&&Math.random()<.2){refLeft[mi]--;turnRef++;deal(mi)}
-        const mv=yBotMove(own,colr,mi,hand,null,.15);setTimeout(()=>{mainB.on(null);mainB.hover=null;mainB.hot(null);done(mv?{k:mv.k,a:mv.a,b:mv.b,nref:turnRef}:{k:null,a:0,b:0,nref:turnRef})},5)}})}
-  /* bot: rakip yaklaşıyorsa ve elindeki en iyi hamle onu durdurmuyorsa eli yeniler */
+        const mv=yBotMove(own,colr,mi,hands[mi],alive,null,.15);setTimeout(()=>{mainB.on(null);mainB.hover=null;mainB.hot(null);done(mv?{k:mv.k,a:mv.a,b:mv.b,nref:turnRef}:{k:null,a:0,b:0,nref:turnRef})},5)}})}
+  /* bot: bana yaklaşan rakip varsa ve elimdeki en iyi hamle onu durdurmuyorsa eli yeniler */
   function botPick(p){
-    const e=1-p;const EPS=window.__yrBotEps!=null?window.__yrBotEps:.12;let mv=yBotMove(own,colr,p,hands[p],null,EPS),nref=0;
-    const ed=yDist(own,e)[0];
-    if(refLeft[p]>0&&ed<=3&&(!mv||(mv.de<=ed&&mv.dm>0))){refLeft[p]--;nref=1;deal(p);mv=yBotMove(own,colr,p,hands[p],null,EPS)}
+    const EPS=window.__yrBotEps!=null?window.__yrBotEps:.12;let mv=yBotMove(own,colr,p,hands[p],alive,null,EPS),nref=0;
+    let th=1e9;for(let e=0;e<4;e++)if(e!==p&&alive[e]){yDist(own,e);th=Math.min(th,yTo(p))}
+    if(refLeft[p]>0&&th<=3&&(!mv||(mv.th<=th&&mv.dm>0&&mv.kills===0))){refLeft[p]--;nref=1;deal(p);mv=yBotMove(own,colr,p,hands[p],alive,null,EPS)||mv}
     return mv?{k:mv.k,a:mv.a,b:mv.b,nref}:{k:null,a:0,b:0,nref}}
 
   /* ---- bir hamle: seçilir, ağda yayınlanır / beklenir, tahtaya işlenir ---- */
-  let seq=0,oppLeft=false;
-  const sfxFor=(fl)=>{if(fl)sfx('good');else sfx('put')};
+  let seq=0,quick=false;
   async function doMove(p){
-    const att=p===mi;paint();actOnly((att?me:opp).cat);info();
+    const S=seats[p],att=p===mi;paint();actOnly(S.cat);info();
     let mv;
     if(att){
       showHand(hands[mi],{ok:()=>true,onClick:()=>{}});
       mv=await pickMove();
       if(cfg)netSend(seq,{u:mv.k?mv.k.uid:-1,c:mv.a+YS*mv.b+YS*YS*(mv.nref|0),r:0});
     }else{
-      dock(chip('Sıra: <b>'+opp.name+'</b>'));btns([]);opp.cat.mood('think',700);
-      if(cfg){
-        const got=await NETL.wait(seq,opp.peer);if(got._bot){oppLeft=true;return null}
+      dock(chip('Sıra: <b>'+S.name+'</b>'));btns([]);S.cat.mood('think',700);
+      for(;;){
+        const botTurn=S.kind==='bot'&&isHost;
+        if(botTurn||!cfg){await sleep(quick?120:900);mv=botPick(p);if(cfg)netSend(seq,{u:mv.k?mv.k.uid:-1,c:mv.a+YS*mv.b+YS*YS*(mv.nref|0),r:0});break}
+        const got=await NETL.wait(seq,S.kind==='bot'?NETL.hostPeer():S.peer);if(got._bot)continue;
         const nr=Math.min(3,Math.max(0,(((got.c|0)/(YS*YS))|0)));const x=(got.c|0)%(YS*YS),a=x%YS,b=(x/YS)|0,k=CU.get(got.u|0);
-        for(let q=0;q<nr;q++){if(refLeft[oi]>0){refLeft[oi]--;deal(oi)}else window.__yrCheat='Rakip izin verilenden fazla yeniledi.'}
-        if((got.u|0)<0){mv={k:null,a:0,b:0};if(hasMove(oi))window.__yrCheat='Rakip oynayabilecekken pas geçti.'}
-        else if(!k||b>=YS||!hands[oi].some(h=>h.uid===k.uid)||!legalK(oi,k,a,b)){window.__yrCheat='Rakip geçersiz bir hamle gönderdi.';mv={k:null,a:0,b:0}}
-        else mv={k,a,b}}
-      else{await sleep(900);mv=botPick(oi)}
-    }
+        for(let q=0;q<nr;q++){if(refLeft[p]>0){refLeft[p]--;deal(p)}else window.__yrCheat='Bir oyuncu izin verilenden fazla yeniledi.'}
+        if((got.u|0)<0){mv={k:null,a:0,b:0};if(hasMove(p))window.__yrCheat='Bir oyuncu oynayabilecekken pas geçti.'}
+        else if(!k||b>=YS||a>=YS||!hands[p].some(h=>h.uid===k.uid)||!legalK(p,k,a,b)){window.__yrCheat='Bir oyuncu geçersiz bir hamle gönderdi.';mv={k:null,a:0,b:0}}
+        else mv={k,a,b};break}}
     seq++;
-    if(!mv.k){/* pas */
-      window.__yrMoves.push([att?'me':'opp','pas',0,-1,-1,p]);dock(chip(att?'Hamlen yok, sıra geçti':opp.name+' pas geçti'));await sleep(800);return{pass:true}}
+    if(!mv.k){window.__yrMoves.push([att?'me':'opp','pas',0,-1,-1,p]);dock(chip(att?'Hamlen yok, sıra geçti':S.name+' pas geçti'));await sleep(quick?150:800);return{pass:true}}
     const k=mv.k,a=mv.a,b=mv.b,ca=yCI(k.cols[0]),cb=yCI(k.cols[1]);
     spend(p,k);
-    /* kart tahtada bir an görünür */
-    mainB.ghost(k,vf(a),vf(b));if(!att)opp.cat.look&&opp.cat.look(mainB.el);await sleep(att?420:650);mainB.ghost(null);
-    let fl=0;[[a,ca],[b,cb]].forEach(([c,col])=>{if(own[c]===1-p)fl++;own[c]=p;colr[c]=col});
-    mainB.paint(true);sfxFor(fl);
-    if(fl){shake();(att?opp:me).cat.mood('sad',800);(att?me:opp).cat.mood('happy',800)}
+    mainB.ghost(k,c2d(a),c2d(b));if(!att&&S.cat.look)S.cat.look(mainB.el);await sleep(quick?120:(att?420:650));mainB.ghost(null);
+    let fl=0;[[a,ca],[b,cb]].forEach(([c,col])=>{if(own[c]>=0&&own[c]!==p)fl++;own[c]=p;colr[c]=col});
+    mainB.paint(true);sfx(fl?'good':'put');
+    if(fl){if(!quick)shake();S.cat.mood('happy',800)}
     window.__yrMoves.push([att?'me':'opp',a+','+b,fl,ca,cb,p]);
-    paint();await sleep(att?500:700);return{pass:false,fl}}
+    paint();await sleep(quick?100:(att?500:700));return{pass:false,fl}}
 
-  /* ---- ana döngü: her turda önce ilk oynayan, sonra ikinci oynayan; ilk oynayan ulaşsa da ikinciye son hamle verilir ---- */
-  let winner=null,reason='',reached=[false,false];
+  /* ---- ana döngü: sırayla; üssüne rakip rengi değen oyuncu elenir; son kalan kazanır ---- */
+  let winner=null,reason='',left=false,order=[];
   outer:for(roundNo=1;roundNo<=YK;roundNo++){
-    for(const p of [first,second]){
-      const r=await doMove(p);if(oppLeft)break outer;
-      reached[p]=yDist(own,p)[0]===0}
-    if(reached[0]||reached[1]){
-      if(reached[0]&&reached[1]){const c0=cells(0),c1=cells(1);winner=c0>c1?0:c1>c0?1:null;reason=winner===null?'İkisi de aynı turda ulaştı, kare sayıları eşit':'İkisi de aynı turda ulaştı, daha çok karesi olan kazandı'}
-      else{winner=reached[0]?0:1;reason=winner===mi?'Yolun rakibin üssüne ulaştı':opp.name+' üssüne ulaştı'}
-      break}}
-  if(!oppLeft&&!reached[0]&&!reached[1]){roundNo=YK;const d0=yDist(own,0)[0],d1=yDist(own,1)[0];winner=d0<d1?0:d1<d0?1:null;reason=winner===null?'Süre doldu, uzaklıklar eşit':'Süre doldu, üsse daha yakın olan kazandı'}
+    for(let q=0;q<4;q++){const p=(first+q)%4;if(!alive[p])continue;
+      await doMove(p);
+      for(let e=0;e<4;e++)if(alive[e]&&yDead(own,e)){
+        alive[e]=false;order.push(e);const X=seats[e];paint();mainB.paint(true);X.cat.die&&X.cat.die();sfx(e===mi?'bad':'good');if(!quick)shake();
+        X.cat.say&&X.cat.say(e===mi?'Elendim!':'Elendim…',{ms:1100});
+        dock(chip('<b>'+X.name+'</b> elendi'));info();await sleep(quick?200:1300);
+        if(e===mi){quick=true;await banner('Elendin',{icon:'skull',bg:'var(--murdum)',fg:'#fff',sub:'Oyun sen izlerken sürer',ms:1100})}}
+      if(aliveN()<=1)break outer}}
   actOnly(null);btns([]);mainB.on(null);mainB.hot(null);mainB.ghost(null);
-  const iWon=oppLeft||winner===mi,isDraw=!oppLeft&&winner===null,w=iWon?me:opp;
+  let timeout=false;
+  if(aliveN()===1){winner=alive.indexOf(true);reason=winner===mi?'Son kalan sensin':seats[winner].name+' son kalan oldu'}
+  else{timeout=true;let best=-1,tie=false;const cn=[0,1,2,3].map(s=>alive[s]?yCells(own,s):-1);cn.forEach((c,s)=>{if(c>best){best=c;winner=s;tie=false}else if(c===best&&c>=0)tie=true});
+    if(tie){winner=null;reason='Süre doldu, en çok karesi olanlar eşit'}else reason='Süre doldu, en çok karesi olan kazandı'}
+  const isDraw=winner===null,iWon=winner===mi,w=isDraw?null:seats[winner];
   if(!isDraw)sesAdd(w.name,1);
-  const wp=(!oppLeft&&winner!==null&&reached[winner])?yPath(own,winner):[];
-  mainB.paint(false,wp.map(vf));paint();info();
-  if(!isDraw){w.cat.mood('happy',0);(iWon?opp:me).cat.mood('sad',0)}
+  mainB.paint(false);paint();info();
+  if(!isDraw){w.cat.mood('happy',0)}
   if(iWon){sfx('win');FX.confetti()}else if(!isDraw)sfx('bad');
-  window.__yrRes={w:isDraw?null:w.name,seq,sid:cfg?cfg.sid:null,left:oppLeft,cheat:window.__yrCheat||null,rounds:roundNo,reason,me:cells(mi),opp:cells(oi),draw:isDraw};
+  window.__yrRes={w:isDraw?null:w.name,seq,sid:cfg?cfg.sid:null,cheat:window.__yrCheat||null,rounds:Math.min(roundNo,YK),reason,cells:[0,1,2,3].map(s=>yCells(own,s)),elim:order,timeout,draw:isDraw,alive:[...alive]};
   const onlineGuest=cfg&&!isHost;
-  const ttl=oppLeft?'Rakip ayrıldı, kazandın!':isDraw?'Berabere':iWon?'Kazandın!':`${opp.name} kazandı`,sub=oppLeft?'Rakip oyundan çıktı':reason;
+  const ttl=isDraw?'Berabere':iWon?'Kazandın!':`${w.name} kazandı`,sub=reason;
   await banner(ttl,{icon:isDraw?'bolt':iWon?'crown':'skull',bg:isDraw?'var(--mavi)':iWon?'var(--sari)':'var(--murdum)',fg:isDraw?'#fff':iWon?'#3a1a2a':'#fff',sub,ms:1600});
-  const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}${chip('Kare: sen '+cells(mi)+' · rakip '+cells(oi))}</div>${isDraw?'':rcat(w.cat)}${sesTable([me.name,opp.name])}${window.__yrCheat?`<div class="cinfo" style="margin-top:6px">⚠ ${window.__yrCheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
+  const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}${chip('Kareler: '+seats.map((x,s)=>x.name+' '+yCells(own,s)).join(' · '))}</div>${isDraw?'':rcat(w.cat)}${sesTable(seats.map(x=>x.name))}${window.__yrCheat?`<div class="cinfo" style="margin-top:6px">⚠ ${window.__yrCheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 
 /* ---------- oyuncu profili ---------- */
@@ -2695,7 +2719,7 @@ function mkRoomTransport(rm){let nr=null;const subs=[],psubs=[];
     onMsg(f){subs.push(f)},onPeers(f){psubs.push(f)},
     async leave(){const r=nr;nr=null;subs.length=0;psubs.length=0;if(r)try{await r.leave()}catch(e){}}}}
 const NETL={tr:null,code:'',host:false,cur:null,phase:'off',game:'rd',waiters:[],log:{},ui:null,gone:null};
-const GAMEMAX={rd:2,es:2,vm:2,ab:2,yr:2,ok:4,bl:6,kk:7};
+const GAMEMAX={rd:2,es:2,vm:2,ab:2,yr:4,ok:4,bl:6,kk:7};
 const ONLINE_READY=['rd'];
 /* PeerJS (WebRTC) taşıması: kurucu yıldız merkezidir; hesap/uygulama gerekmez, her tarayıcıda çalışır */
 function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||window.Peer;
@@ -2900,7 +2924,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
-yr:['Yol Yarışı','<ul><li>2 oyuncu oynar. Tahta 7×7\'lik. Üsler karşılıklı kenarların ortasındadır (3 kare). Her oyuncunun bir takım rengi vardır; rengini üstteki bilgi satırında görürsün.</li><li>Elinde 4 kart olur. Her kartın bir yarısı senin takım rengindedir, öbür yarısı başka bir renktir. Kartı tahtaya sürüklersin; kart yan yana iki kareyi boyar. Çevir ile kartı dört yöne döndürebilirsin.</li><li>Boş kareleri her zaman boyayabilirsin. Yolun üssünden başlar ve bitişik karelerle uzar. Üsse bağlı olmayan kareler soluk görünür ve yol sayılmaz.</li><li>Rakibin karesini ancak o karenin rengindeki kart yarısıyla boyayabilirsin. Kare senin olur. Rakibin yolunun ortasındaki bir kareyi çevirirsen yolu o noktadan kopar. Kendi karelerinin üstüne boyayamazsın.</li><li>Sıran sürerken tüm elini 2 kez yenileyebilirsin. Doğru rengi bulamıyorsan kullan.</li><li>Yolunu rakibin üssünün yanındaki 5 hedef kareden birine bağlayan kazanır. İlk oynayan ulaşırsa ikinci oyuncuya son bir hamle verilir. İkisi de ulaşırsa tahtada daha çok karesi olan kazanır.</li><li>16 hamlede kimse ulaşamazsa üsse daha yakın olan kazanır.</li></ul>'],
+yr:['Yol Yarışı','<ul><li>4 oyuncu oynar. Tahta sekizgen; her oyuncunun üssü (3 kare) kendi kenarının ortasındadır. Herkesin ayrı bir takım rengi vardır.</li><li>Elinde 4 hibrit kart olur; her kartın bir yarısı senin takım renginde, diğer yarısı başka bir renktedir. Bir kart yan yana iki kareyi boyar. Çevir ile kartı döndürürsün.</li><li>Kartın en az bir karesi, üssüne bağlı yolunun kenar komşusu olmalı. Köşe teması yetmez. Yani yolun üssünden başlar ve uzar.</li><li>Boş kareyi her yarımla boyayabilirsin. Başkasının karesini yalnızca karenin rengindeki yarımla boyayabilirsin; kare senin olur. Kendi karelerini ve üsleri boyayamazsın.</li><li>Yolun bir yerinden kesilirse kopan kareler soluk görünür ve yol sayılmaz.</li><li>Bir üssün kenar komşu karelerinden birine başka oyuncunun rengi gelirse o oyuncu elenir. Elenenin kareleri tahtada kalır; sırası atlanır.</li><li>Son kalan oyuncu kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.</li><li>Sıran sürerken Yenile ile tüm elini değiştirebilirsin; oyun boyunca 2 hakkın var. Oynayacak hamlen yoksa Pas geç.</li></ul>'],
 ab:['Amiral Battı','<ul><li>2 oyuncu oynar. Gemilerin kartlardır: başta 2 saf, 2 hibrit kart alırsın ve onları 6×6\'lık alana gizlice yerleştirirsin. Kartları sürükleyerek koyarsın, Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Elinde hep 2 saf, 2 hibrit kart olur; oynadığın kartın türünden yenisi gelir. Oyun boyunca 2 kez tüm elini yenileyebilirsin (sıran sürerken istediğin zaman).</li><li>Sıra sende olunca bir kartı rakibin alanına sürüklersin. Kart iki kareyi kaplar. Karedeki gemiyle renk aynıysa kare kırmızı pati olur. Karede gemi var ama renk farklıysa o karenin gerçek rengi açılır; o rengi sonradan atarsan kare kırmızı pati olur.</li><li>Bir geminin iki karesi de kırmızı pati olunca gemi batar ve kareler kırmızı çarpıya döner. Rakibin 4 gemisini ilk batıran kazanır.</li><li>Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
@@ -2913,14 +2937,14 @@ function openModal(title,html){const m=$('#modal');m.hidden=false;m.innerHTML=`<
   const close=()=>{m.hidden=true;m.innerHTML=''};m.querySelector('#mok').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
 /* adım adım, GIF'li kurallar (olmayan oyunlarda eski yazılı kural açılır) */
 const STEPS={ yr:[
- ['rules/yr1.webp','Üssün alt kenarda, rakibinki üstte. Hedefin rakip üssün yanındaki 5 boş kare. Oraya üssünden kesintisiz bir yol çizen kazanır.'],
+ ['rules/yr1.webp','Tahta sekizgen. Dört oyuncunun üssü dört kenarın ortasında. Sen en alttasın; rakipler kendi kenarlarında oynar.'],
  ['rules/yr2.webp','Elinde 4 kart var. Her kartın bir yarısı senin takım renginde, diğer yarısı başka bir renk.'],
- ['rules/yr3.webp','Bir kart seç, Çevir\'e basarak döndür. Kart yan yana iki kareyi boyar.'],
- ['rules/yr4.webp','Kartı tahtaya sürükleyip bırak ya da sarı bir kareye dokun. Sarı kareler yolunu uzatan yerlerdir.'],
- ['rules/yr5.webp','Üssüne bağlı olmayan kareler soluk görünür, yol sayılmaz. Yolun kesintisiz olmalı.'],
- ['rules/yr6.webp','Rakibin karesini yalnızca o karenin rengindeki yarımla boyayabilirsin. Kırmızı kareler çevirebileceklerindir; yolunu kesersin.'],
- ['rules/yr7.webp','Elin işine yaramazsa Yenile\'ye bas, 4 kartın hepsi değişir. Sıran sürerken kullanabilirsin, 2 hakkın var.'],
- ['rules/yr8.webp','Yolun hedef kareye değince sen ulaşmış olursun; rakip son bir hamle yapar. 16 hamlede kimse ulaşamazsa rakip üsse daha yakın olan kazanır.']
+ ['rules/yr3.webp','Bir kart seç, Çevir\'e basarak döndür. Elin işine yaramazsa Yenile\'ye bas; tüm kartların değişir (2 hakkın var).'],
+ ['rules/yr4.webp','Kartı tahtaya sürükleyip bırak ya da sarı bir kareye dokun. Kart yan yana iki kareyi boyar.'],
+ ['rules/yr5.webp','Kartın en az bir karesi, üssüne bağlı yolunun kenar komşusu olmalı. Köşe teması yetmez. Sarı kareler bu yerlerdir.'],
+ ['rules/yr6.webp','Başkasının karesini yalnızca karenin rengindeki yarımla boyayabilirsin. Kare senin olur; kırmızı kareler çevirebileceklerindir. Yolu kopan kareler soluk görünür.'],
+ ['rules/yr7.webp','Bir üssün kenar komşu karelerinden birine başka oyuncunun rengi değerse o oyuncu elenir. Elenenin sırası atlanır.'],
+ ['rules/yr8.webp','Son kalan oyuncu kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.']
  ],
   ab:[
  ['rules/ab1.webp','Her oyuncu 2 saf, 2 hibrit kart alır. Bu kartlar senin gemilerin. Onları 6×6\'lık alana gizlice yerleştirirsin.'],
@@ -2987,7 +3011,7 @@ const WAGONS=[
  {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
  {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizlice yerleştir, sonra kart atarak rakibin donanmasını batır. Rengi tutturursan kırmızı pati, tutturamazsan karenin gerçek rengi açılır.',acc:'fut',look:6},
- {k:'yr',id:'yr',name:'Harita Odası',title:'Yol Yarışı',meta:'2 oyuncu · 1 bot',desc:'Kartlarla üssünden rakibin üssüne bir yol çiz. Rakibin yolunu, karenin rengindeki kartla üstüne boyayarak kes. Önce ulaşan kazanır.',acc:'fut',look:7},
+ {k:'yr',id:'yr',name:'Harita Odası',title:'Yol Yarışı',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir. Son kalan kazanır.',acc:'fut',look:7},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
 ];
 
