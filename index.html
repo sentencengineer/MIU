@@ -2604,7 +2604,7 @@ async function yol(){
   const ARW=['','▶','▲','◀'];
   const paint=()=>{seats.forEach((x,s)=>{const r=rel(s);x.cat.sub(r===0?sesStar(x.name)+' · '+yCells(own,s)+' kare':dotc(tcn(s))+' '+ARW[r]+' '+yCells(own,s)+(alive[s]?'':' · elendi'))})};
   window.__yrDbg=()=>({own:[...own],colr:[...colr],hands,refLeft,tc,mi,first,roundNo,alive:[...alive],legal:(p,k,a,b)=>legalK(p,k,a,b),dist:(p,e)=>{yDist(own,p);return yTo(e)},d2c,c2d});
-  window.__yrPoke=a=>{a.forEach(([c,o,col])=>{own[c]=o;colr[c]=col});mainB.paint(false);paint()};/* yalnız anlatım kaydı için */
+  window.__yrPoke=a=>{window.__yrNearDirty=true;a.forEach(([c,o,col])=>{own[c]=o;colr[c]=col});mainB.paint(false);paint()};/* yalnız anlatım kaydı için */
   mainB.paint(false);info();paint();
   const first=cfg?cfg.start%4:Math.floor(Math.random()*4);
   await banner('Yol Yarışı',{icon:'bolt',bg:'var(--yesil)',fg:'#fff',sub:`Senin rengin ${CN[tcn(mi)]} · rakibin üssüne bir kart değdirirsen elenir`,ms:1500});
@@ -2615,7 +2615,7 @@ async function yol(){
     const hand=hands[mi];turnRef=0;
     return ask(done=>{
       let sel=null,rot=0,near=yNear(own,colr,mi);
-      const ok=(k,ad,bd)=>ad>=0&&bd>=0&&legalK(mi,k,d2c(ad),d2c(bd),near);
+      const ok=(k,ad,bd)=>{if(window.__yrNearDirty){near=yNear(own,colr,mi);window.__yrNearDirty=false}return ad>=0&&bd>=0&&legalK(mi,k,d2c(ad),d2c(bd),near)};
       const pairAt=d=>{if(!sel)return null;const j=ySec(d,rot);if(j>=0&&ok(sel,d,j))return[d,j];const f=ySec(d,(rot+2)%4);if(f>=0&&ok(sel,f,d))return[f,d];return null};
       const hotUpd=()=>{const hp=new Set(),hf=new Set();if(sel)for(let d=0;d<YS;d++){if(!yAct[d])continue;const j=ySec(d,rot);if(j>=0&&ok(sel,d,j))[d,j].forEach(x=>{if(own[d2c(x)]>=0)hf.add(x);else hp.add(x)})}mainB.hot(hp,hf)};
       const fin=(k,ad,bd)=>{mainB.on(null);mainB.hover=null;mainB.ghost(null);mainB.hot(null);done({k,a:d2c(ad),b:d2c(bd),nref:turnRef})};
