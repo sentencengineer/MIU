@@ -872,10 +872,8 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 .yk{display:inline-block;padding:0 6px;border-radius:6px;font-weight:700;color:#2a1226}
 .yk.y{background:#f2cf5b}.yk.r{background:#ff8a8a}
 
-/* kilitli kare çifti (az önce rakibin aldığı, hemen geri alınamaz) */
-.yc .yl{display:none;position:absolute;right:1px;top:1px;width:46%;height:46%;z-index:4;background:#2a1226 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/70% no-repeat;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
-.yc.lk .yl{display:block}
-.yc.lk{box-shadow:inset 0 0 0 2px #2a1226,inset 0 0 0 4px rgba(255,255,255,.85)}
+/* kilitli kare çifti: çiftin ortasında tek küçük kilit */
+.ybd .ylock{position:absolute;z-index:6;pointer-events:none;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.4);background:#2a1226 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/62% no-repeat}
 .abghost.bad .abship{filter:grayscale(.7) brightness(.85);opacity:.9;outline:3px solid #e0383b;outline-offset:1px;border-radius:5px}
 
 </style>
@@ -2588,11 +2586,11 @@ async function yol(){
     el.className='ybd';el.style.cssText=`--cw:${c}px;--g:${g}px;width:${YN*c+(YN-1)*g}px;height:${YN*c+(YN-1)*g}px`;el.innerHTML='';
     const B={el,c,g,cells:Array(YS).fill(null),prev:Array(YS).fill(''),tap:null,hover:null};
     for(let d=0;d<YS;d++){if(!yAct[d])continue;const[x,y]=yXY(d),b=document.createElement('button');b.className='yc';b.style.cssText=`left:${x*(c+g)}px;top:${y*(c+g)}px`;b.setAttribute('aria-label',`Kare ${x+1}-${y+1}`);b.dataset.d=d;
-      b.innerHTML='<i class="yf"></i><span class="yp"></span><em class="yl"></em>';
+      b.innerHTML='<i class="yf"></i><span class="yp"></span>';
       b.onclick=()=>{if(B.tap)B.tap(d)};b.onmouseenter=()=>{if(B.hover)B.hover(d)};b.onmouseleave=()=>{if(B.hover)B.hover(-1)};el.appendChild(b);B.cells[d]=b}
     B.gl=document.createElement('div');B.gl.className='abghost';el.appendChild(B.gl);
     B.ghost=(k,a,b,bad)=>{B.gl.innerHTML='';B.gl.classList.toggle('bad',!!bad);if(k)B.gl.appendChild(cardEl(k,a,b,c,g))};
-    B.lock=ds=>B.cells.forEach((q,d)=>{if(q)q.classList.toggle('lk',!!ds&&ds.includes(d))});
+    B.lock=ds=>{if(B.lk){B.lk.remove();B.lk=null}if(!ds||ds.length<2)return;const q=ds.map(d=>B.cells[d]).filter(Boolean);if(q.length<2)return;const cx=q.reduce((t,e)=>t+parseFloat(e.style.left),0)/2+c/2,cy=q.reduce((t,e)=>t+parseFloat(e.style.top),0)/2+c/2,w=Math.max(16,c*.62),e=document.createElement('div');e.className='ylock';e.style.cssText=`left:${cx-w/2}px;top:${cy-w/2}px;width:${w}px;height:${w}px`;el.appendChild(e);B.lk=e};
     /* kareleri asıl durumdan boya; değişenler pop yapar */
     B.paint=(anim,path)=>{const cn=alive.map((al,s)=>al?yConn(own,s):null),pset=new Set(path||[]),tgt=new Set();
       for(let e=0;e<4;e++)if(e!==mi&&alive[e])yBN[e].forEach(q=>tgt.add(q));
@@ -2601,7 +2599,7 @@ async function yol(){
         if(yBaseOf[cc]>=0){cls+=' base';if(!alive[o])cls+=' bdead'}else if(o>=0&&(!alive[o]||!cn[o][cc]))cls+=' det';
         if(tgt.has(cc)&&o<0)cls+=' goal';if(pset.has(cc))cls+=' winp';
         if(anim&&B.prev[d]!==key&&o>=0&&yBaseOf[cc]<0)cls+=' pop';
-        b.className=cls+(b.classList.contains('hot')?' hot':'')+(b.classList.contains('hotf')?' hotf':'')+(b.classList.contains('lk')?' lk':'');
+        b.className=cls+(b.classList.contains('hot')?' hot':'')+(b.classList.contains('hotf')?' hotf':'');
         b.style.setProperty('--pc',o>=0?CH[COLORS[colr[cc]]]:'transparent');b.style.setProperty('--oc',o>=0?CH[COLORS[tc[o]]]:'#fff');
         b.querySelector('.yp').innerHTML=yBaseOf[cc]>=0?HOME:(o>=0?PAW:'');
         B.prev[d]=key}};
@@ -2624,14 +2622,15 @@ async function yol(){
   /* ---- sırası gelen oyuncunun hamlesini seçmesi ---- */
   let turnRef=0;
   const lockNow=()=>yLastP&&yLastP[2]!==mi?[c2d(yLastP[0]),c2d(yLastP[1])]:null;
-  window.__yrSetLast=(a,b,by)=>{ySetLast(a,b,by);mainB.lock(lockNow())};/* yalnız test/kayıt için */
+  /* kilit yalnız eldeki bir kart o çifte (kilit olmasa) konabiliyorsa görünür */
+  const lockShow=()=>{const lp=lockNow();if(!lp)return null;const A=yLastP[0],Bc=yLastP[1],nr=yNear(own,colr,mi);return hands[mi].some(k=>{const c0=yCI(k.cols[0]),c1=yCI(k.cols[1]);return yLegal0(own,colr,mi,A,Bc,c0,c1,nr)||yLegal0(own,colr,mi,A,Bc,c1,c0,nr)})?lp:null};
+  window.__yrSetLast=(a,b,by)=>{ySetLast(a,b,by);mainB.lock(lockShow())};/* yalnız test/kayıt için */
   function pickMove(){
     const hand=hands[mi];turnRef=0;
     return ask(done=>{
       let sel=null,rot=0,near=yNear(own,colr,mi);
-      const lkNote=()=>lockNow()?chip('🔒 Rakibin az önce aldığı iki kare kilitli · hemen geri alınamaz'):'';
-      mainB.lock(lockNow());
-      const banMsg=chip('🔒 Bu iki kareyi rakip az önce aldı · hemen geri alamazsın. Başka yöne koy ya da kartı <b>Çevir</b>');
+            mainB.lock(lockShow());
+      const banMsg=chip('🔒 Bu çifti az önce rakip aldı · hemen geri alamazsın. Başka yöne koy ya da <b>Çevir</b>');
       const banPairD=(ad,bd)=>{if(!sel||!lockNow()||ad<0||bd<0)return false;const A=d2c(ad),Bb=d2c(bd);return Math.min(A,Bb)===yLastP[0]&&Math.max(A,Bb)===yLastP[1]&&yLegal0(own,colr,mi,A,Bb,yCI(sel.cols[0]),yCI(sel.cols[1]),near)};
       const banAt=d=>{if(!sel||!lockNow())return null;const r=[(rot),(rot+2)%4];for(const q of r){const j=ySec(d,q);if(j<0)continue;const A=q===rot?d:j,Bb=q===rot?j:d;if(Math.min(d2c(A),d2c(Bb))===yLastP[0]&&Math.max(d2c(A),d2c(Bb))===yLastP[1]&&yLegal0(own,colr,mi,d2c(A),d2c(Bb),yCI(sel.cols[0]),yCI(sel.cols[1]),near))return[A,Bb]}return null};
       const ok=(k,ad,bd)=>{if(window.__yrNearDirty){near=yNear(own,colr,mi);window.__yrNearDirty=false}return ad>=0&&bd>=0&&legalK(mi,k,d2c(ad),d2c(bd),near)};
@@ -2642,17 +2641,17 @@ async function yol(){
       const stuck=()=>!hasMove(mi);
       const cnt=(k,r)=>{let n=0;for(let d=0;d<YS;d++){if(!yAct[d])continue;const j=ySec(d,r);if(j>=0&&ok(k,d,j))n++}return n};
       const refresh=()=>{
-        mainB.ghost(null);hotUpd();
+        mainB.ghost(null);mainB.lock(lockShow());hotUpd();
         showHand(hand,{ok:()=>true,onClick:k=>{if(Date.now()-lastDrag<350)return;if(sel===k){flip();return}sel=k;rot=0;sfx('tap');refresh()}});
         dragHand({B:()=>mainB,pick:k=>{if(sel!==k){sel=k;rot=0}hotUpd()},rot:()=>rot,valid:(a,b)=>ok(sel,a,b),ban:(a,b)=>banPairD(a,b),note:f=>f?dockT(banMsg):dockT(dockH),drop:(a,b)=>fin(sel,a,b),cancel:()=>refresh()});
         if(sel)showRot(sel,rot);
-        dock(lkNote()+chip(stuck()?'Oynayacak hamle yok · <b>Yenile</b> ya da <b>Pas</b>':!sel?'Bir kart seç; sarı kareler aynı renkle yoluna komşu olduğun yerlerdir':cnt(sel,rot)===0?(cnt(sel,0)+cnt(sel,1)+cnt(sel,2)+cnt(sel,3)>0?'Bu yönde yer yok · <b>Çevir</b>\'e bas':'Bu kart şu an koyulamıyor · başka kart seç ya da <b>Yenile</b>'):'Sürükle · <span class="yk y">Sarı</span> boyar · <span class="yk r">Kırmızı</span> çevirir'));
+        dock(chip(stuck()?'Oynayacak hamle yok · <b>Yenile</b> ya da <b>Pas</b>':!sel?'Bir kart seç; sarı kareler aynı renkle yoluna komşu olduğun yerlerdir':cnt(sel,rot)===0?(cnt(sel,0)+cnt(sel,1)+cnt(sel,2)+cnt(sel,3)>0?'Bu yönde yer yok · <b>Çevir</b>\'e bas':'Bu kart şu an koyulamıyor · başka kart seç ya da <b>Yenile</b>'):'Sürükle · <span class="yk y">Sarı</span> boyar · <span class="yk r">Kırmızı</span> çevirir'));
         btns([...(sel?[{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n'}]:[]),...(refLeft[mi]>0?[{id:'ref',label:'Yenile ('+refLeft[mi]+')',kind:'n'}]:[]),...(stuck()?[{id:'pas',label:'Pas',kind:'p',pulse:1}]:[])],id=>{
           if(id==='rot')flip();
           else if(id==='ref'&&refLeft[mi]>0){refLeft[mi]--;turnRef++;deal(mi);sel=null;rot=0;sfx('deal');refresh()}
           else if(id==='pas'){mainB.lock(null);mainB.on(null);mainB.hover=null;mainB.ghost(null);mainB.hot(null);done({k:null,a:0,b:0,nref:turnRef})}})};
-      mainB.hover=d=>{const p=d>=0?pairAt(d):null;if(!p){const q=d>=0?banAt(d):null;if(q){mainB.ghost(sel,q[0],q[1],true);dockT(chip('🔒 Bu iki kareyi rakip az önce aldı · hemen geri alamazsın. Başka yöne koy ya da kartı <b>Çevir</b>'))}else{mainB.ghost(null);dockT(dockH)}return}dockT(dockH);mainB.ghost(sel,p[0],p[1])};
-      mainB.on(d=>{if(!sel){sfx('bad');return}const p=pairAt(d);if(p){fin(sel,p[0],p[1]);return}if(banAt(d))dockT(chip('🔒 Bu iki kareyi rakip az önce aldı · hemen geri alamazsın. Başka yöne koy ya da kartı <b>Çevir</b>'));sfx('bad')});
+      mainB.hover=d=>{const p=d>=0?pairAt(d):null;if(!p){const q=d>=0?banAt(d):null;if(q){mainB.ghost(sel,q[0],q[1],true);dockT(banMsg)}else{mainB.ghost(null);dockT(dockH)}return}dockT(dockH);mainB.ghost(sel,p[0],p[1])};
+      mainB.on(d=>{if(!sel){sfx('bad');return}const p=pairAt(d);if(p){fin(sel,p[0],p[1]);return}if(banAt(d))dockT(banMsg);sfx('bad')});
       refresh();
       if(AUTO()){while(refLeft[mi]>0&&turnRef<2&&Math.random()<.2){refLeft[mi]--;turnRef++;deal(mi)}
         const mv=yBotMove(own,colr,mi,hands[mi],alive,null,.15);setTimeout(()=>{mainB.on(null);mainB.hover=null;mainB.hot(null);done(mv?{k:mv.k,a:mv.a,b:mv.b,nref:turnRef}:{k:null,a:0,b:0,nref:turnRef})},5)}})}
