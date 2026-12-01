@@ -842,7 +842,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 #vpop button{align-self:stretch;padding:7px 10px}
 #vpop label[hidden],#vpop button[hidden]{display:none}
 
-/* Yol Yarışı */
+/* Renk Yolu */
 [data-w="yr"]{--bg:#1d6f69;--wall:#2f9a8e;--w1:#2f9a8e;--w2:#24857b;--felt:#4cc4b0;--felt2:#23867c;--glow:var(--yesil);--acc:var(--pembe);--sky:linear-gradient(#17575a,#7fd8c6 70%,#f2cf5b 150%);--fl1:#d9b27a;--fl2:#c79f68;--rug:#c0668f}
 #stage[data-m=yr] #prompt{box-sizing:border-box;min-height:70px}
 .ywrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
@@ -2444,7 +2444,7 @@ async function amiral(){
   const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}</div>${rcat(w.cat)}${sesTable([me.name,opp.name])}${cheat?`<div class="cinfo" style="margin-top:6px">⚠ ${cheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 
-/* ---------- Yol Yarışı: 4 oyuncu, sekizgen tahta. Üssünden yol uzat, rakibin üssünün yanına kart koyarak onu ele ---------- */
+/* ---------- Renk Yolu: 4 oyuncu, sekizgen tahta. Üssünden yol uzat, rakibin üssünün yanına kart koyarak onu ele ---------- */
 const YC=(typeof YCFG!=='undefined')?YCFG:{n:11,cut:3,k:30};
 const YN=YC.n,YS=YN*YN,YK=YC.k,YG=3,YP=4;
 const yXY=i=>[i%YN,(i/YN)|0];
@@ -2617,7 +2617,7 @@ async function yol(){
   window.__yrPoke=a=>{window.__yrNearDirty=true;a.forEach(([c,o,col])=>{own[c]=o;colr[c]=col});mainB.paint(false);paint()};/* yalnız anlatım kaydı için */
   mainB.paint(false);info();paint();
   const first=cfg?cfg.start%4:Math.floor(Math.random()*4);
-  await banner('Yol Yarışı',{icon:'bolt',bg:'var(--yesil)',fg:'#fff',sub:`Senin rengin ${CN[tcn(mi)]} · rakibin üssüne bir kart değdirirsen elenir`,ms:1500});
+  await banner('Renk Yolu',{icon:'bolt',bg:'var(--yesil)',fg:'#fff',sub:`Senin rengin ${CN[tcn(mi)]} · elediğin her rakip 1 puan, oyunu bitiren eleme 3 puan`,ms:1700});
 
   /* ---- sırası gelen oyuncunun hamlesini seçmesi ---- */
   let turnRef=0;
@@ -2696,18 +2696,20 @@ async function yol(){
     paint();await sleep(quick?100:(att?500:700));return{pass:false,fl}}
 
   /* ---- ana döngü: sırayla; üssüne rakip rengi değen oyuncu elenir; son kalan kazanır ---- */
-  let winner=null,reason='',left=false,order=[];
+  let winner=null,reason='',left=false,order=[];const pts=[0,0,0,0],kills=[];
   outer:for(roundNo=1;roundNo<=YK;roundNo++){
     for(let q=0;q<4;q++){const p=(first+q)%4;if(!alive[p])continue;
       await doMove(p);
       const dead=[0,1,2,3].filter(e=>alive[e]&&yDead(own,e));
       /* ölen oyuncunun sahası temizlenir: attığı kartlar tahtadan kalkar (üssü kalır) */
       dead.forEach(e=>{alive[e]=false;for(let i=0;i<YS;i++)if(own[i]===e&&yBaseOf[i]<0){own[i]=-1;colr[i]=-1}});
+      let gain=0;if(dead.length){gain=aliveN()<=1?3:dead.length;sesAdd(seats[p].name,gain);pts[p]+=gain;dead.forEach(e=>kills.push([p,e]))}
       for(const e of dead){
         order.push(e);const X=seats[e];paint();mainB.paint(true);X.cat.die&&X.cat.die();sfx(e===mi?'bad':'good');if(!quick)shake();
         X.cat.say&&X.cat.say(e===mi?'Elendim!':'Elendim…',{ms:1100});
         dock(chip('<b>'+X.name+'</b> elendi'));info();await sleep(quick?200:1300);
         if(e===mi){quick=true;await banner('Elendin',{icon:'skull',bg:'var(--murdum)',fg:'#fff',sub:'Oyun sen izlerken sürer',ms:1100})}}
+      if(gain){paint();dock(chip('<b>'+seats[p].name+'</b> '+(p===mi?'+':'+')+gain+' puan'));if(!quick)await sleep(700)}
       if(aliveN()<=1)break outer}}
   actOnly(null);btns([]);mainB.on(null);mainB.hot(null);mainB.ghost(null);
   let timeout=false;
@@ -2715,15 +2717,15 @@ async function yol(){
   else{timeout=true;let best=-1,tie=false;const cn=[0,1,2,3].map(s=>alive[s]?yCells(own,s):-1);cn.forEach((c,s)=>{if(c>best){best=c;winner=s;tie=false}else if(c===best&&c>=0)tie=true});
     if(tie){winner=null;reason='Süre doldu, en çok karesi olanlar eşit'}else reason='Süre doldu, en çok karesi olan kazandı'}
   const isDraw=winner===null,iWon=winner===mi,w=isDraw?null:seats[winner];
-  if(!isDraw)sesAdd(w.name,1);
+  if(!isDraw&&timeout){sesAdd(w.name,1);pts[winner]+=1}
   mainB.paint(false);paint();info();
   if(!isDraw){w.cat.mood('happy',0)}
   if(iWon){sfx('win');FX.confetti()}else if(!isDraw)sfx('bad');
-  window.__yrRes={w:isDraw?null:w.name,seq,sid:cfg?cfg.sid:null,cheat:window.__yrCheat||null,rounds:Math.min(roundNo,YK),reason,cells:[0,1,2,3].map(s=>yCells(own,s)),elim:order,timeout,draw:isDraw,alive:[...alive]};
+  window.__yrRes={w:isDraw?null:w.name,seq,sid:cfg?cfg.sid:null,cheat:window.__yrCheat||null,rounds:Math.min(roundNo,YK),reason,cells:[0,1,2,3].map(s=>yCells(own,s)),elim:order,kills,pts:[...pts],timeout,draw:isDraw,alive:[...alive]};
   const onlineGuest=cfg&&!isHost;
   const ttl=isDraw?'Berabere':iWon?'Kazandın!':`${w.name} kazandı`,sub=reason;
   await banner(ttl,{icon:isDraw?'bolt':iWon?'crown':'skull',bg:isDraw?'var(--mavi)':iWon?'var(--sari)':'var(--murdum)',fg:isDraw?'#fff':iWon?'#3a1a2a':'#fff',sub,ms:1600});
-  const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}${chip('Kareler: '+seats.map((x,s)=>x.name+' '+yCells(own,s)).join(' · '))}</div>${isDraw?'':rcat(w.cat)}${sesTable(seats.map(x=>x.name))}${window.__yrCheat?`<div class="cinfo" style="margin-top:6px">⚠ ${window.__yrCheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
+  const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}${chip('Kareler: '+seats.map((x,s)=>x.name+' '+yCells(own,s)).join(' · '))}${chip('Bu oyunda puan: '+seats.map((x,s)=>x.name+' +'+pts[s]).join(' · '))}</div>${isDraw?'':rcat(w.cat)}${sesTable(seats.map(x=>x.name))}${window.__yrCheat?`<div class="cinfo" style="margin-top:6px">⚠ ${window.__yrCheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 
 /* ---------- oyuncu profili ---------- */
@@ -2953,7 +2955,7 @@ function initOnline(){
 
 /* ---------- menü ---------- */
 const RULES={
-yr:['Yol Yarışı','<ul><li>4 oyuncu oynar. Tahta sekizgen; her oyuncunun üssü (3 kare) kendi kenarının ortasındadır. Herkesin ayrı bir takım rengi vardır.</li><li>Elinde 4 hibrit kart olur; her kartın bir yarısı senin takım renginde, diğer yarısı başka bir renktedir. Bir kart yan yana iki kareyi boyar. Çevir ile kartı döndürürsün.</li><li>Kartın en az bir yarımı, üssüne bağlı yolundaki <b>aynı renkli</b> bir karenin <b>kenar komşusu</b> olmalı. Köşe teması yetmez. Üs her zaman takım rengi sayılır: takım rengi yarımı üssün kenar komşusuna istediğin zaman koyabilirsin. Diğer yarım serbesttir.</li><li>Kendi karelerin ve üsler hariç her kareyi boyayabilirsin: boş kareyi de, rakibin karesini de (rengi fark etmez). Rakibin karesini boyarsan kare senin olur. Tek şart kartın bir yarımının yolundaki aynı renkli komşu kareye değmesidir; diğer yarım için renk şartı yoktur.</li><li>Rakibin az önce boyadığı aynı iki kare çiftini hemen geri alamazsın (karşılıklı sonsuz döngü olmasın); o karelerden birini başka bir komşuyla, ya da bir sonraki turda aynı çiftle alabilirsin.</li><li>Yolun bir yerinden kesilirse üsse bağlı kalmayan kareler tahtadan kalkar.</li><li>Bir üssün kenar komşu karelerinden birine başka bir oyuncunun karesi gelirse (kare sahibi, üzerindeki pati renginden anlaşılır) o oyuncu elenir. Elenenin sahası temizlenir: attığı kartlar tahtadan kalkar, üssü tahtada soluk ve boyanamaz kalır; sırası atlanır.</li><li>Son kalan oyuncu kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.</li><li>Sıran sürerken Yenile ile tüm elini değiştirebilirsin; oyun boyunca 2 hakkın var. Oynayacak hamlen yoksa Pas geçersin ve elin otomatik yenilenir.</li></ul>'],
+yr:['Renk Yolu','<ul><li>4 oyuncu oynar. Tahta sekizgen; her oyuncunun üssü (3 kare) kendi kenarının ortasındadır. Herkesin ayrı bir takım rengi vardır.</li><li>Elinde 4 hibrit kart olur; her kartın bir yarısı senin takım renginde, diğer yarısı başka bir renktedir. Bir kart yan yana iki kareyi boyar. Çevir ile kartı döndürürsün.</li><li>Kartın en az bir yarımı, üssüne bağlı yolundaki <b>aynı renkli</b> bir karenin <b>kenar komşusu</b> olmalı. Köşe teması yetmez. Üs her zaman takım rengi sayılır: takım rengi yarımı üssün kenar komşusuna istediğin zaman koyabilirsin. Diğer yarım serbesttir.</li><li>Kendi karelerin ve üsler hariç her kareyi boyayabilirsin: boş kareyi de, rakibin karesini de (rengi fark etmez). Rakibin karesini boyarsan kare senin olur. Tek şart kartın bir yarımının yolundaki aynı renkli komşu kareye değmesidir; diğer yarım için renk şartı yoktur.</li><li>Rakibin az önce boyadığı aynı iki kare çiftini hemen geri alamazsın (karşılıklı sonsuz döngü olmasın); o karelerden birini başka bir komşuyla, ya da bir sonraki turda aynı çiftle alabilirsin.</li><li>Yolun bir yerinden kesilirse üsse bağlı kalmayan kareler tahtadan kalkar.</li><li>Bir üssün kenar komşu karelerinden birine başka bir oyuncunun karesi gelirse (kare sahibi, üzerindeki pati renginden anlaşılır) o oyuncu elenir. Elenenin sahası temizlenir: attığı kartlar tahtadan kalkar, üssü tahtada soluk ve boyanamaz kalır; sırası atlanır.</li><li>Son kalan oyuncu kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.</li><li><b>Puan:</b> Oyun bitmeden bir rakibi eleyen 1 puan alır. Son rakibi eleyip oyunu bitiren 3 puan alır. Süre dolarsa en çok karesi olan 1 puan alır.</li><li>Sıran sürerken Yenile ile tüm elini değiştirebilirsin; oyun boyunca 2 hakkın var. Oynayacak hamlen yoksa Pas geçersin ve elin otomatik yenilenir.</li></ul>'],
 ab:['Amiral Battı','<ul><li>2 oyuncu oynar. Gemilerin kartlardır: başta 2 saf, 2 hibrit kart alırsın ve onları 6×6\'lık alana gizlice yerleştirirsin. Kartları sürükleyerek koyarsın, Çevir ile dört yöne döndürebilirsin. Gemiler birbirine yan yana ya da köşe köşe değemez.</li><li>Hazır\'a basınca savaş başlar. Elinde hep 2 saf, 2 hibrit kart olur; oynadığın kartın türünden yenisi gelir. Oyun boyunca 2 kez tüm elini yenileyebilirsin (sıran sürerken istediğin zaman).</li><li>Sıra sende olunca bir kartı rakibin alanına sürüklersin. Kart iki kareyi kaplar. Karedeki gemiyle renk aynıysa kare kırmızı pati olur. Karede gemi var ama renk farklıysa o karenin gerçek rengi açılır; o rengi sonradan atarsan kare kırmızı pati olur.</li><li>Bir geminin iki karesi de kırmızı pati olunca gemi batar ve kareler kırmızı çarpıya döner. Rakibin 4 gemisini ilk batıran kazanır.</li><li>Online oyunda dizilimler baştan mühürlenir, oyun sonunda açılıp denetlenir.</li></ul>'],
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
@@ -2972,7 +2974,7 @@ const STEPS={ yr:[
  ['rules/yr4.webp','Kartı tahtaya sürükleyip bırak ya da sarı bir kareye dokun. Kart yan yana iki kareyi boyar.'],
  ['rules/yr5.webp','Kartın en az bir yarımı, yolundaki aynı renkli bir karenin kenar komşusu olmalı (üs takım rengi sayılır). Köşe teması yetmez. Sarı kareler bu yerlerdir.'],
  ['rules/yr6.webp','Rakibin karesini de boyayabilirsin; rengi fark etmez, kare senin olur. Şart yine aynı: kartın bir yarımı, yolundaki aynı renkli komşu kareye değmeli; diğer yarım serbest. Kırmızı kareler çevirebileceklerindir. Yolu kopan kareler tahtadan kalkar.'],
- ['rules/yr7.webp','Bir üssün kenar komşu karelerinden birine başka bir oyuncunun karesi değerse o oyuncu elenir; attığı kartlar tahtadan kalkar ve sırası atlanır. Son kalan kazanır. 30 turda kimse kazanamazsa en çok karesi olan kazanır.']
+ ['rules/yr7.webp','Bir üssün kenar komşu karelerinden birine başka bir oyuncunun karesi değerse o oyuncu elenir; attığı kartlar tahtadan kalkar ve sırası atlanır. Eleyen 1 puan alır; son rakibi eleyip oyunu bitiren 3 puan alır. 30 turda kimse kazanamazsa en çok karesi olan kazanır ve 1 puan alır.']
  ],
   ab:[
  ['rules/ab1.webp','Her oyuncu 2 saf, 2 hibrit kart alır. Bu kartlar senin gemilerin. Onları 6×6\'lık alana gizlice yerleştirirsin.'],
@@ -3039,7 +3041,7 @@ const WAGONS=[
  {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
  {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizlice yerleştir, sonra kart atarak rakibin donanmasını batır. Rengi tutturursan kırmızı pati, tutturamazsan karenin gerçek rengi açılır.',acc:'fut',look:6},
- {k:'yr',id:'yr',name:'Harita Odası',title:'Yol Yarışı',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir. Son kalan kazanır.',acc:'fut',look:7},
+ {k:'yr',id:'yr',name:'Harita Odası',title:'Renk Yolu',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir ve sen puan kazanırsın. Son kalan kazanır.',acc:'fut',look:7},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
 ];
 
@@ -3110,7 +3112,7 @@ function trainSVG(){const cols=[CH.turuncu,CH.murdum,CH.yesil,CH.mavi,CH.eflatun
   cols.forEach((c,i)=>{const x=92+i*88;o+=`<g><rect x='${x-8}' y='30' width='10' height='2' fill='#cdb7c4'/><rect x='${x}' y='10' width='80' height='26' rx='3' fill='${c}'/><rect x='${x}' y='10' width='80' height='4' fill='rgba(255,255,255,.22)'/>`;for(let k=0;k<4;k++)o+=`<rect x='${x+8+k*18}' y='17' width='12' height='9' fill='${CH.sari}' opacity='.9'/>`;o+=`<circle cx='${x+16}' cy='40' r='5' fill='#170c15'/><circle cx='${x+64}' cy='40' r='5' fill='#170c15'/></g>`});
   return `<svg viewBox='-6 0 ${92+6*88} 48' xmlns='http://www.w3.org/2000/svg'>${o}</svg>`}
 let vmN=3,blN=4,esN=1,lastMode=null;
-const TITLES={yr:'Yol Yarışı',ab:'Amiral Battı',kk:'Katil Kim',ok:'Renk Okeyi',bl:'Renk Blöfü',vm:'Var mı Yok mu',es:'Eşleştirme',rd:'Renk Dörtlüsü'};
+const TITLES={yr:'Renk Yolu',ab:'Amiral Battı',kk:'Katil Kim',ok:'Renk Okeyi',bl:'Renk Blöfü',vm:'Var mı Yok mu',es:'Eşleştirme',rd:'Renk Dörtlüsü'};
 function mkTile(src,rc,cb){const im=new Image();im.onload=()=>{const mg=14,w=im.width-2*mg,h=im.height-2*mg,c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');
   [[0,0,1,1],[1,0,-1,1],[0,1,1,-1],[1,1,-1,-1]].forEach(([i,j,sx,sy])=>{x.save();x.translate(i*w+(sx<0?w:0),j*h+(sy<0?h:0));x.scale(sx,sy);x.drawImage(im,mg,mg,w,h,0,0,w,h);x.restore()});
   if(rc){const d=x.getImageData(0,0,c.width,c.height),a=d.data,[bg,fg]=rc;for(let i=0;i<a.length;i+=4){const l=a[i]/255;a[i]=fg[0]+(bg[0]-fg[0])*l;a[i+1]=fg[1]+(bg[1]-fg[1])*l;a[i+2]=fg[2]+(bg[2]-fg[2])*l}x.putImageData(d,0,0)}
