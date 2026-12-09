@@ -3405,6 +3405,7 @@ function cxSys(txt){CXS.msgs.push({who:'',txt,me:false,peer:'',sys:true});if(CXS
 async function vxStart(){if(VX.on)return;const tr=NETL.tr;if(!tr||!tr.peerObj){cxSys('Sesli sohbet bu bağlantıda kullanılamıyor');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cxSys('Bu tarayıcı mikrofonu desteklemiyor');return}
   if(window.isSecureContext===false){cxSys('Sesli sohbet için güvenli bağlantı (https) gerekir');return}
+  try{if(navigator.audioSession){if(VX.asPrev==null)VX.asPrev=navigator.audioSession.type;navigator.audioSession.type='play-and-record'}}catch(e){}
   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){VX.ac=VX.ac||new AC();if(VX.ac.resume)VX.ac.resume().catch(()=>{})}}catch(e){}
   const gum=c=>navigator.mediaDevices.getUserMedia(c);
   try{try{VX.stream=await gum({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
@@ -3417,7 +3418,7 @@ async function vxStart(){if(VX.on)return;const tr=NETL.tr;if(!tr||!tr.peerObj){c
     else if(n==='NotReadableError'||n==='AbortError')m='Mikrofon açılamadı, başka bir uygulama kullanıyor olabilir';
     else if(n==='InvalidStateError')m='Safari mikrofonu açamadı (InvalidStateError). Sayfayı yenile; olmazsa Safari\'yi tamamen kapatıp yeniden aç, başka uygulamada mikrofon/arama açıksa kapat';
     else m='Mikrofon açılamadı ('+(n||'bilinmeyen hata')+')';
-    cxSys(m);return}
+    vxAsBack();cxSys(m+(n==='InvalidStateError'&&e&&e.message?' ['+String(e.message).slice(0,80)+']':''));return}
   VX.raw=VX.stream;await vxGateInit();
   VX.on=true;VX.muted=false;vxCalls();vxMeter('__me',VX.stream);cxRender()}
 /* mikrofon kapısı: kısa tıklama/efekt yankısı gitmez, sürekli ses (konuşma) gider */
@@ -3432,6 +3433,7 @@ function vxGateTick(){const G=VX.g;if(!G)return;G.an.getByteTimeDomainData(G.buf
   if(lvl>T){if(now-G.last>70)G.start=now;G.last=now}else if(!G.open)G.floor=G.floor*.97+Math.min(lvl,30)*.03;
   if(!G.open&&G.last>0&&G.last-G.start>=110&&now-G.last<70)G.open=true;else if(G.open&&now-G.last>360)G.open=false;
   const want=document.hidden?true:G.open;G.g.gain.setTargetAtTime(want?1:0,VX.ac.currentTime,want?0.01:0.04)}
+function vxAsBack(){try{if(navigator.audioSession&&VX.asPrev!=null){navigator.audioSession.type=VX.asPrev}}catch(e){}VX.asPrev=null}
 function vxCalls(){if(!VX.on||!VX.stream)return;const tr=NETL.tr,pc=tr&&tr.peerObj&&tr.peerObj();if(!pc)return;const me=cxMe();
   tr.peers().forEach(p=>{if(p.peer===me||!p.peer||VX.calls.has(p.peer))return;
     try{const c=pc.call(p.peer,VX.stream,{metadata:{miu:1}});if(!c)return;VX.calls.set(p.peer,c);
@@ -3450,7 +3452,7 @@ function vxTick(){let ch=false;VX.an.forEach((m,k)=>{m.an.getByteTimeDomainData(
   let sp=mx>6;if(k==='__me'){sp=sp&&VX.on&&!VX.muted;k=cxMe()||'__me'}else if(VX.mut.has(k))sp=false;
   const had=VX.speak.has(k);if(sp&&!had){VX.speak.add(k);ch=true}else if(!sp&&had){VX.speak.delete(k);ch=true}});if(ch)cxRender()}
 function vxMuteSelf(){if(!VX.on)return;VX.muted=!VX.muted;VX.stream.getAudioTracks().forEach(t=>{t.enabled=!VX.muted});cxRender()}
-function vxLeave(){VX.calls.forEach(c=>{try{c.close()}catch(e){}});VX.calls.clear();if(VX.gtm){clearInterval(VX.gtm);VX.gtm=null}if(VX.g){try{VX.g.src.disconnect();VX.g.g.disconnect()}catch(e){}VX.g=null}if(VX.raw){VX.raw.getTracks().forEach(t=>{try{t.stop()}catch(e){}});VX.raw=null}if(VX.stream){VX.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}VX.stream=null;VX.on=false;VX.muted=false;
+function vxLeave(){VX.calls.forEach(c=>{try{c.close()}catch(e){}});VX.calls.clear();if(VX.gtm){clearInterval(VX.gtm);VX.gtm=null}if(VX.g){try{VX.g.src.disconnect();VX.g.g.disconnect()}catch(e){}VX.g=null}if(VX.raw){VX.raw.getTracks().forEach(t=>{try{t.stop()}catch(e){}});VX.raw=null}vxAsBack();if(VX.stream){VX.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}VX.stream=null;VX.on=false;VX.muted=false;
   const m=VX.an.get('__me');if(m){try{m.src.disconnect()}catch(e){}VX.an.delete('__me')}VX.speak.delete(cxMe());cxRender()}
 function vxStopAll(){vxLeave();[...VX.aud.keys()].forEach(k=>vxDetach(k,true));VX.an.clear();VX.speak.clear();VX.mut.clear();CXS.hide.clear();CXS.msgs=[];CXS.unread=0;CXS.open=false;VX.blocked=false;if(VX.timer){clearInterval(VX.timer);VX.timer=null}cxRender()}
 function vxMemberMute(peer){if(VX.mut.has(peer)){VX.mut.delete(peer);CXS.hide.delete(peer)}else{VX.mut.add(peer);CXS.hide.add(peer);VX.speak.delete(peer)}
