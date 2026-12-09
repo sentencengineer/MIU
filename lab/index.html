@@ -3466,6 +3466,13 @@ body.ingame::before{background:radial-gradient(ellipse 95% 38% at 50% -6%,rgba(2
 #floor::before{background:linear-gradient(105deg,rgba(255,244,200,.3) 0 14%,rgba(255,244,200,0) 38%),radial-gradient(ellipse 60% 40% at 50% 45%,rgba(255,200,235,.22),rgba(255,200,235,0) 70%)}
 #felt{filter:saturate(var(--sat))!important;background:radial-gradient(ellipse 80% 60% at 40% 18%,color-mix(in srgb,var(--felt) 72%,#fff) 0%,color-mix(in srgb,var(--felt) 94%,#fff) 30%,var(--felt) 62%,var(--felt2) 100%)!important}
 .seat .catwrap,#mecat .catwrap{filter:saturate(var(--sat)) drop-shadow(0 6px 3px rgba(40,20,70,.4)) drop-shadow(0 0 1.5px rgba(255,255,255,.9))}
+
+/* Lab: dolgulu MIU yazısı (kart/kedi stili: parlak üst, koyu alt, kalın kenar, alt dudak) */
+.hero{filter:drop-shadow(2px 0 0 #5a2440) drop-shadow(-2px 0 0 #5a2440) drop-shadow(0 2px 0 #5a2440) drop-shadow(0 -2px 0 #5a2440) drop-shadow(0 8px 0 #7d3a2c) drop-shadow(0 14px 10px rgba(40,20,80,.35))}
+.logo{filter:none!important;background:radial-gradient(120% 60% at 30% 12%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.12) 42%,rgba(255,255,255,0) 52%,rgba(110,30,40,.38) 100%),linear-gradient(100deg,var(--sari),var(--turuncu) 40%,var(--pembe) 100%)!important}
+/* Lab: sohbet düğmesi sağ altta (başparmak bölgesi), panel yukarı açılır */
+#cxfab{top:auto!important;left:auto!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--cxkb,0px))!important}
+#cxp{top:auto!important;right:8px!important;bottom:calc(64px + env(safe-area-inset-bottom,0px) + var(--cxkb,0px))!important;max-height:min(62vh,calc(100vh - 150px - var(--cxkb,0px)))!important}
 </style>
 <style id="labnc">.nc{overflow:visible}
 .nc *{transform-box:fill-box}
@@ -3734,5 +3741,8 @@ function cxPeers(){vxCalls();
     if(atEnd||true)ms.scrollTop=ms.scrollHeight}
 })();
 
+</script>
+<script>/* Lab: klavye açılınca sohbet paneli klavyenin üstünde kalsın */
+(()=>{const vv=window.visualViewport;if(!vv)return;const f=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--cxkb',kb+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 </script>
 </body></html>
