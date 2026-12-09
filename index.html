@@ -3404,8 +3404,15 @@ function cxSys(txt){CXS.msgs.push({who:'',txt,me:false,peer:'',sys:true});if(CXS
 /* ---- ses ---- */
 async function vxStart(){if(VX.on)return;const tr=NETL.tr;if(!tr||!tr.peerObj){cxSys('Sesli sohbet bu bağlantıda kullanılamıyor');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cxSys('Bu tarayıcı mikrofonu desteklemiyor');return}
+  if(window.isSecureContext===false){cxSys('Sesli sohbet için güvenli bağlantı (https) gerekir');return}
   try{VX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
-  catch(e){cxSys('Mikrofon izni verilmedi');return}
+  catch(e){const n=e&&e.name||'';let m;
+    if(window.top!==window.self)m='Sayfa başka bir uygulamanın içinde açık, mikrofon orada çalışmaz. Adresi doğrudan tarayıcıda (Safari/Chrome) aç';
+    else if(n==='NotAllowedError'||n==='SecurityError')m='Mikrofon izni verilmedi. iPhone: adres çubuğundaki aA › Web Sitesi Ayarları › Mikrofon › İzin ver (ya da Ayarlar › Safari › Mikrofon), sonra sayfayı yenile. Android/PC: adres çubuğundaki kilit simgesinden mikrofona izin ver';
+    else if(n==='NotFoundError'||n==='OverconstrainedError')m='Mikrofon bulunamadı';
+    else if(n==='NotReadableError'||n==='AbortError')m='Mikrofon açılamadı, başka bir uygulama kullanıyor olabilir';
+    else m='Mikrofon açılamadı ('+(n||'bilinmeyen hata')+')';
+    cxSys(m);return}
   VX.on=true;VX.muted=false;vxCalls();vxMeter('__me',VX.stream);cxRender()}
 function vxCalls(){if(!VX.on||!VX.stream)return;const tr=NETL.tr,pc=tr&&tr.peerObj&&tr.peerObj();if(!pc)return;const me=cxMe();
   tr.peers().forEach(p=>{if(p.peer===me||!p.peer||VX.calls.has(p.peer))return;
