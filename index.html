@@ -725,6 +725,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 .lbn{font-style:normal;background:#ffd23f;color:#3a1a2a;border-radius:9px;padding:0 6px;margin-left:5px;font-size:12px}
 .crown{color:var(--sari);font-style:normal;margin-right:3px}
 .kkb{margin-top:4px;font:inherit;font-size:12px;padding:3px 9px;border-radius:10px;border:0;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}.kkb.arm{background:#c0392b}
+#tclk{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:90;padding:5px 14px;border-radius:99px;background:rgba(20,16,30,.8);color:#fff;font:700 15px/1.2 system-ui,sans-serif;pointer-events:none;letter-spacing:.3px;white-space:nowrap}#tclk.w{background:rgba(20,16,30,.62);font-weight:600}#tclk.low{background:#c0392b;animation:tclkp .5s infinite alternate}@keyframes tclkp{to{transform:translateX(-50%) scale(1.08)}}
 #rqt{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px)}
 .rqi{background:#3a1a2a;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.4);font-size:14px}.rqi span{flex:1}
 .lbn.rq{background:#ff5a5f;color:#fff}.rqr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.rqr span{display:flex;gap:6px}
@@ -912,7 +913,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
  </section>
  <div id="modal" hidden></div>
  <div id="lobby" hidden></div>
- <div id="rqt"></div>
+ <div id="rqt"></div><div id="tclk" hidden></div>
 </div>
 <canvas id="fx"></canvas>
 <script>
@@ -982,7 +983,31 @@ function effPace(){try{return(NETL.tr&&NETL.phase==='game'&&!NETL.host&&NETL.pac
 const T=ms=>ms*(AUTO()?.01:SPEED*effPace());
 const FLY=new Set();
 function cancelAll(){SID++;const p=pending;pending=[];p.forEach(r=>r(new Cancel()));FLY.forEach(e=>e.remove());FLY.clear();FX.clear()}
-function ask(setup){return new Promise((res,rej)=>{pending.push(rej);setup(v=>{pending=pending.filter(x=>x!==rej);res(v)})})}
+function ask(setup){return new Promise((res,rej)=>{pending.push(rej);setup(v=>{pending=pending.filter(x=>x!==rej);TURN.fn=null;res(v)})})}
+const TL_WAIT={ok:20,rd:20,yr:20,es:15,vm:15,bl:25,ab:20,kk:35};
+const TURN={on:0,dl:0,secs:0,fn:null,fired:false,auto:false,iv:null,noteUntil:0,noteTxt:'',
+  elig(){try{if(window.__AUTO===true||NETL.phase!=='game'||!NETL.cur||!NETL.cur.live)return false;return NETL.cur.live.filter(x=>x&&x.kind==='human').length>1}catch(e){return false}},
+  start(sec){sec*=(window.__TSCALE||1);TURN.on=1;TURN.secs=sec;TURN.dl=Date.now()+sec*1000;TURN.fired=false;TURN.auto=false;TURN.fn=null;TURN.boot();TURN.tick()},
+  stop(){TURN.on=0;TURN.fn=null;setTimeout(()=>{TURN.auto=false},0);TURN.tick()},
+  reg(fn){if(!TURN.on)return;TURN.fn=fn;if(TURN.fired)setTimeout(()=>TURN.fire(),80)},
+  fire(){const f=TURN.fn;if(!f)return;TURN.fn=null;TURN.auto=true;try{f()}catch(e){try{miuLog('sure',e)}catch(_){}}},
+  note(m){TURN.noteTxt=m;TURN.noteUntil=Date.now()+6000;TURN.boot();TURN.tick()},
+  boot(){if(!TURN.iv)TURN.iv=setInterval(()=>TURN.tick(),250)},
+  tick(){const el=document.getElementById('tclk');if(!el)return;let txt='',cls='';
+    if(TURN.noteUntil>Date.now()){txt=TURN.noteTxt;cls='w'}
+    else if(TURN.on){const left=Math.ceil((TURN.dl-Date.now())/1000);
+      if(left<=0&&!TURN.fired){TURN.fired=true;TURN.fire()}
+      txt='⏱ '+Math.max(0,left)+' sn';cls=left<=5?'low':''}
+    else if(NETL.phase==='game'&&NETL.cur&&NETL.cur.live){
+      const w=NETL.waiters.filter(x=>!x.done&&x.t0).sort((a,b)=>a.t0-b.t0)[0];
+      if(w){const sec=(Date.now()-w.t0)/1000,i=NETL.cur.live.findIndex(x=>x&&x.peer===w.peer&&x.kind==='human');
+        if(i>=0){
+          if(sec>2){txt='Rakip · '+Math.max(0,Math.ceil(w.lim-sec))+' sn';cls='w'}
+          if(NETL.host&&!w.bt&&sec>w.lim+12*(window.__TSCALE||1)&&w.peer!==NETL.hostPeer()){w.bt=1;NETL.tr.send({t:'bot',sid:NETL.cur.sid,seat:i});netBotify(i)}}}}
+    if(!txt){el.hidden=true;return}
+    el.hidden=false;el.className=cls;el.textContent=txt}};
+async function timed(sec,f){if(!TURN.elig())return f();TURN.start(sec);try{return await f()}finally{TURN.stop()}}
+
 const sleep=ms=>ask(done=>setTimeout(done,T(ms)));
 
 /* ---------- parçacık efektleri ---------- */
@@ -1118,13 +1143,13 @@ function showHand(cards,o={}){const h=$('#hand');h.innerHTML='';handEls=new Map(
 function pick(text,cards,ok,extra,badge,target){say(text);
   return ask(done=>{if(target)target.classList.add('hot');const fin=v=>{if(target)target.classList.remove('hot');say('');showHand(cards,{badge});done(v)};
     showHand(cards,{ok,badge,onClick:(k,r)=>fin({card:k,rect:r})});btns(extra||[],id=>fin({btn:id}));
-    if(AUTO())setTimeout(()=>{const o=cards.filter(ok);if(extra&&extra.length&&Math.random()<.15)fin({btn:extra[0].id});else fin({card:rnd(o),rect:null})},5)})}
+    if(AUTO())setTimeout(()=>{const o=cards.filter(ok);if(extra&&extra.length&&Math.random()<.15)fin({btn:extra[0].id});else fin({card:rnd(o),rect:null})},5);else TURN.reg(()=>{const o=cards.filter(ok);if(o.length)fin({card:rnd(o),rect:null})})})}
 function choose(text,buttons){say(text);
-  return ask(done=>{const fin=id=>{say('');done(id)};btns(buttons,fin);if(AUTO())setTimeout(()=>fin(rnd(buttons).id),5)})}
+  return ask(done=>{const fin=id=>{say('');done(id)};btns(buttons,fin);if(AUTO())setTimeout(()=>fin(rnd(buttons).id),5);else TURN.reg(()=>fin(rnd(buttons).id))})}
 function chooseObj(text,objs){say(text);
   return ask(done=>{const ids=Object.keys(objs),cl=[];const fin=id=>{cl.forEach(f=>f());say('');done(id)};
     ids.forEach(id=>{const e=objs[id];if(!e)return;e.classList.add('hot');const f=()=>{sfx('tap');fin(id)};e.addEventListener('click',f);cl.push(()=>{e.classList.remove('hot');e.removeEventListener('click',f)})});
-    if(AUTO())setTimeout(()=>fin(rnd(ids.filter(i=>objs[i]))),5)})}
+    if(AUTO())setTimeout(()=>fin(rnd(ids.filter(i=>objs[i]))),5);else TURN.reg(()=>fin(rnd(ids.filter(i=>objs[i]))))})}
 function banner(title,o={}){const b=$('#banner'),ms=o.ms||1500;
   b.innerHTML=`<div class="bn" style="--bc:${o.bg||'var(--ink2)'};--bt:${o.fg||'var(--cream)'};animation-duration:${Math.max(400,T(ms+700))}ms"><b>${o.icon?ic(o.icon):''}${title}${o.icon2?ic(o.icon2):''}</b></div>`;
   if(o.sfx)sfx(o.sfx);return sleep(ms)}
@@ -1402,7 +1427,7 @@ async function kk(){
   const me=P[mi],katil=P.find(p=>p.color==='murdum');
   let seq=0,rsh=0;window.__kkMoves=[];window.__kkRes=null;
   async function netChoice(p,think,ui,botFn,enc,dec){
-    if(p.human){const v=await ui();if(cfg)netSend(seq,enc(v));seq++;window.__kkMoves.push(JSON.stringify(enc(v)));return v}
+    if(p.human){const v=await timed(35,ui);if(cfg)netSend(seq,enc(v));seq++;window.__kkMoves.push(JSON.stringify(enc(v)));return v}
     if(think)await sleep(think);
     for(;;){
       if(isBotP(p)&&isHost){const v=botFn();if(cfg)netSend(seq,enc(v));seq++;window.__kkMoves.push(JSON.stringify(enc(v)));return v}
@@ -1666,7 +1691,7 @@ async function okey(){
         const op=pile.slice(-1)[0];
         let takeOpen=false;
         if(p.human){const objs={d:$('#odeck')};if(op)objs.o=$('#opile');
-          takeOpen=(await chooseObj(op?'Desteden mi, açık karttan mı?':'Desteden çek',objs))==='o';if(cfg)netSend(seq,{u:0,c:takeOpen?1:0,r:0});seq++}
+          takeOpen=(await timed(10,()=>chooseObj(op?'Desteden mi, açık karttan mı?':'Desteden çek',objs)))==='o';if(cfg)netSend(seq,{u:0,c:takeOpen?1:0,r:0});seq++}
         else{p.cat.mood('think',900);await sleep(900);
           for(;;){
             if(botTurn()){
@@ -1686,7 +1711,7 @@ async function okey(){
         let done=false;
         while(!done){
           const w0=canWin?best4(p.hand):null;
-          const r=await pick(w0?'Bitir ya da at':'Hangi kartı atacaksın?',p.hand,()=>true,w0?[{id:'win',label:'Bitir · Eli aç',kind:'g',pulse:true}]:[]);
+          const r=await timed(20,()=>pick(w0?'Bitir ya da at':'Hangi kartı atacaksın?',p.hand,()=>true,w0?[{id:'win',label:'Bitir · Eli aç',kind:'g',pulse:true}]:[]));
           if(r.btn==='win'){const w=canWin?best4(p.hand):null;if(w){if(cfg)netSend(seq,{u:-1,c:0,r:1});seq++;window.__okMoves.push('W');p.hand=w.keep;await finish(p,w);done=true}}
           else{if(cfg)netSend(seq,{u:r.card.uid,c:0,r:0});seq++;window.__okMoves.push(r.card.uid);p.hand=p.hand.filter(c=>c!==r.card);showHand(p.hand);await fly(r.card.img,r.rect||$('#hand'),$('#opile'),{w:60,dur:500});pile.push(r.card);setPile();upd();done=true}}}
       else{
@@ -1758,7 +1783,7 @@ async function bluff(n){
       b.querySelector('#go').onclick=()=>fin({type:'raise',n:v})}
       if(canCall)b.querySelector('#call').onclick=()=>fin({type:'call'});
       const pb=b.querySelector('#pas');if(pb)pb.onclick=()=>fin({type:'pass'});
-      if(AUTO())setTimeout(()=>fin(canCall&&(Math.random()<.35||min>max)?{type:'call'}:(pasLeft>0&&Math.random()<.12)?{type:'pass'}:{type:'raise',n:min}),5)})}
+      if(AUTO())setTimeout(()=>fin(canCall&&(Math.random()<.35||min>max)?{type:'call'}:(pasLeft>0&&Math.random()<.12)?{type:'pass'}:{type:'raise',n:min}),5);else TURN.reg(()=>{const o=[];for(let n=min;n<=max;n++)o.push({type:'raise',n});if(canCall)o.push({type:'call'});if(pasLeft>0)o.push({type:'pass'});fin(o.length?rnd(o):{type:'call'})})})}
   function botBid(p){
     const c=cnt(p.hand,active),pT=k=>1-Phi((k-.5-1.08)/1.1),canCall=bidder!==p;
     if(!bid){if(p.pas<3&&Math.random()<.05)return{type:'pass'};
@@ -1788,7 +1813,7 @@ async function bluff(n){
     let loser=null;
     for(;;){
       const p=P[cur];actOnly(p.cat);paint();let act;
-      if(p.human){showP();const max=8;act=await bidUI(bid+1,max,bid>0&&bidder!==p,3-p.pas);waitMsg();if(cfg)netSend(seq,enc(act));seq++}
+      if(p.human){showP();const max=8;act=await timed(25,()=>bidUI(bid+1,max,bid>0&&bidder!==p,3-p.pas));waitMsg();if(cfg)netSend(seq,enc(act));seq++}
       else{p.cat.mood('think',1000);await sleep(1000);
         for(;;){
           if(isBotP(p)&&isHost){act=botBid(p);if(cfg)netSend(seq,enc(act));break}
@@ -1866,7 +1891,7 @@ function vmAsk(){
       const ok=sel.length===need();q.disabled=!ok;q.innerHTML=ok?'Sor: '+vqHTML(cols()):'Renk seç'}
     const fin=v=>{say('');done(v)};
     q.onclick=()=>fin({t:'q',cols:cols()});sync();
-    if(AUTO())setTimeout(()=>{const m=rnd(['c','h','p']);const c=shuffle(COLORS);const cc=m==='h'?[c[0],c[1]]:m==='p'?[c[0],c[0]]:[c[0]];fin({t:'q',cols:cc})},5)})}
+    if(AUTO())setTimeout(()=>{const m=rnd(['c','h','p']);const c=shuffle(COLORS);const cc=m==='h'?[c[0],c[1]]:m==='p'?[c[0],c[0]]:[c[0]];fin({t:'q',cols:cc})},5);else TURN.reg(()=>{const m=rnd(['c','h','p']);const c=shuffle(COLORS);const cc=m==='h'?[c[0],c[1]]:m==='p'?[c[0],c[0]]:[c[0]];fin({t:'q',cols:cc})})})}
 async function varmi(level){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='vm')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
@@ -1923,7 +1948,7 @@ async function varmi(level){
     paint();
     const asker=turn===0?me:bot,resp=turn===0?bot:me;actOnly(asker.cat);
     let a;
-    if(turn===0){a=await vmAsk();if(cfg)netSend(seq,enc(a.cols))}
+    if(turn===0){a=await timed(15,vmAsk);if(cfg)netSend(seq,enc(a.cols))}
     else{
       bot.cat.mood('think',1100);await sleep(1100);
       while(!a){
@@ -2016,11 +2041,11 @@ async function esles(level){
     paint();const P=pl[turn];actOnly(P.cat);
     const picks=[];
     if(P===me){
-      await ask(done=>{
+      await timed(15,()=>ask(done=>{
         const clean=()=>cells.forEach(c=>{c.el.onclick=null;c.el.classList.remove('hot')});
         const arm=()=>cells.forEach(c=>{if(!c.gone&&!c.up){c.el.classList.add('hot');c.el.onclick=()=>{c.el.classList.remove('hot');c.el.onclick=null;picks.push(c);flip(c,true);if(cfg)netSend(seq,{u:c.i,c:0,r:0});seq++;(window.__esMoves).push(c.i);if(picks.length===N){clean();setTimeout(done,T(300))}}}});
         arm();
-        if(AUTO()){const f=shuffle(live());for(let j=0;j<N;j++){picks.push(f[j]);flip(f[j],true);if(cfg)netSend(seq,{u:f[j].i,c:0,r:0});seq++;window.__esMoves.push(f[j].i)}clean();setTimeout(done,5)}})}
+        if(AUTO()){const f=shuffle(live());for(let j=0;j<N;j++){picks.push(f[j]);flip(f[j],true);if(cfg)netSend(seq,{u:f[j].i,c:0,r:0});seq++;window.__esMoves.push(f[j].i)}clean();setTimeout(done,5)}else TURN.reg(()=>{const f=shuffle(live().filter(c=>!c.up&&!picks.includes(c))),rem=N-picks.length;for(let j=0;j<rem&&j<f.length;j++){picks.push(f[j]);flip(f[j],true);if(cfg)netSend(seq,{u:f[j].i,c:0,r:0});seq++;window.__esMoves.push(f[j].i)}clean();setTimeout(done,5)})}))}
     else{
       P.cat.mood('think',700);await sleep(800);
       const hostBot=P.kind==='bot'&&isHost;
@@ -2131,13 +2156,13 @@ async function rdort(){
     let mv;
     if(P.local){
       showHand(me.hand,{fresh:fresh0,ok:()=>true,onClick:()=>{}});
-      mv=await ask(done=>{
+      mv=await timed(20,()=>ask(done=>{
         let sel=null;const clean=()=>colEls.forEach(e=>{e.classList.remove('hot');e.onclick=null});
         const flipSel=()=>{if(!sel||sel.k.cols[0]===sel.k.cols[1])return;sel.rot=!sel.rot;handEls.get(sel.k.uid).classList.toggle('rot',sel.rot);sfx('flip')};
         const arm=()=>colEls.forEach((e,c)=>{if(full(c))return;e.classList.add('hot');e.onclick=()=>{if(!sel)return;clean();say('');const o=sel.rot?rdOri(sel.k)[1]:sel.k;done({k:sel.k,c,r:sel.r,o})}});
         showHand(me.hand,{ok:()=>true,onClick:(k,r)=>{if(sel&&sel.k===k){flipSel();return}sel={k,r,rot:false};handEls.forEach(b=>b.classList.remove('picked','rot'));handEls.get(k.uid).classList.add('picked');clean();arm();
           btns(k.cols[0]!==k.cols[1]?[{id:'rot',label:ic('rot','mini')+' Döndür',kind:'n'}]:[],flipSel)}});
-        if(AUTO()){const k=rnd(me.hand),cs=Array.from({length:RDW},(_,i)=>i).filter(c=>!full(c));clean();setTimeout(()=>done({k,c:rnd(cs),r:null,o:rnd(rdOri(k))}),5)}})}
+        if(AUTO()){const k=rnd(me.hand),cs=Array.from({length:RDW},(_,i)=>i).filter(c=>!full(c));clean();setTimeout(()=>done({k,c:rnd(cs),r:null,o:rnd(rdOri(k))}),5)}else TURN.reg(()=>{const k=rnd(me.hand),cs=Array.from({length:RDW},(_,i)=>i).filter(c=>!full(c));clean();done({k,c:rnd(cs),r:null,o:rnd(rdOri(k))})})}))}
     else{
       P.cat.mood('think',700);
       while(true){
@@ -2343,11 +2368,11 @@ async function amiral(){
         const p=pairAt(i);if(p){abPut(L,sel,p[0],p[1]);sel=null;rot=0;sfx('put');refresh();return}
         sfx('bad')});
       refresh();
-      if(AUTO()){const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);setTimeout(()=>done(L),5)}})}
+      if(AUTO()){const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);setTimeout(()=>done(L),5)}else TURN.reg(()=>{const r=abRandom(myCards);L.ships=r.ships;abRebuild(L);mainB.on(null);mainB.hover=null;mainB.hot(null);mainB.ghost(null);done(L)})})}
 
   window.__abBoards=()=>({mainB,sideB});
   await banner('Amiral Battı',{icon:'bolt',bg:'var(--mavi)',fg:'#fff',sub:`Rakibin ${opp.name} · gemilerin birer kart`,ms:1300});
-  const Lme=await placement();
+  const Lme=await timed(60,placement);
   if(!(Lme&&Lme.ships.length===4))return'menu';
   const salt=(Math.random()*4294967296)>>>0,commit=abFnv([...abEncShips(Lme),salt]);
   let seq=2,oppLeft=false,oppCommit=null;
@@ -2356,7 +2381,7 @@ async function amiral(){
   if(cfg){
     dock(chip('Rakip hazırlanıyor…'));btns([]);
     netSend(mi,{u:commit|0,c:0,r:0});
-    const got=await NETL.wait(oi,opp.peer);if(got._bot)oppLeft=true;else oppCommit=got.u>>>0}
+    const got=await NETL.wait(oi,opp.peer,60);if(got._bot)oppLeft=true;else oppCommit=got.u>>>0}
   /* ---- savaş durumu ---- */
   const Mown=Array(ABS).fill(0),Menemy=Array(ABS).fill(0),MCe=Array(ABS).fill(null),MCo=Array(ABS).fill(null),Kme=abKnow(),Kbot=abKnow();
   window.__abDbg=()=>({Lopp,MCe,Menemy,Mown,MCo,hands,refLeft});
@@ -2394,7 +2419,7 @@ async function amiral(){
       mainB.on(i=>{if(!sel)return;const j=abSec(i,rot);if(j<0){sfx('bad');return}
         mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k:sel,a:i,b:j,nref:turnRef})});
       refresh();
-      if(AUTO()){while(refLeft[mi]>0&&turnRef<2&&Math.random()<.35){refLeft[mi]--;turnRef++;deal(mi)}const mv=abBotMove(Menemy,Kme,hand);mv.nref=turnRef;setTimeout(()=>{mainB.on(null);mainB.hover=null;done(mv)},5)}})}
+      if(AUTO()){while(refLeft[mi]>0&&turnRef<2&&Math.random()<.35){refLeft[mi]--;turnRef++;deal(mi)}const mv=abBotMove(Menemy,Kme,hand);mv.nref=turnRef;setTimeout(()=>{mainB.on(null);mainB.hover=null;done(mv)},5)}else TURN.reg(()=>{const k=rnd(hand);let a=0,b=-1,t=0;while(b<0&&t++<80){a=Math.floor(Math.random()*ABN*ABN);b=abSec(a,Math.floor(Math.random()*4))}if(b<0){a=0;b=1}mainB.on(null);mainB.hover=null;mainB.ghost(null);done({k,a,b,nref:turnRef})})})}
   /* ana döngü */
   let winner=null;
   while(!winner&&!oppLeft){
@@ -2404,7 +2429,7 @@ async function amiral(){
     let cells,cols,k,res;
     if(att){
       showHand(hands[mi],{ok:()=>true,onClick:()=>{}});
-      const mv=await pickAttack();showHand(hands[mi]);btns([]);k=mv.k;cells=[mv.a,mv.b];cols=[k.cols[0],k.cols[1]];
+      const mv=await timed(20,pickAttack);showHand(hands[mi]);btns([]);k=mv.k;cells=[mv.a,mv.b];cols=[k.cols[0],k.cols[1]];
       if(cfg){netSend(seq,{u:k.uid,c:mv.a+ABS*mv.b+ABS*ABS*(mv.nref|0),r:0});
         const got=await NETL.wait(seq+1,opp.peer);if(got._bot){oppLeft=true;break}
         res=abDecRes(got);if(!res)res={m:[0,0],sunk:[],rc:[null,null]};
@@ -2692,7 +2717,7 @@ async function yol(){
       mainB.on(d=>{if(!sel){sfx('bad');return}const p=pairAt(d);if(p){fin(sel,p[0],p[1]);return}if(banAt(d))dockT(banMsg);sfx('bad')});
       refresh();
       if(AUTO()){while(refLeft[mi]>0&&turnRef<2&&Math.random()<.2){refLeft[mi]--;turnRef++;deal(mi)}
-        const mv=yBotMove(own,colr,mi,hands[mi],alive,null,.15);setTimeout(()=>{mainB.on(null);mainB.hover=null;mainB.hot(null);done(mv?{k:mv.k,a:mv.a,b:mv.b,nref:turnRef}:{k:null,a:0,b:0,nref:turnRef})},5)}})}
+        const mv=yBotMove(own,colr,mi,hands[mi],alive,null,.15);setTimeout(()=>{mainB.on(null);mainB.hover=null;mainB.hot(null);done(mv?{k:mv.k,a:mv.a,b:mv.b,nref:turnRef}:{k:null,a:0,b:0,nref:turnRef})},5)}else TURN.reg(()=>{const near=yNear(own,colr,mi),ls=[];hands[mi].forEach(k=>{for(let a=0;a<YS;a++)if(yAct[a])for(const b of yNB[a])if(legalK(mi,k,a,b,near))ls.push({k,a,b})});const m=ls.length?rnd(ls):null;mainB.on(null);mainB.hover=null;mainB.hot(null);try{mainB.lock&&mainB.lock(null)}catch(e){}done(m?{k:m.k,a:m.a,b:m.b,nref:turnRef}:{k:null,a:0,b:0,nref:turnRef})})})}
   /* bot: bana yaklaşan rakip varsa ve elimdeki en iyi hamle onu durdurmuyorsa eli yeniler */
   function botPick(p){
     const EPS=window.__yrBotEps!=null?window.__yrBotEps:.12;let mv=yBotMove(own,colr,p,hands[p],alive,null,EPS),nref=0;
@@ -2707,7 +2732,7 @@ async function yol(){
     let mv;
     if(att){
       showHand(hands[mi],{ok:()=>true,onClick:()=>{}});
-      mv=await pickMove();
+      mv=await timed(20,pickMove);
       if(cfg)netSend(seq,{u:mv.k?mv.k.uid:-1,c:mv.a+YS*mv.b+YS*YS*(mv.nref|0),r:0});
     }else{
       dock(chip('Sıra: <b>'+S.name+'</b>'));btns([]);S.cat.mood('think',700);
@@ -2879,7 +2904,7 @@ async function netLeave(){
   const tr=NETL.tr;NETL.tr=null;NETL.phase='off';NETL.cur=null;NETL.host=false;NETL.hostCache='';
   NETL.waiters.forEach(w=>{clearInterval(w.timer)});NETL.waiters=[];NETL.log={};
   if(tr)await tr.leave()}
-function netSend(n,m){const cur=NETL.cur;if(!cur||!NETL.tr)return;const d={t:'mv',sid:cur.sid,n,m};NETL.log[n]={d,peer:netSelfPeer(),mine:true};NETL.tr.send(d)}
+function netSend(n,m){const cur=NETL.cur;if(!cur||!NETL.tr)return;if(TURN.auto&&m&&typeof m==='object')m.a=1;const d={t:'mv',sid:cur.sid,n,m};NETL.log[n]={d,peer:netSelfPeer(),mine:true};NETL.tr.send(d)}
 function netMsg(d,m){
   if(!d||typeof d!=='object'||m.isMe)return;
   const cur=NETL.cur,fromHost=m.peer===NETL.hostPeer();
@@ -2894,15 +2919,16 @@ function netMsg(d,m){
   if(!cur||d.sid!==cur.sid)return;
   if(d.t==='mv'){
     const n=d.n|0;if(NETL.log[n]||!d.m||typeof d.m!=='object')return;
-    NETL.log[n]={d,peer:m.peer};netDeliver()}
+    NETL.log[n]={d,peer:m.peer};netDeliver();
+    if(NETL.host&&cur.live){const i=cur.live.findIndex(x=>x&&x.peer===m.peer&&x.kind==='human');if(i>=0){const x=cur.live[i];if(d.m.a){x.miss=(x.miss|0)+1;if(x.miss>=2){NETL.tr.send({t:'bot',sid:cur.sid,seat:i});netBotify(i)}}else x.miss=0}}}
   else if(d.t==='need'){const e=NETL.log[d.n|0];if(e&&(e.mine||NETL.host))NETL.tr.send(e.d)}
-  else if(d.t==='bot'&&fromHost){netBotify(d.seat|0)}}
+  else if(d.t==='bot'&&fromHost){const sx=cur.seats[d.seat|0];if(!NETL.host&&sx&&sx.p===netSelfPeer()){TURN.note('Üst üste 2 hamleyi kaçırdın, koltuğun bota devredildi');showMenu()}else netBotify(d.seat|0)}}
 function netDeliver(){
   NETL.waiters=NETL.waiters.filter(w=>{if(w.done)return false;const e=NETL.log[w.n];
     if(e&&e.peer===w.from()){w.done=true;clearInterval(w.timer);w.res(sanMove(e.d.m));return false}return true})}
-const sanMove=m=>({u:m.u|0,c:m.c|0,r:m.r?1:0});
-NETL.wait=(n,fromPeer)=>new Promise(res=>{
-  const w={n,from:()=>fromPeer,res,done:false};
+const sanMove=m=>({u:m.u|0,c:m.c|0,r:m.r?1:0,a:m.a?1:0});
+NETL.wait=(n,fromPeer,lim)=>new Promise(res=>{
+  const w={n,from:()=>fromPeer,res,done:false,t0:Date.now(),lim:(lim||TL_WAIT[NETL.cur&&NETL.cur.game]||20)*(window.__TSCALE||1)};
   w.timer=setInterval(()=>{if(!w.done&&NETL.tr&&NETL.cur)NETL.tr.send({t:'need',sid:NETL.cur.sid,n})},4000);
   w.peer=fromPeer;NETL.waiters.push(w);netDeliver()});
 function netBotify(seat){
