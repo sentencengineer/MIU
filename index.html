@@ -725,6 +725,9 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 .lbn{font-style:normal;background:#ffd23f;color:#3a1a2a;border-radius:9px;padding:0 6px;margin-left:5px;font-size:12px}
 .crown{color:var(--sari);font-style:normal;margin-right:3px}
 .kkb{margin-top:4px;font:inherit;font-size:12px;padding:3px 9px;border-radius:10px;border:0;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}.kkb.arm{background:#c0392b}
+#rqt{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px)}
+.rqi{background:#3a1a2a;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.4);font-size:14px}.rqi span{flex:1}
+.lbn.rq{background:#ff5a5f;color:#fff}.rqr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.rqr span{display:flex;gap:6px}
 #crew{display:none}
 #crew.on{display:flex;flex-wrap:wrap;--n:4;justify-content:center;align-items:flex-end;gap:2px 10px;margin:2px 0 0;position:relative;z-index:4}
 .cm{width:min(62px,calc((100% - 10px*(var(--n) - 1))/var(--n)));text-align:center}.cm .cc{width:100%;aspect-ratio:62/56;overflow:hidden}.cm .cc svg{width:100%;height:auto;display:block}
@@ -909,6 +912,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
  </section>
  <div id="modal" hidden></div>
  <div id="lobby" hidden></div>
+ <div id="rqt"></div>
 </div>
 <canvas id="fx"></canvas>
 <script>
@@ -2788,7 +2792,7 @@ const GAMEMAX={rd:2,es:2,vm:2,ab:2,yr:4,ok:4,bl:6,kk:7};
 const ONLINE_READY=['rd'];
 /* PeerJS (WebRTC) taşıması: kurucu yıldız merkezidir; hesap/uygulama gerekmez, her tarayıcıda çalışır */
 function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||window.Peer;
-  let pc=null,myId='',isHost=false,hostId='',roster={};const conns=new Map(),subs=[],psubs=[],ksubs=[],banned=new Set();let myPres={};
+  let pc=null,myId='',isHost=false,hostId='',roster={};const conns=new Map(),subs=[],psubs=[],ksubs=[],dsubs=[],rsubs=[],pending=new Map(),banned=new Set();let myPres={};
   const err=(code,m)=>{const e=new Error(m||code);e.code=code;return e};
   const fire=()=>psubs.slice().forEach(f=>{try{f({})}catch(e){}});
   const bcast=(o,except)=>conns.forEach((c,id)=>{if(id!==except&&c.open)try{c.send(o)}catch(e){}});
@@ -2800,11 +2804,19 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
     else{
       if(o.k==='r'&&Array.isArray(o.l)){roster={};o.l.forEach(x=>{if(x&&typeof x.id==='string')roster[x.id]=x.p||{}});fire()}
       else if(o.k==='m'&&typeof o.f==='string'&&o.f!==myId){subs.slice().forEach(f=>f(o.d,{peer:o.f,isMe:false}))}
-      else if(o.k==='x'){ksubs.slice().forEach(f=>{try{f()}catch(e){}})}}};
+      else if(o.k==='x'){ksubs.slice().forEach(f=>{try{f()}catch(e){}})}
+      else if(o.k==='d'){dsubs.slice().forEach(f=>{try{f()}catch(e){}})}}};
   const wire=(c,id)=>{conns.set(id,c);
     c.on('data',o=>onData(id,o));
     c.on('close',()=>{conns.delete(id);if(isHost){delete roster[id];pushRoster()}else{roster={};fire()}});
     c.on('error',()=>{})};
+  const fireReq=()=>rsubs.slice().forEach(f=>{try{f()}catch(e){}});
+  /* katılma isteği: kurucu kabul edene kadar bağlantı beklemede kalır, listeye girmez */
+  const pend=c=>{const id=c.peer;if(pending.size>=6){try{c.close()}catch(e){}return}
+    pending.set(id,{c,p:{}});
+    c.on('data',o=>{const v=pending.get(id);if(v&&o&&o.k==='p'&&o.p&&typeof o.p==='object'){v.p=Object.assign({},v.p,o.p);fireReq()}});
+    c.on('close',()=>{if(pending.delete(id))fireReq()});c.on('error',()=>{});
+    try{c.send({k:'w'})}catch(e){}fireReq()};
   return{
     async join(code,host){
       if(!PeerC)throw err('net','peerjs yok');
@@ -2814,7 +2826,7 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
         const cfg=window.__PEERCFG||undefined;pc=isHost?new PeerC(hostId,cfg):new PeerC(undefined,cfg);
         pc.on('error',e=>{clearTimeout(t);const ty=e&&e.type;rej(err(ty==='peer-unavailable'?'nf':(ty==='unavailable-id'?'taken':'net'),ty))});
         pc.on('disconnected',()=>{try{pc.reconnect()}catch(e){}});
-        if(isHost)pc.on('connection',c=>{c.on('open',()=>{if(banned.has(c.peer)||Object.keys(roster).length>=8){try{c.close()}catch(e){}return}wire(c,c.peer);roster[c.peer]=roster[c.peer]||{};pushRoster()})});
+        if(isHost)pc.on('connection',c=>{c.on('open',()=>{if(banned.has(c.peer)||Object.keys(roster).length>=8){try{c.close()}catch(e){}return}pend(c)})});
         pc.on('open',id=>{myId=id;
           if(isHost){clearTimeout(t);roster[myId]=myPres;res();return}
           const c=pc.connect(hostId,{reliable:true});
@@ -2828,8 +2840,14 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
     peers(){return Object.keys(roster).map(id=>({peer:id,kind:'viewer',isMe:id===myId,sameTab:id===myId,guest:false,presence:roster[id]||{}}))},
     kick(id){if(!isHost||!id||id===myId)return;const c=conns.get(id);banned.add(id);if(c){try{if(c.open)c.send({k:'x'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);conns.delete(id)}delete roster[id];pushRoster()},
     onKick(f){ksubs.push(f)},
+    requests(){return[...pending].map(([id,v])=>({id,name:(v.p&&v.p.n)||''}))},
+    onRequests(f){rsubs.push(f)},
+    accept(id){const v=pending.get(id);if(!isHost||!v)return;pending.delete(id);if(!v.c.open){fireReq();return}roster[id]=v.p||{};wire(v.c,id);pushRoster();fireReq()},
+    reject(id){const v=pending.get(id);if(!v)return;pending.delete(id);try{if(v.c.open)v.c.send({k:'d'})}catch(e){}setTimeout(()=>{try{v.c.close()}catch(e){}},400);fireReq()},
+    onDenied(f){dsubs.push(f)},
+    alive(){const c=conns.get(hostId);return!!(c&&c.open)},
     onMsg(f){subs.push(f)},onPeers(f){psubs.push(f)},
-    async leave(){subs.length=0;psubs.length=0;ksubs.length=0;conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&pc.destroy()}catch(e){}pc=null}}}
+    async leave(){subs.length=0;psubs.length=0;ksubs.length=0;dsubs.length=0;rsubs.length=0;pending.forEach(v=>{try{v.c.close()}catch(e){}});pending.clear();conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&pc.destroy()}catch(e){}pc=null}}}
 async function netTransports(){
   if(window.__MOCKROOM)return[mkRoomTransport(window.__MOCKROOM)];
   const out=[];
@@ -2852,6 +2870,7 @@ async function netOpen(code,host){
   if(!tr)return last;
   NETL.sawHost=false;NETL.tr=tr;NETL.code=code;NETL.host=host;NETL.phase='party';NETL.log={};NETL.waiters=[];NETL.cur=null;
   NETL.kicked=0;if(tr.onKick)tr.onKick(()=>{NETL.kicked=1});
+  NETL.denied=0;if(tr.onDenied)tr.onDenied(()=>{NETL.denied=1});if(host&&tr.onRequests)tr.onRequests(()=>reqChanged());
   tr.onMsg((d,m)=>netMsg(d,m));tr.onPeers(c=>netPeers(c));
   await tr.presence({n:myName(),h:host?1:0,t:Date.now(),g:NETL.game});
   if(host)NETL.hostCache=netSelfPeer();
@@ -2934,13 +2953,36 @@ async function partyJoin(code){
   if(NETL.tr&&NETL.code===code)return'Zaten bu partidesin';
   await netLeave();partyBusy=true;partyRender();
   const r=await netOpen(code,false);
-  if(r==='ok'){const t0=Date.now();while(Date.now()-t0<3500&&!netPlayers().some(p=>p.presence.h))await new Promise(r=>setTimeout(r,150));
-    if(netPlayers().some(p=>p.presence.h)){partyBusy=false;partyMsg='';partyRender();return''}}
+  if(r==='ok'){const peerT=!!(NETL.tr&&NETL.tr.onDenied),lim=peerT?60000:3500;joinCancel=0;if(peerT){partyMsg='wait';partyRender()}
+    const t0=Date.now();let why='';
+    while(Date.now()-t0<lim&&!netPlayers().some(p=>p.presence.h)){
+      if(joinCancel){why='cancel';break}
+      if(NETL.denied){why='Kurucu isteğini reddetti';break}
+      if(peerT&&NETL.tr&&NETL.tr.alive&&!NETL.tr.alive()){why='Bağlantı koptu, tekrar dene';break}
+      await new Promise(r=>setTimeout(r,150))}
+    if(netPlayers().some(p=>p.presence.h)){partyBusy=false;partyMsg='';partyRender();return''}
+    if(why){await netLeave();partyBusy=false;const m=why==='cancel'?'':why;partyMsg=m;partyRender();await partyAuto();partyMsg=m;partyRender();return''}
+    if(peerT){await netLeave();partyBusy=false;const m='Kurucu 60 saniyede yanıt vermedi';partyMsg=m;partyRender();await partyAuto();partyMsg=m;partyRender();return''}}
   await netLeave();partyBusy=false;await partyAuto();return r==='unavail'?'Online oyun bu görünümde açık değil':(r==='nf'?'Bu kodla bir parti bulunamadı':'Bağlanılamadı, tekrar dene')}
 const MELOOK={fur:'#f7c6dc',belly:'#fff4f9',stripe:'#ec93b7',eye:'#8a78e6',pat:'tabby'};
-function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML='Lobi'+(n>1?`<i class="lbn">${n}</i>`:'')}
-function lobbyShow(){lobbyOpen=true;$('#lobby').hidden=false;partyRender()}
-function lobbyHide(){lobbyOpen=false;$('#lobby').hidden=true}
+let joinCancel=0,reqSeen=new Set(),titleBase=document.title;
+const reqList=()=>{try{return NETL.host&&NETL.tr&&NETL.tr.requests?NETL.tr.requests():[]}catch(e){return[]}};
+function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML='Lobi'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
+function reqToast(){const el=$('#rqt');if(!el)return;const l=reqList().filter(x=>x.name);
+  if(!l.length||lobbyOpen){el.innerHTML='';return}
+  el.innerHTML=l.map(q=>`<div class="rqi"><span><b>${esc(cleanName(q.name))}</b> katılmak istiyor</span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></div>`).join('');
+  el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.accept&&NETL.tr.accept(b.dataset.acc));
+  el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.reject&&NETL.tr.reject(b.dataset.rej))}
+function reqChanged(){
+  const l=reqList().filter(x=>x.name),ids=new Set(l.map(q=>q.id));reqSeen=new Set([...reqSeen].filter(id=>ids.has(id)));
+  l.forEach(q=>{if(reqSeen.has(q.id))return;reqSeen.add(q.id);
+    sfx('ding');
+    try{if(document.hidden){document.title='('+l.length+') MIU · katılma isteği';if(window.Notification&&Notification.permission==='granted')new Notification('MIU',{body:cleanName(q.name)+' partine katılmak istiyor'})}}catch(e){}});
+  if(!l.length)document.title=titleBase;
+  partyBadge();reqToast();partyRender()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reqList().length)document.title=titleBase});
+function lobbyShow(){lobbyOpen=true;$('#lobby').hidden=false;try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}reqToast();partyRender()}
+function lobbyHide(){lobbyOpen=false;$('#lobby').hidden=true;reqToast()}
 function crewRender(){
   const el=$('#crew');if(!el)return;const ps=netPlayers(),sp=netSelfPeer();
   const mn=$('#menu');if(mn)mn.classList.toggle('inparty',!!(NETL.tr&&ps.length>=2));
@@ -2962,22 +3004,28 @@ function partyRender(){
   const mem=[`<div class="pm me"><div class="pcat big"><div class="catwrap"><div class="catbox">${catSVG(MELOOK,'me')}</div></div></div><div class="pn">${host||!inParty?'<i class="crown">♛</i>':''}${esc(PROFILE.name||'Sen')}</div></div>`]
    .concat(others.map((p,i)=>`<div class="pm"><div class="pcat"><div class="catwrap"><div class="catbox">${catSVG(LOOKS[i%LOOKS.length],'')}</div></div></div><div class="pn">${p.presence.h?'<i class="crown">♛</i>':''}${esc(cleanName(p.presence.n))}</div>${host&&NETL.tr&&NETL.tr.kick&&!p.presence.h?`<button class="kkb${kickArm===p.peer?' arm':''}" data-kick="${esc(p.peer)}">${kickArm===p.peer?'Emin misin?':'Çıkar'}</button>`:''}</div>`)).join('');
   const own=ownCode().toUpperCase();
+  const rq=reqList();
+  const reqHtml=rq.length?`<div class="lbcard rqc"><div class="lbl">Katılmak isteyenler</div>${rq.map(q=>`<div class="rqr"><b>${q.name?esc(cleanName(q.name)):'Biri'}</b><span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></span></div>`).join('')}</div>`:'';
   let status='';
   if(!PROFILE.name)status='Online oynamak için önce adını yaz';
   else if(partyMsg==='off')status='Online oyun için Claude hesabınla giriş yapıp açman gerekiyor';
   else if(partyMsg==='err')status='Bağlanılamadı';
-  else if(partyBusy)status='Bağlanıyor…';
+  else if(partyMsg==='wait')status='Kurucunun onayı bekleniyor…';
+  else if(partyBusy&&!partyMsg)status='Bağlanıyor…';
   else if(partyMsg)status=partyMsg;
   el.innerHTML=`<div class="lbx"><div class="lbtop"><button class="ibtn txt" id="lback">‹ Menü</button><h2>Lobi</h2><span></span></div>
-   <div class="lbcat">${mem}</div>
+   <div class="lbcat">${mem}</div>${reqHtml}
    <div class="lbcard"><div class="lbl">Adın</div><div class="lrow"><input id="lnm" class="tin" maxlength="12" autocomplete="off" value="${esc(PROFILE.name)}" placeholder="Takma adın"><button class="gbtn p s" id="lsv">Kaydet</button></div><div class="lerr" id="lne"></div></div>
    <div class="lbcard"><div class="lbl">Senin kodun</div><div class="lrow"><b class="bigcode" id="pcd">${PROFILE.name?own:'····'}</b><button class="gbtn n s" id="lcp">Kopyala</button></div>
      <div class="lhint">${PROFILE.name?(inParty&&host?(others.length?'Arkadaşın partinde':'Arkadaşına bu kodu ver'):'Kendi partine dönmek için "Partiden çık"'):''}</div></div>
    <div class="lbcard"><div class="lbl">Başka birinin kodu</div><div class="lrow"><input id="lcd" class="tin code" maxlength="4" autocomplete="off" placeholder="KOD"><button class="gbtn g s" id="ljn">Katıl</button></div><div class="lerr" id="ljerr"></div></div>
    ${inParty&&!host?'<div class="lbcard"><div class="lhint">'+(ps.find(p=>p.presence.h)?'Kurucu: <b>'+esc(cleanName(ps.find(p=>p.presence.h).presence.n))+'</b> · oyunu o başlatır':'')+'</div><button class="gbtn d s" id="lleave">Partiden çık</button></div>':''}
-   ${status?`<div class="lerr big">${esc(status)}</div>`:''}</div>`;
+   ${status?`<div class="lerr big">${esc(status)}</div>`:''}${partyMsg==='wait'?'<button class="gbtn d s" id="lcancel">İptal</button>':''}</div>`;
   const nm=el.querySelector('#lnm');if(keep&&keep.f==='lnm'){nm.focus();nm.setSelectionRange(nm.value.length,nm.value.length)}
   el.querySelector('#lback').onclick=lobbyHide;
+  el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.accept&&NETL.tr.accept(b.dataset.acc));
+  el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.reject&&NETL.tr.reject(b.dataset.rej));
+  const lcn=el.querySelector('#lcancel');if(lcn)lcn.onclick=()=>{joinCancel=1};
   el.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;clearTimeout(kickT);if(kickArm===id){kickArm='';if(NETL.tr&&NETL.tr.kick)NETL.tr.kick(id);partyRender()}else{kickArm=id;kickT=setTimeout(()=>{kickArm='';partyRender()},3000);partyRender()}});
   const sv=()=>{const er=nameErr(nm.value);if(er){el.querySelector('#lne').textContent=er;return}setMyName(nm.value);if(NETL.tr)NETL.tr.presence({n:PROFILE.name});el.querySelector('#lne').textContent='';if(!NETL.tr)partyAuto();else partyRender()};
   el.querySelector('#lsv').onclick=sv;nm.onkeydown=e=>{if(e.key==='Enter')sv()};
