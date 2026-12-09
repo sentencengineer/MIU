@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <title>MIU</title>
+<meta name="claude:search" content="MIU is a collection of eight colourful card and board games played with cat characters: murder mystery, colour rummy, matching, colour connect-four, battleship, colour path and bluffing. You play against bots or friends in the browser, drag cards onto the board, and tap to rotate or confirm. It looks like a bright, cartoon cat card table. Also called a cat card game or party card game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap">
@@ -96,6 +97,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance}
 .ibtn:hover{background:rgba(56,25,47,.9)}
 .ibtn svg{width:22px;height:22px;fill:currentColor}
 .ibtn.txt{width:auto;padding:0 12px;font-size:14px}
+#rst.arm{width:auto;padding:0 10px;font-size:13px;white-space:nowrap}
 #seats{--per:3;display:flex;flex-wrap:wrap;justify-content:center;padding:74px 6px 0;position:relative;z-index:2}
 .seat{position:relative;flex:0 0 calc(100%/var(--per));max-width:calc(100%/var(--per));display:flex;flex-direction:column;align-items:center;padding:0 4px;margin-bottom:6px}
 .catwrap{position:relative;width:min(80%,150px);clip-path:inset(-70% -30% 0 -30%)}
@@ -722,6 +724,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
 #lobbyb.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ffd23f;border:2px solid #fff}
 .lbn{font-style:normal;background:#ffd23f;color:#3a1a2a;border-radius:9px;padding:0 6px;margin-left:5px;font-size:12px}
 .crown{color:var(--sari);font-style:normal;margin-right:3px}
+.kkb{margin-top:4px;font:inherit;font-size:12px;padding:3px 9px;border-radius:10px;border:0;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}.kkb.arm{background:#c0392b}
 #crew{display:none}
 #crew.on{display:flex;flex-wrap:wrap;--n:4;justify-content:center;align-items:flex-end;gap:2px 10px;margin:2px 0 0;position:relative;z-index:4}
 .cm{width:min(62px,calc((100% - 10px*(var(--n) - 1))/var(--n)));text-align:center}.cm .cc{width:100%;aspect-ratio:62/56;overflow:hidden}.cm .cc svg{width:100%;height:auto;display:block}
@@ -891,6 +894,7 @@ html:has(#menu:not([hidden])),body:has(#menu:not([hidden])){background:#cdbdf7}
    <div id="tod"></div>
    <div id="hud">
     <button class="ibtn txt" id="back">‹ Menü</button>
+    <button class="ibtn" id="rst" aria-label="Yeniden başlat" title="Yeniden başlat">↻</button>
     <div class="plq" id="plq"></div>
     <button class="ibtn txt" id="spd" aria-label="Oyun hızı"></button>
     <button class="ibtn" id="mus" aria-label="Müzik"></button>
@@ -2247,18 +2251,38 @@ async function amiral(){
     else{const row=cl(Math.floor(v),ABN-1),left=cl(Math.round(u)-1,ABN-2);p=[left,row];q=[left+1,row]}
     const I=z=>z[1]*ABN+z[0];/* rot0: a üstte; rot1: a sağda; rot2: a altta; rot3: a solda */
     return rot===0||rot===3?[I(p),I(q)]:[I(q),I(p)]};
+  /* --- Hata koruması: kayıt --- */
+  const miuLog=(t,d)=>{try{const a=JSON.parse(localStorage.getItem('miu_errlog')||'[]');a.push({t:new Date().toISOString().slice(11,19),k:t,d:String(d&&d.stack||d).slice(0,400)});while(a.length>30)a.shift();localStorage.setItem('miu_errlog',JSON.stringify(a))}catch(e){}};
+  window.__miuLog=miuLog;window.__miuLogGet=()=>{try{return localStorage.getItem('miu_errlog')||'[]'}catch(e){return'[]'}};
+  if(!window.__miuLogHook){window.__miuLogHook=1;window.addEventListener('error',e=>miuLog('error',(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')));window.addEventListener('unhandledrejection',e=>miuLog('promise',e.reason))}
   function dragHand(o){
-    handEls.forEach((el,uid)=>{const k=CU.get(uid);if(!k)return;el.style.touchAction='none';el.ondragstart=e=>e.preventDefault();el.querySelectorAll('img').forEach(i=>{i.draggable=false});
-      el.addEventListener('pointerdown',e=>{if(e.button>0||!o.B())return;const x0=e.clientX,y0=e.clientY,touch=e.pointerType==='touch';let fl=null,cur=null,B=o.B();
+    handEls.forEach((el,uid)=>{const k=CU.get(uid);if(!k)return;el.style.touchAction='none';el.style.userSelect='none';el.style.webkitUserSelect='none';el.style.webkitTouchCallout='none';el.oncontextmenu=ev=>{ev.preventDefault();return false};el.ondragstart=e=>e.preventDefault();el.querySelectorAll('img').forEach(i=>{i.draggable=false});
+      el.addEventListener('pointerdown',e=>{if(e.button>0||!o.B())return;
+        if(window.__dragEnd)window.__dragEnd(true);/* önceki yarım kalmış sürüklemeyi sessizce temizle */
+        const x0=e.clientX,y0=e.clientY,touch=e.pointerType==='touch',pid=e.pointerId;let fl=null,cur=null,B=o.B(),fin=false;
+        try{el.setPointerCapture(pid)}catch(_){}
+        const lp=ev=>{if(ev.pointerId===pid)up(ev)};el.addEventListener('lostpointercapture',lp);
+        const tm=ev=>{if(fl&&ev.cancelable)ev.preventDefault()};
         const mv=ev=>{
+          if(ev.pointerId!==pid)return;/* ikinci parmak / avuç yok sayılır */
+          if(ev.pointerType==='mouse'&&ev.buttons===0){up(ev);return}/* fare bırakıldı ama up gelmedi */
           if(!fl){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;o.pick(k);el.classList.add('picked');el.style.opacity='.35';
             const sc=B.el.getBoundingClientRect().width/B.el.offsetWidth;fl=document.createElement('img');fl.src=k.img;
             fl.style.cssText=`position:fixed;z-index:80;pointer-events:none;width:${B.c*sc}px;height:${(2*B.c+B.g)*sc}px;transform:translate(-50%,-50%) rotate(${o.rot()*90}deg);border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.45);opacity:.92`;document.body.appendChild(fl)}
           const px=ev.clientX,py=ev.clientY-(touch?46:0);fl.style.left=px+'px';fl.style.top=py+'px';
           const c=cellsAt(B,px,py,o.rot());cur=c&&o.valid(c[0],c[1])?c:null;B.ghost(cur?k:null,cur?cur[0]:0,cur?cur[1]:0)};
-        const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
-          if(!fl)return;fl.remove();lastDrag=Date.now();B.ghost(null);if(cur)o.drop(cur[0],cur[1]);else o.cancel()};
-        window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)})})}
+        const off=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);window.removeEventListener('touchend',tu);window.removeEventListener('touchcancel',tu);window.removeEventListener('touchmove',tm);el.removeEventListener('lostpointercapture',lp);if(window.__dragEnd===end)window.__dragEnd=null;try{el.releasePointerCapture(pid)}catch(_){}};
+        const end=silent=>{if(fin)return;fin=true;off();if(fl){miuLog('yarim-kalan',e.pointerType);fl.remove();fl=null}if(silent){B.ghost(null);el.style.opacity='';el.classList.remove('picked')}};
+        const up=ev=>{if(ev&&ev.pointerId!==undefined&&ev.pointerId!==pid)return;if(fin)return;
+          const had=!!fl,why=ev&&ev.type;fin=true;off();
+          if(!had)return;
+          const px=parseFloat(fl.style.left)||0,py=parseFloat(fl.style.top)||0;fl.remove();fl=null;lastDrag=Date.now();B.ghost(null);
+          if(why==='pointercancel'||why==='touchcancel'||why==='touchend')miuLog('surukleme-'+why,JSON.stringify({cur:!!cur}));
+          if(cur)o.drop(cur[0],cur[1]);else{miuLog('drop-yok',JSON.stringify({x:Math.round(px),y:Math.round(py),rot:o.rot()}));o.cancel()}};
+        const tu=ev=>{if(ev.touches&&ev.touches.length)return;up(ev)};
+        window.__dragEnd=end;
+        window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+        window.addEventListener('touchend',tu);window.addEventListener('touchcancel',tu);window.addEventListener('touchmove',tm,{passive:false})})})}
   const showRot=(k,r)=>{const e=handEls.get(k.uid);if(!e)return;e.classList.add('picked');const im=e.querySelector('img');if(im)im.style.transform='rotate('+(r*90)+'deg)'+(r%2?' scale(.78)':'')};
   function shipEl(k,a,b,c,g){const[ax,ay]=abXY(a),[bx,by]=abXY(b),x0=Math.min(ax,bx),y0=Math.min(ay,by),sx=Math.abs(ax-bx)+1,sy=Math.abs(ay-by)+1;
     const rot=bx===ax?(by>ay?0:180):(bx>ax?270:90),d=document.createElement('div');d.className='abship';
@@ -2371,16 +2395,18 @@ async function amiral(){
   let winner=null;
   while(!winner&&!oppLeft){
     const att=turn===mi;paint();actOnly((att?me:opp).cat);
+    let spentOk=false;
+    try{
     let cells,cols,k,res;
     if(att){
       showHand(hands[mi],{ok:()=>true,onClick:()=>{}});
-      const mv=await pickAttack();k=mv.k;cells=[mv.a,mv.b];cols=[k.cols[0],k.cols[1]];
+      const mv=await pickAttack();showHand(hands[mi]);btns([]);k=mv.k;cells=[mv.a,mv.b];cols=[k.cols[0],k.cols[1]];
       if(cfg){netSend(seq,{u:k.uid,c:mv.a+ABS*mv.b+ABS*ABS*(mv.nref|0),r:0});
         const got=await NETL.wait(seq+1,opp.peer);if(got._bot){oppLeft=true;break}
         res=abDecRes(got);if(!res)res={m:[0,0],sunk:[],rc:[null,null]};
         seq+=2}
       else res=abHit(Lopp,cells,cols);
-      spend(mi,k);
+      spend(mi,k);spentOk=true;showHand(hands[mi]);
       /* kart rakip tahtasında bir an görünür */
       mainB.ghost(k,cells[0],cells[1]);await sleep(T(550));mainB.ghost(null);
       cells.forEach((c,i)=>{if(res.m[i]===2&&Menemy[c]!==3&&Menemy[c]!==4)MCe[c]=cols[i]});abApply(Menemy,cells,res.m,res.sunk,res.rc,MCe);abLearn(Kme,cells,cols,res.m,res.rc);
@@ -2404,7 +2430,7 @@ async function amiral(){
         cells=[a,b];cols=[k.cols[0],k.cols[1]];
         res=abHit(Lme,cells,cols);netSend(seq+1,abEncRes(res.m,res.sunk,res.rc));seq+=2}
       else{await sleep(T(900));const mv=abBotMove(Mown,Kbot,hands[oi]);k=mv.k;a=mv.a;b=mv.b;cells=[a,b];cols=[k.cols[0],k.cols[1]];res=abHit(Lme,cells,cols)}
-      spend(oi,k);
+      spend(oi,k);spentOk=true;
       sideB.ghost(k,cells[0],cells[1]);opp.cat.look&&opp.cat.look(sideB.el);await sleep(T(650));sideB.ghost(null);
       cells.forEach((c,i)=>{if(res.m[i]===2&&Mown[c]!==3&&Mown[c]!==4)MCo[c]=cols[i]});abApply(Mown,cells,res.m,res.sunk,res.rc,MCo);abLearn(Kbot,cells,cols,res.m,res.rc);
       sideB.mark(Mown,true,MCo);sfxFor(res.m,res.sunk);
@@ -2413,6 +2439,14 @@ async function amiral(){
       attLog.push({att:oi,cells,cols,m:res.m,sunk:res.sunk,rc:res.rc});window.__abMoves.push(['opp',cells.join(','),res.m.join('')]);
       paint();sunkTxt();await sleep(T(900));
       if(meSunk>=4)winner=opp}
+    }catch(err){
+      miuLog('hamle',err);console.error('AB hamle hatası',err);
+      try{mainB.on(null);mainB.hover=null;mainB.ghost(null);sideB.ghost(null)}catch(e2){}
+      try{const m=String(err&&err.message||err).slice(0,80);dock(chip('Hamle işlenemedi, yeniden dene')+chip('<span style="opacity:.7">'+m+'</span>'))}catch(e3){}
+      try{sfx('bad')}catch(e4){}
+      await sleep(1600);
+      if(att&&!spentOk)continue;/* kart harcanmadı: sıra yine sende */
+    }
     turn=1-turn}
   actOnly(null);btns([]);mainB.on(null);mainB.hot(null);
   /* ---- açılış: dizilimler ortaya çıkar, dürüstlük denetimi ---- */
@@ -2754,7 +2788,7 @@ const GAMEMAX={rd:2,es:2,vm:2,ab:2,yr:4,ok:4,bl:6,kk:7};
 const ONLINE_READY=['rd'];
 /* PeerJS (WebRTC) taşıması: kurucu yıldız merkezidir; hesap/uygulama gerekmez, her tarayıcıda çalışır */
 function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||window.Peer;
-  let pc=null,myId='',isHost=false,hostId='',roster={};const conns=new Map(),subs=[],psubs=[];let myPres={};
+  let pc=null,myId='',isHost=false,hostId='',roster={};const conns=new Map(),subs=[],psubs=[],ksubs=[],banned=new Set();let myPres={};
   const err=(code,m)=>{const e=new Error(m||code);e.code=code;return e};
   const fire=()=>psubs.slice().forEach(f=>{try{f({})}catch(e){}});
   const bcast=(o,except)=>conns.forEach((c,id)=>{if(id!==except&&c.open)try{c.send(o)}catch(e){}});
@@ -2765,7 +2799,8 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
       else if(o.k==='m'){bcast({k:'m',f:from,d:o.d},from);subs.slice().forEach(f=>f(o.d,{peer:from,isMe:false}))}}
     else{
       if(o.k==='r'&&Array.isArray(o.l)){roster={};o.l.forEach(x=>{if(x&&typeof x.id==='string')roster[x.id]=x.p||{}});fire()}
-      else if(o.k==='m'&&typeof o.f==='string'&&o.f!==myId){subs.slice().forEach(f=>f(o.d,{peer:o.f,isMe:false}))}}};
+      else if(o.k==='m'&&typeof o.f==='string'&&o.f!==myId){subs.slice().forEach(f=>f(o.d,{peer:o.f,isMe:false}))}
+      else if(o.k==='x'){ksubs.slice().forEach(f=>{try{f()}catch(e){}})}}};
   const wire=(c,id)=>{conns.set(id,c);
     c.on('data',o=>onData(id,o));
     c.on('close',()=>{conns.delete(id);if(isHost){delete roster[id];pushRoster()}else{roster={};fire()}});
@@ -2779,7 +2814,7 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
         const cfg=window.__PEERCFG||undefined;pc=isHost?new PeerC(hostId,cfg):new PeerC(undefined,cfg);
         pc.on('error',e=>{clearTimeout(t);const ty=e&&e.type;rej(err(ty==='peer-unavailable'?'nf':(ty==='unavailable-id'?'taken':'net'),ty))});
         pc.on('disconnected',()=>{try{pc.reconnect()}catch(e){}});
-        if(isHost)pc.on('connection',c=>{c.on('open',()=>{if(Object.keys(roster).length>=8){try{c.close()}catch(e){}return}wire(c,c.peer);roster[c.peer]=roster[c.peer]||{};pushRoster()})});
+        if(isHost)pc.on('connection',c=>{c.on('open',()=>{if(banned.has(c.peer)||Object.keys(roster).length>=8){try{c.close()}catch(e){}return}wire(c,c.peer);roster[c.peer]=roster[c.peer]||{};pushRoster()})});
         pc.on('open',id=>{myId=id;
           if(isHost){clearTimeout(t);roster[myId]=myPres;res();return}
           const c=pc.connect(hostId,{reliable:true});
@@ -2791,8 +2826,10 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
       if(isHost){roster[myId]=myPres;pushRoster()}else{const c=conns.get(hostId);if(c&&c.open)try{c.send({k:'p',p})}catch(e){}}
       return Promise.resolve()},
     peers(){return Object.keys(roster).map(id=>({peer:id,kind:'viewer',isMe:id===myId,sameTab:id===myId,guest:false,presence:roster[id]||{}}))},
+    kick(id){if(!isHost||!id||id===myId)return;const c=conns.get(id);banned.add(id);if(c){try{if(c.open)c.send({k:'x'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);conns.delete(id)}delete roster[id];pushRoster()},
+    onKick(f){ksubs.push(f)},
     onMsg(f){subs.push(f)},onPeers(f){psubs.push(f)},
-    async leave(){subs.length=0;psubs.length=0;conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&pc.destroy()}catch(e){}pc=null}}}
+    async leave(){subs.length=0;psubs.length=0;ksubs.length=0;conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&pc.destroy()}catch(e){}pc=null}}}
 async function netTransports(){
   if(window.__MOCKROOM)return[mkRoomTransport(window.__MOCKROOM)];
   const out=[];
@@ -2814,6 +2851,7 @@ async function netOpen(code,host){
     catch(e){try{await t.leave()}catch(x){}last=(e&&e.code==='nf')?'nf':'fail';if(last==='nf')break}}
   if(!tr)return last;
   NETL.sawHost=false;NETL.tr=tr;NETL.code=code;NETL.host=host;NETL.phase='party';NETL.log={};NETL.waiters=[];NETL.cur=null;
+  NETL.kicked=0;if(tr.onKick)tr.onKick(()=>{NETL.kicked=1});
   tr.onMsg((d,m)=>netMsg(d,m));tr.onPeers(c=>netPeers(c));
   await tr.presence({n:myName(),h:host?1:0,t:Date.now(),g:NETL.game});
   if(host)NETL.hostCache=netSelfPeer();
@@ -2857,7 +2895,7 @@ function netBotify(seat){
   /* bu koltuğun beklenen hamlesi artık kurucudan gelir */}
 function netPeers(c){
   partyRender();
-  if(!NETL.host&&NETL.phase!=='off'){if(netPlayers().some(p=>p.presence.h))NETL.sawHost=true;else if(NETL.sawHost&&NETL.phase==='party'){NETL.sawHost=false;partyFallback('Kurucu ayrıldı, kendi partine döndün');return}}
+  if(!NETL.host&&NETL.phase!=='off'){if(netPlayers().some(p=>p.presence.h))NETL.sawHost=true;else if(NETL.sawHost&&NETL.phase==='party'){NETL.sawHost=false;partyFallback(NETL.kicked?'Kurucu seni partiden çıkardı, kendi partine döndün':'Kurucu ayrıldı, kendi partine döndün');return}}
   if(NETL.phase!=='game'||!NETL.cur)return;
   const cur=NETL.cur,here=new Set(NETL.tr.peers().map(p=>p.peer));
   if(!NETL.host){if(NETL.hostCache&&!here.has(NETL.hostCache)&&NETL.gone)NETL.gone('host');return}
@@ -2914,6 +2952,7 @@ function crewRender(){
     return `<div class="cm${me?' me':''}"><div class="cc">${catSVG(L,me?'me':'')}</div><div class="cn">${hostP&&hostP.peer===p.peer?'<i class="crown">♛</i>':''}${esc(me?PROFILE.name:cleanName(p.presence.n))}</div></div>`}).join('')
    +`<div class="chint">${NETL.host?'♛ Kurucu sensin · oyunu sen başlatırsın':'♛ '+esc(hostP?cleanName(hostP.presence.n):'?')+' kurucu · oyunu o başlatır'}</div>`;
   setTimeout(()=>window.fitMenu&&fitMenu(),20)}
+let kickArm='',kickT=0;
 function partyRender(){
   partyBadge();crewRender();
   if(!lobbyOpen)return;const el=$('#lobby');if(!el)return;
@@ -2921,7 +2960,7 @@ function partyRender(){
   const ps=netPlayers(),sp=netSelfPeer(),host=NETL.host,inParty=!!NETL.tr;
   const others=ps.filter(p=>p.peer!==sp);
   const mem=[`<div class="pm me"><div class="pcat big"><div class="catwrap"><div class="catbox">${catSVG(MELOOK,'me')}</div></div></div><div class="pn">${host||!inParty?'<i class="crown">♛</i>':''}${esc(PROFILE.name||'Sen')}</div></div>`]
-   .concat(others.map((p,i)=>`<div class="pm"><div class="pcat"><div class="catwrap"><div class="catbox">${catSVG(LOOKS[i%LOOKS.length],'')}</div></div></div><div class="pn">${p.presence.h?'<i class="crown">♛</i>':''}${esc(cleanName(p.presence.n))}</div></div>`)).join('');
+   .concat(others.map((p,i)=>`<div class="pm"><div class="pcat"><div class="catwrap"><div class="catbox">${catSVG(LOOKS[i%LOOKS.length],'')}</div></div></div><div class="pn">${p.presence.h?'<i class="crown">♛</i>':''}${esc(cleanName(p.presence.n))}</div>${host&&NETL.tr&&NETL.tr.kick&&!p.presence.h?`<button class="kkb${kickArm===p.peer?' arm':''}" data-kick="${esc(p.peer)}">${kickArm===p.peer?'Emin misin?':'Çıkar'}</button>`:''}</div>`)).join('');
   const own=ownCode().toUpperCase();
   let status='';
   if(!PROFILE.name)status='Online oynamak için önce adını yaz';
@@ -2939,6 +2978,7 @@ function partyRender(){
    ${status?`<div class="lerr big">${esc(status)}</div>`:''}</div>`;
   const nm=el.querySelector('#lnm');if(keep&&keep.f==='lnm'){nm.focus();nm.setSelectionRange(nm.value.length,nm.value.length)}
   el.querySelector('#lback').onclick=lobbyHide;
+  el.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;clearTimeout(kickT);if(kickArm===id){kickArm='';if(NETL.tr&&NETL.tr.kick)NETL.tr.kick(id);partyRender()}else{kickArm=id;kickT=setTimeout(()=>{kickArm='';partyRender()},3000);partyRender()}});
   const sv=()=>{const er=nameErr(nm.value);if(er){el.querySelector('#lne').textContent=er;return}setMyName(nm.value);if(NETL.tr)NETL.tr.presence({n:PROFILE.name});el.querySelector('#lne').textContent='';if(!NETL.tr)partyAuto();else partyRender()};
   el.querySelector('#lsv').onclick=sv;nm.onkeydown=e=>{if(e.key==='Enter')sv()};
   el.querySelector('#lcp').onclick=async()=>{try{await navigator.clipboard.writeText(own);el.querySelector('#lcp').textContent='Kopyalandı'}catch(e){el.querySelector('#lcp').textContent=own}};
@@ -2947,7 +2987,7 @@ function partyRender(){
   el.querySelector('#ljn').onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()};
   const lv=el.querySelector('#lleave');if(lv)lv.onclick=()=>partyFallback('')}
 function initOnline(){
-  NETL.gone=why=>{showMenu();partyFallback('Kurucu oyundan ayrıldı, kendi partine döndün')};
+  NETL.gone=why=>{showMenu();partyFallback(NETL.kicked?'Kurucu seni partiden çıkardı, kendi partine döndün':'Kurucu oyundan ayrıldı, kendi partine döndün')};
   const b=$('#lobbyb');if(b)b.onclick=lobbyShow;
   partyBadge();
   if(window.__NOAUTOPARTY)return;
@@ -3169,7 +3209,12 @@ function initUI(){
   FX.init();buildMenu();initOnline();
   $$('[data-play]').forEach(b=>b.onclick=()=>launch(b.dataset.play));
   $$('[data-rules]').forEach(b=>b.onclick=()=>showRules(b.dataset.rules));
-  $('#back').onclick=showMenu;$('#rl').onclick=()=>{if(lastMode)showRules(lastMode)};
+  $('#back').onclick=showMenu;
+  {const rb=$('#rst');let rt=0;const rr=()=>{rb.textContent='↻';rb.classList.remove('arm');rt=0};
+   rb.onclick=()=>{if(NETL.phase==='game'){say('Çevrimiçi oyun yeniden başlatılamaz');return}
+    if(!rt){rb.textContent='Emin misin?';rb.classList.add('arm');rt=setTimeout(rr,3000);return}
+    clearTimeout(rt);rr();if(lastMode)launch(lastMode)}}
+$('#rl').onclick=()=>{if(lastMode)showRules(lastMode)};
   $('#spd').onclick=()=>{if(NETL.tr&&NETL.phase==='game'&&!NETL.host){say('Hızı kurucu belirler');return}const i=PACES.findIndex(p=>p[0]===PACE);PACE=PACES[(i+1)%PACES.length][0];try{localStorage.setItem('miu-pace',String(PACE))}catch(e){}syncHud();if(NETL.tr&&NETL.host&&NETL.phase==='game')NETL.tr.send({t:'pace',v:PACE})};
   const togSnd=()=>{MUTE=!MUTE;try{localStorage.setItem('miu-mute2',MUTE?'1':'0')}catch(e){}applyMute();syncHud();MUSIC.refresh();if(!MUTE)sfx('pop')};
   const togMus=()=>{NOMUS=!NOMUS;try{localStorage.setItem('miu-nomus2',NOMUS?'1':'0')}catch(e){}syncHud();MUSIC.refresh();sfx('ui')};
