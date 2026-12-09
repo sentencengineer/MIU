@@ -985,16 +985,20 @@ const FLY=new Set();
 function cancelAll(){SID++;const p=pending;pending=[];p.forEach(r=>r(new Cancel()));FLY.forEach(e=>e.remove());FLY.clear();FX.clear()}
 function ask(setup){return new Promise((res,rej)=>{pending.push(rej);setup(v=>{pending=pending.filter(x=>x!==rej);TURN.fn=null;res(v)})})}
 const TL_WAIT={ok:20,rd:20,yr:20,es:15,vm:15,bl:25,ab:20,kk:35};
-const TURN={on:0,dl:0,secs:0,fn:null,fired:false,auto:false,iv:null,noteUntil:0,noteTxt:'',
+const TURN={on:0,dl:0,secs:0,fn:null,fired:false,auto:false,iv:null,noteUntil:0,noteTxt:'',connTxt:'',
   elig(){try{if(window.__AUTO===true||NETL.phase!=='game'||!NETL.cur||!NETL.cur.live)return false;return NETL.cur.live.filter(x=>x&&x.kind==='human').length>1}catch(e){return false}},
   start(sec){sec*=(window.__TSCALE||1);TURN.on=1;TURN.secs=sec;TURN.dl=Date.now()+sec*1000;TURN.fired=false;TURN.auto=false;TURN.fn=null;TURN.boot();TURN.tick()},
   stop(){TURN.on=0;TURN.fn=null;setTimeout(()=>{TURN.auto=false},0);TURN.tick()},
   reg(fn){if(!TURN.on)return;TURN.fn=fn;if(TURN.fired)setTimeout(()=>TURN.fire(),80)},
   fire(){const f=TURN.fn;if(!f)return;TURN.fn=null;TURN.auto=true;try{f()}catch(e){try{miuLog('sure',e)}catch(_){}}},
+  conn(m){TURN.connTxt=m;TURN.boot();TURN.tick()},
   note(m){TURN.noteTxt=m;TURN.noteUntil=Date.now()+6000;TURN.boot();TURN.tick()},
   boot(){if(!TURN.iv)TURN.iv=setInterval(()=>TURN.tick(),250)},
   tick(){const el=document.getElementById('tclk');if(!el)return;let txt='',cls='';
-    if(TURN.noteUntil>Date.now()){txt=TURN.noteTxt;cls='w'}
+    const lostL=(NETL.phase==='game'&&NETL.cur&&NETL.cur.live)?NETL.cur.live.map((L,i)=>L&&L.lost&&L.kind==='human'?(NETL.cur.seats[i].n+' bağlantısı koptu · '+Math.max(0,Math.ceil(25-(Date.now()-L.lost)/1000))+' sn'):'').filter(Boolean):[];
+    if(TURN.connTxt){txt=TURN.connTxt;cls='low'}
+    else if(TURN.noteUntil>Date.now()){txt=TURN.noteTxt;cls='w'}
+    else if(lostL.length){txt=lostL[0];cls='low'}
     else if(TURN.on){const left=Math.ceil((TURN.dl-Date.now())/1000);
       if(left<=0&&!TURN.fired){TURN.fired=true;TURN.fire()}
       txt='⏱ '+Math.max(0,left)+' sn';cls=left<=5?'low':''}
@@ -2817,14 +2821,14 @@ const GAMEMAX={rd:2,es:2,vm:2,ab:2,yr:4,ok:4,bl:6,kk:7};
 const ONLINE_READY=['rd'];
 /* PeerJS (WebRTC) taşıması: kurucu yıldız merkezidir; hesap/uygulama gerekmez, her tarayıcıda çalışır */
 function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||window.Peer;
-  let pc=null,myId='',isHost=false,hostId='',roster={};const conns=new Map(),subs=[],psubs=[],ksubs=[],dsubs=[],rsubs=[],pending=new Map(),banned=new Set();let myPres={};
+  let pc=null,myId='',isHost=false,hostId='',roster={};const conns=new Map(),subs=[],psubs=[],ksubs=[],dsubs=[],rsubs=[],pending=new Map(),banned=new Set(),tkMap={};let myPres={},autoFn=null,callFn=null;
   const err=(code,m)=>{const e=new Error(m||code);e.code=code;return e};
   const fire=()=>psubs.slice().forEach(f=>{try{f({})}catch(e){}});
   const bcast=(o,except)=>conns.forEach((c,id)=>{if(id!==except&&c.open)try{c.send(o)}catch(e){}});
   const pushRoster=()=>{const l=Object.keys(roster).map(id=>({id,p:roster[id]}));bcast({k:'r',l});fire()};
   const onData=(from,o)=>{if(!o||typeof o!=='object')return;
     if(isHost){
-      if(o.k==='p'&&o.p&&typeof o.p==='object'){roster[from]=Object.assign({},roster[from],o.p);pushRoster()}
+      if(o.k==='p'&&o.p&&typeof o.p==='object'){const q=Object.assign({},o.p);if(q.tk){tkMap[from]=String(q.tk).slice(0,40);delete q.tk}roster[from]=Object.assign({},roster[from],q);pushRoster()}
       else if(o.k==='m'){bcast({k:'m',f:from,d:o.d},from);subs.slice().forEach(f=>f(o.d,{peer:from,isMe:false}))}}
     else{
       if(o.k==='r'&&Array.isArray(o.l)){roster={};o.l.forEach(x=>{if(x&&typeof x.id==='string')roster[x.id]=x.p||{}});fire()}
@@ -2839,9 +2843,10 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
   /* katılma isteği: kurucu kabul edene kadar bağlantı beklemede kalır, listeye girmez */
   const pend=c=>{const id=c.peer;if(pending.size>=6){try{c.close()}catch(e){}return}
     pending.set(id,{c,p:{}});
-    c.on('data',o=>{const v=pending.get(id);if(v&&o&&o.k==='p'&&o.p&&typeof o.p==='object'){v.p=Object.assign({},v.p,o.p);fireReq()}});
+    c.on('data',o=>{const v=pending.get(id);if(v&&o&&o.k==='p'&&o.p&&typeof o.p==='object'){const q=Object.assign({},o.p);if(q.tk){tkMap[id]=String(q.tk).slice(0,40);delete q.tk}v.p=Object.assign({},v.p,q);if(autoFn&&tkMap[id]&&autoFn(tkMap[id],id))acc(id);else fireReq()}});
     c.on('close',()=>{if(pending.delete(id))fireReq()});c.on('error',()=>{});
     try{c.send({k:'w'})}catch(e){}fireReq()};
+  const acc=id=>{const v=pending.get(id);if(!isHost||!v)return;pending.delete(id);if(!v.c.open){fireReq();return}roster[id]=v.p||{};wire(v.c,id);pushRoster();fireReq()};
   return{
     async join(code,host){
       if(!PeerC)throw err('net','peerjs yok');
@@ -2850,7 +2855,7 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
         const t=setTimeout(()=>rej(err('net','zaman aşımı')),9000);
         const cfg=window.__PEERCFG||undefined;pc=isHost?new PeerC(hostId,cfg):new PeerC(undefined,cfg);
         pc.on('error',e=>{clearTimeout(t);const ty=e&&e.type;rej(err(ty==='peer-unavailable'?'nf':(ty==='unavailable-id'?'taken':'net'),ty))});
-        pc.on('disconnected',()=>{try{pc.reconnect()}catch(e){}});
+        pc.on('disconnected',()=>{try{pc.reconnect()}catch(e){}});pc.on('call',c=>{if(callFn)callFn(c)});
         if(isHost)pc.on('connection',c=>{c.on('open',()=>{if(banned.has(c.peer)||Object.keys(roster).length>=8){try{c.close()}catch(e){}return}pend(c)})});
         pc.on('open',id=>{myId=id;
           if(isHost){clearTimeout(t);roster[myId]=myPres;res();return}
@@ -2867,11 +2872,22 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
     onKick(f){ksubs.push(f)},
     requests(){return[...pending].map(([id,v])=>({id,name:(v.p&&v.p.n)||''}))},
     onRequests(f){rsubs.push(f)},
-    accept(id){const v=pending.get(id);if(!isHost||!v)return;pending.delete(id);if(!v.c.open){fireReq();return}roster[id]=v.p||{};wire(v.c,id);pushRoster();fireReq()},
+    accept(id){acc(id)},
     reject(id){const v=pending.get(id);if(!v)return;pending.delete(id);try{if(v.c.open)v.c.send({k:'d'})}catch(e){}setTimeout(()=>{try{v.c.close()}catch(e){}},400);fireReq()},
     onDenied(f){dsubs.push(f)},
     alive(){const c=conns.get(hostId);return!!(c&&c.open)},
     onMsg(f){subs.push(f)},onPeers(f){psubs.push(f)},
+    onCall(f){callFn=f},setAuto(f){autoFn=f},peerObj(){return pc},tkOf(id){return tkMap[id]||''},
+    dropConn(){conns.forEach(c=>{try{c.close()}catch(e){}try{c.peerConnection&&c.peerConnection.close()}catch(e){}})},
+    async rejoin(){if(isHost||!hostId)throw err('net');
+      try{pc&&pc.destroy()}catch(e){}conns.clear();roster={};
+      await new Promise((res,rej)=>{const t=setTimeout(()=>rej(err('net','zaman aşımı')),8000);
+        const cfg=window.__PEERCFG||undefined;pc=new PeerC(undefined,cfg);
+        pc.on('error',e=>{clearTimeout(t);rej(err('net',e&&e.type))});
+        pc.on('disconnected',()=>{try{pc.reconnect()}catch(e){}});pc.on('call',c=>{if(callFn)callFn(c)});
+        pc.on('open',id=>{myId=id;const c=pc.connect(hostId,{reliable:true});
+          c.on('open',()=>{clearTimeout(t);wire(c,hostId);try{c.send({k:'p',p:myPres})}catch(e){}res()});
+          c.on('error',()=>{clearTimeout(t);rej(err('net'))})})})},
     async leave(){subs.length=0;psubs.length=0;ksubs.length=0;dsubs.length=0;rsubs.length=0;pending.forEach(v=>{try{v.c.close()}catch(e){}});pending.clear();conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&pc.destroy()}catch(e){}pc=null}}}
 async function netTransports(){
   if(window.__MOCKROOM)return[mkRoomTransport(window.__MOCKROOM)];
@@ -2897,18 +2913,23 @@ async function netOpen(code,host){
   NETL.kicked=0;if(tr.onKick)tr.onKick(()=>{NETL.kicked=1});
   NETL.denied=0;if(tr.onDenied)tr.onDenied(()=>{NETL.denied=1});if(host&&tr.onRequests)tr.onRequests(()=>reqChanged());
   tr.onMsg((d,m)=>netMsg(d,m));tr.onPeers(c=>netPeers(c));
-  await tr.presence({n:myName(),h:host?1:0,t:Date.now(),g:NETL.game});
+  if(!NETL.tk)NETL.tk=Math.random().toString(36).slice(2)+Date.now().toString(36);NETL.rc=null;
+  if(tr.onCall)tr.onCall(c=>{if(typeof vxIncoming==='function')vxIncoming(c)});
+  if(host&&tr.setAuto)tr.setAuto(tk=>{const cur=NETL.cur;return!!(cur&&cur.live&&cur.live.some(L=>L&&L.kind==='human'&&L.lost&&L.tkv&&L.tkv===tk))});
+  await tr.presence({n:myName(),h:host?1:0,t:Date.now(),g:NETL.game,tk:NETL.tk});
   if(host)NETL.hostCache=netSelfPeer();
   return'ok'}
 async function netLeave(){
-  const tr=NETL.tr;NETL.tr=null;NETL.phase='off';NETL.cur=null;NETL.host=false;NETL.hostCache='';
+  try{if(typeof vxStopAll==='function')vxStopAll()}catch(e){}
+  const tr=NETL.tr;NETL.rc=null;NETL.tr=null;NETL.phase='off';NETL.cur=null;NETL.host=false;NETL.hostCache='';
   NETL.waiters.forEach(w=>{clearInterval(w.timer)});NETL.waiters=[];NETL.log={};
   if(tr)await tr.leave()}
-function netSend(n,m){const cur=NETL.cur;if(!cur||!NETL.tr)return;if(TURN.auto&&m&&typeof m==='object')m.a=1;const d={t:'mv',sid:cur.sid,n,m};NETL.log[n]={d,peer:netSelfPeer(),mine:true};NETL.tr.send(d)}
+function netSend(n,m){const cur=NETL.cur;if(!cur||!NETL.tr)return;if(TURN.auto&&!NETL.rc&&m&&typeof m==='object')m.a=1;const d={t:'mv',sid:cur.sid,n,m};NETL.log[n]={d,peer:netSelfPeer(),mine:true};NETL.tr.send(d)}
 function netMsg(d,m){
   if(!d||typeof d!=='object'||m.isMe)return;
   const cur=NETL.cur,fromHost=m.peer===NETL.hostPeer();
   if(d.t==='pace'&&fromHost&&PACES.some(p=>p[0]===d.v)){NETL.paceH=d.v;syncHud();return}
+  if(d.t==='chat'){if(typeof chatIn==='function')chatIn(d,m);return}
   if(d.t==='go'){
     if(fromHost&&PACES.some(p=>p[0]===d.pace)){NETL.paceH=d.pace;syncHud()}
     if(!fromHost||!Array.isArray(d.seats)||d.seats.length<2||d.seats.length>7||(d.game==='bl'&&d.seats.length<3)||!GAMEMAX[d.game])return;
@@ -2917,6 +2938,15 @@ function netMsg(d,m){
     NETL.hostCache=m.peer;NETL.cur={re:d.re?1:0,sid:String(d.sid),game:d.game,seed:d.seed>>>0,start:Math.max(0,d.start|0)%seats.length,opt:Math.max(1,Math.min(3,d.opt|0||1)),seats};NETL.log={};NETL.waiters=[];NETL.phase='game';
     launch(d.game,null,true);return}
   if(!cur||d.sid!==cur.sid)return;
+  if(d.t==='lost'&&fromHost&&cur.live&&cur.live[d.seat|0]){cur.live[d.seat|0].lost=Date.now();return}
+  if(d.t==='hello'&&NETL.host&&cur.live){const tk=NETL.tr.tkOf?NETL.tr.tkOf(m.peer):'';
+    const i=cur.live.findIndex(x=>x&&x.kind==='human'&&x.lost&&x.tkv&&x.tkv===tk);if(i<0)return;
+    const old=cur.live[i].peer;rebindSeat(i,old,m.peer);
+    NETL.tr.send({t:'back',sid:cur.sid,seat:i,peer:m.peer,old});
+    NETL.tr.send({t:'sync',sid:cur.sid,to:m.peer,ents:Object.keys(NETL.log).map(n=>({n:+n,peer:NETL.log[n].peer,d:NETL.log[n].d}))});return}
+  if(d.t==='back'&&fromHost&&!NETL.host&&cur.live&&cur.live[d.seat|0]&&typeof d.peer==='string'){rebindSeat(d.seat|0,String(d.old||''),d.peer);return}
+  if(d.t==='sync'&&fromHost&&d.to===netSelfPeer()&&Array.isArray(d.ents)){
+    d.ents.slice(0,2000).forEach(e=>{if(e&&e.d&&e.d.m&&typeof e.d.m==='object'&&!NETL.log[e.n|0])NETL.log[e.n|0]={d:e.d,peer:String(e.peer||'')}});netDeliver();return}
   if(d.t==='mv'){
     const n=d.n|0;if(NETL.log[n]||!d.m||typeof d.m!=='object')return;
     NETL.log[n]={d,peer:m.peer};netDeliver();
@@ -2939,12 +2969,29 @@ function netBotify(seat){
   s.kind='bot';if(s.cat&&s.cat.markBot)s.cat.markBot();
   /* bu koltuğun beklenen hamlesi artık kurucudan gelir */}
 function netPeers(c){
-  partyRender();
+  partyRender();try{if(typeof cxPeers==='function')cxPeers()}catch(e){}
   if(!NETL.host&&NETL.phase!=='off'){if(netPlayers().some(p=>p.presence.h))NETL.sawHost=true;else if(NETL.sawHost&&NETL.phase==='party'){NETL.sawHost=false;partyFallback(NETL.kicked?'Kurucu seni partiden çıkardı, kendi partine döndün':'Kurucu ayrıldı, kendi partine döndün');return}}
   if(NETL.phase!=='game'||!NETL.cur)return;
   const cur=NETL.cur,here=new Set(NETL.tr.peers().map(p=>p.peer));
-  if(!NETL.host){if(NETL.hostCache&&!here.has(NETL.hostCache)&&NETL.gone)NETL.gone('host');return}
-  if(cur.live)cur.seats.forEach((s,i)=>{if(s.p&&!here.has(s.p)&&cur.live[i]&&cur.live[i].kind==='human'){NETL.tr.send({t:'bot',sid:cur.sid,seat:i});netBotify(i)}})}
+  if(!NETL.host){if(NETL.hostCache&&!here.has(NETL.hostCache)){if(NETL.tr.rejoin&&NETL.tk)netReconnect();else if(NETL.gone)NETL.gone('host')}return}
+  if(cur.live)cur.seats.forEach((s,i)=>{const L=cur.live[i];if(s.p&&!here.has(s.p)&&L&&L.kind==='human'&&!L.lost){
+    const tk=NETL.tr.tkOf?NETL.tr.tkOf(L.peer):'';
+    if(!tk){NETL.tr.send({t:'bot',sid:cur.sid,seat:i});netBotify(i);return}
+    L.lost=Date.now();L.tkv=tk;NETL.tr.send({t:'lost',sid:cur.sid,seat:i});
+    L.lt=setTimeout(()=>{if(L.lost&&L.kind==='human'){L.lost=0;NETL.tr.send({t:'bot',sid:cur.sid,seat:i});netBotify(i)}},25000)}})}
+async function netReconnect(){
+  if(NETL.rc)return;const sid=NETL.cur&&NETL.cur.sid;NETL.rc={t0:Date.now()};TURN.conn('Bağlantı koptu · yeniden bağlanıyor');
+  while(NETL.rc&&Date.now()-NETL.rc.t0<25000&&NETL.cur&&NETL.cur.sid===sid&&NETL.phase==='game'&&NETL.tr){
+    try{await NETL.tr.rejoin();
+      const t0=Date.now();while(Date.now()-t0<6000&&!NETL.tr.peers().some(p=>p.peer===NETL.hostCache))await sleep(250);
+      if(NETL.tr.peers().some(p=>p.peer===NETL.hostCache)){
+        NETL.tr.send({t:'hello',sid});Object.values(NETL.log).forEach(e=>{if(e.mine)NETL.tr.send(e.d)});
+        NETL.rc=null;TURN.conn('');return}}catch(e){}
+    await sleep(1500)}
+  const was=NETL.rc;NETL.rc=null;TURN.conn('');if(was&&NETL.phase==='game'&&NETL.gone)NETL.gone('host')}
+function rebindSeat(i,old,np){const cur=NETL.cur,L=cur.live[i];if(!L)return;clearTimeout(L.lt);L.lost=0;L.tkv='';L.peer=np;cur.seats[i].p=np;
+  Object.values(NETL.log).forEach(e=>{if(e.peer===old)e.peer=np});
+  NETL.waiters.forEach(w=>{if(!w.done&&w.peer===old){w.peer=np;w.from=()=>np}});netDeliver()}
 /* kurucu: yeni oyun başlat (lobiden ya da tekrar oyna) */
 function netBuild(game,prev,opt){
   const ps=netPlayers(),max=game==='bl'?Math.max(3,Math.min(6,(prev?prev.opt:opt)|0||4)):GAMEMAX[game],used=new Set(),seats=[];
@@ -3335,5 +3382,121 @@ function fitMenu(){const me=$('#menu'),app=$('#app');if(!me||me.hidden)return;me
  const h=me.scrollHeight,k=Math.max(.75,Math.min(1,(innerHeight-8)/h));if(k<.999)me.style.zoom=k.toFixed(3)}
 addEventListener('resize',()=>setTimeout(fitMenu,50));addEventListener('orientationchange',()=>setTimeout(fitMenu,300));
 setTimeout(fitMenu,300);setTimeout(fitMenu,1200);
+
+</script>
+<script>
+/* ====== Parti sohbeti: yazı + ses ====== */
+const CXS={msgs:[],unread:0,open:false,hide:new Set(),rate:{},last:0};
+const VX={stream:null,on:false,muted:false,calls:new Map(),aud:new Map(),mut:new Set(),speak:new Set(),an:new Map(),ac:null,timer:null,blocked:false,loc:null};
+const cxEsc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cxQ=s=>document.querySelector(s);
+const cxMe=()=>{try{return netSelfPeer()}catch(e){return''}};
+/* ---- yazılı ---- */
+function cxSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt||!NETL.tr)return false;const now=Date.now();if(now-CXS.last<600)return false;CXS.last=now;
+  try{NETL.tr.send({t:'chat',x:txt})}catch(e){}cxAdd(myName(),txt,true,'');return true}
+function chatIn(d,m){const peer=m.peer;if(CXS.hide.has(peer))return;
+  const q=(CXS.rate[peer]=(CXS.rate[peer]||[]).filter(t=>Date.now()-t<10000));if(q.length>=8)return;q.push(Date.now());
+  const x=String(d.x==null?'':d.x).slice(0,200).trim();if(!x)return;
+  const p=netPlayers().find(z=>z.peer===peer);cxAdd(p?p.presence.n:'?',x,false,peer)}
+function cxAdd(who,txt,me,peer){CXS.msgs.push({who,txt,me,peer});if(CXS.msgs.length>60)CXS.msgs.shift();
+  if(!CXS.open&&!me){CXS.unread++;try{sfx('tap')}catch(e){}}cxRender()}
+function cxSys(txt){CXS.msgs.push({who:'',txt,me:false,peer:'',sys:true});if(CXS.msgs.length>60)CXS.msgs.shift();cxRender()}
+/* ---- ses ---- */
+async function vxStart(){if(VX.on)return;const tr=NETL.tr;if(!tr||!tr.peerObj){cxSys('Sesli sohbet bu bağlantıda kullanılamıyor');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cxSys('Bu tarayıcı mikrofonu desteklemiyor');return}
+  try{VX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+  catch(e){cxSys('Mikrofon izni verilmedi');return}
+  VX.on=true;VX.muted=false;vxCalls();vxMeter('__me',VX.stream);cxRender()}
+function vxCalls(){if(!VX.on||!VX.stream)return;const tr=NETL.tr,pc=tr&&tr.peerObj&&tr.peerObj();if(!pc)return;const me=cxMe();
+  tr.peers().forEach(p=>{if(p.peer===me||!p.peer||VX.calls.has(p.peer))return;
+    try{const c=pc.call(p.peer,VX.stream,{metadata:{miu:1}});if(!c)return;VX.calls.set(p.peer,c);
+      c.on('close',()=>{if(VX.calls.get(p.peer)===c)VX.calls.delete(p.peer)});c.on('error',()=>{if(VX.calls.get(p.peer)===c)VX.calls.delete(p.peer)})}catch(e){}})}
+function vxIncoming(call){const tr=NETL.tr;if(!tr||!tr.peers().some(p=>p.peer===call.peer)){try{call.close()}catch(e){}return}
+  try{call.answer()}catch(e){return}
+  call.on('stream',s=>vxAttach(call.peer,s));call.on('close',()=>vxDetach(call.peer));call.on('error',()=>vxDetach(call.peer))}
+function vxAttach(peer,stream){vxDetach(peer,true);const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=stream;a.muted=VX.mut.has(peer);a.style.display='none';document.body.appendChild(a);VX.aud.set(peer,a);
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{VX.blocked=true;cxRender()});vxMeter(peer,stream);cxRender()}
+function vxDetach(peer,keepUI){const a=VX.aud.get(peer);if(a){try{a.pause();a.srcObject=null;a.remove()}catch(e){}VX.aud.delete(peer)}
+  const m=VX.an.get(peer);if(m){try{m.src.disconnect()}catch(e){}VX.an.delete(peer)}VX.speak.delete(peer);if(!keepUI)cxRender()}
+function vxMeter(key,stream){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;VX.ac=VX.ac||new AC();if(VX.ac.state==='suspended')VX.ac.resume().catch(()=>{});
+  const src=VX.ac.createMediaStreamSource(stream),an=VX.ac.createAnalyser();an.fftSize=512;src.connect(an);VX.an.set(key,{src,an,buf:new Uint8Array(an.fftSize)});
+  if(!VX.timer)VX.timer=setInterval(vxTick,200)}catch(e){}}
+function vxTick(){let ch=false;VX.an.forEach((m,k)=>{m.an.getByteTimeDomainData(m.buf);let mx=0;for(let i=0;i<m.buf.length;i++){const v=Math.abs(m.buf[i]-128);if(v>mx)mx=v}
+  let sp=mx>6;if(k==='__me'){sp=sp&&VX.on&&!VX.muted;k=cxMe()||'__me'}else if(VX.mut.has(k))sp=false;
+  const had=VX.speak.has(k);if(sp&&!had){VX.speak.add(k);ch=true}else if(!sp&&had){VX.speak.delete(k);ch=true}});if(ch)cxRender()}
+function vxMuteSelf(){if(!VX.on)return;VX.muted=!VX.muted;VX.stream.getAudioTracks().forEach(t=>{t.enabled=!VX.muted});cxRender()}
+function vxLeave(){VX.calls.forEach(c=>{try{c.close()}catch(e){}});VX.calls.clear();if(VX.stream){VX.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}VX.stream=null;VX.on=false;VX.muted=false;
+  const m=VX.an.get('__me');if(m){try{m.src.disconnect()}catch(e){}VX.an.delete('__me')}VX.speak.delete(cxMe());cxRender()}
+function vxStopAll(){vxLeave();[...VX.aud.keys()].forEach(k=>vxDetach(k,true));VX.an.clear();VX.speak.clear();VX.mut.clear();CXS.hide.clear();CXS.msgs=[];CXS.unread=0;CXS.open=false;VX.blocked=false;if(VX.timer){clearInterval(VX.timer);VX.timer=null}cxRender()}
+function vxMemberMute(peer){if(VX.mut.has(peer)){VX.mut.delete(peer);CXS.hide.delete(peer)}else{VX.mut.add(peer);CXS.hide.add(peer);VX.speak.delete(peer)}
+  const a=VX.aud.get(peer);if(a)a.muted=VX.mut.has(peer);cxRender()}
+function vxUnblock(){VX.aud.forEach(a=>{try{a.play()}catch(e){}});if(VX.ac&&VX.ac.state==='suspended')VX.ac.resume().catch(()=>{});VX.blocked=false;cxRender()}
+function cxPeers(){vxCalls();
+  const here=new Set((NETL.tr?NETL.tr.peers():[]).map(p=>p.peer));
+  [...VX.aud.keys()].forEach(k=>{if(!here.has(k))vxDetach(k,true)});[...VX.calls.keys()].forEach(k=>{if(!here.has(k)){try{VX.calls.get(k).close()}catch(e){}VX.calls.delete(k)}});
+  cxRender()}
+/* ---- arayüz ---- */
+(function(){
+  const css=`#cxfab{position:fixed;right:8px;top:96px;z-index:96;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(180deg,#fff,#e8dcff);color:#5a2f9a;font-size:20px;box-shadow:0 4px 0 #b8a4e8,0 6px 12px rgba(40,20,80,.3);cursor:pointer}
+#cxfab[hidden],#cxp[hidden],#cxspk[hidden]{display:none!important}
+#cxfab i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e0443a;color:#fff;font:700 11px/18px system-ui;text-align:center;font-style:normal}
+#cxfab i:empty{display:none}
+#cxfab.mic::after{content:"";position:absolute;left:4px;bottom:4px;width:10px;height:10px;border-radius:50%;background:#3cc46a;border:2px solid #fff}
+#cxfab.mic.off::after{background:#aaa}
+#cxspk{position:fixed;left:8px;top:96px;z-index:96;max-width:55vw;padding:5px 12px;border-radius:14px;background:rgba(20,16,30,.78);color:#fff;font:700 13px system-ui;pointer-events:none}
+#cxp{position:fixed;right:8px;top:146px;z-index:97;width:min(92vw,340px);max-height:62vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#fffef8,#f6e8ff);border-radius:18px;box-shadow:0 10px 30px rgba(40,20,80,.4);font:600 14px system-ui,sans-serif;color:#3a1a5a;overflow:hidden}
+#cxp .h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font:700 15px system-ui;border-bottom:1px solid #e4d6ff}
+#cxp .h button{border:0;background:none;font-size:18px;cursor:pointer;color:#5a2f9a}
+#cxp .vb{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #e4d6ff}
+#cxp .vb button{border:0;border-radius:12px;padding:7px 11px;font:700 13px system-ui;background:#e4d6ff;color:#5a2f9a;box-shadow:0 2px 0 #b8a4e8;cursor:pointer}
+#cxp .vb button.on{background:linear-gradient(180deg,#ffe27a,#f2cf5b);color:#4a2a10;box-shadow:0 2px 0 #c8941c}
+#cxp .vb button.red{background:#ffd9d4;color:#a02a1e;box-shadow:0 2px 0 #e0a29a}
+#cxp .mem{padding:6px 12px;border-bottom:1px solid #e4d6ff;max-height:96px;overflow:auto}
+#cxp .mem div{display:flex;align-items:center;gap:8px;padding:3px 0}
+#cxp .mem .dot{width:9px;height:9px;border-radius:50%;background:#d0c4e8}
+#cxp .mem .dot.sp{background:#3cc46a;box-shadow:0 0 0 3px rgba(60,196,106,.3)}
+#cxp .mem b{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cxp .mem button{border:0;background:none;font-size:16px;cursor:pointer}
+#cxp .ms{flex:1;min-height:80px;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:5px}
+#cxp .ms div{max-width:92%;padding:5px 9px;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d6ff;word-break:break-word}
+#cxp .ms div.me{align-self:flex-end;background:#e8dcff}
+#cxp .ms div.sys{align-self:center;background:none;box-shadow:none;color:#8a6aa8;font-size:12px}
+#cxp .ms small{display:block;font-weight:700;color:#8a6aa8;font-size:11px}
+#cxp form{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #e4d6ff}
+#cxp input{flex:1;min-width:0;border:2px solid #e4d6ff;border-radius:12px;padding:8px 10px;font:600 14px system-ui;background:#fff}
+#cxp form button{border:0;border-radius:12px;padding:0 14px;font:700 14px system-ui;background:linear-gradient(180deg,#ff9bc2,#ee5f9c);color:#fff;cursor:pointer}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const fab=document.createElement('button');fab.id='cxfab';fab.hidden=true;fab.setAttribute('aria-label','Parti sohbeti');fab.innerHTML='💬<i></i>';
+  const spk=document.createElement('div');spk.id='cxspk';spk.hidden=true;
+  const pan=document.createElement('div');pan.id='cxp';pan.hidden=true;
+  pan.innerHTML='<div class="h"><span>Parti sohbeti</span><button id="cxx" aria-label="Kapat">✕</button></div><div class="vb" id="cxvb"></div><div class="mem" id="cxmem"></div><div class="ms" id="cxms"></div><form id="cxf"><input id="cxi" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button>Gönder</button></form>';
+  document.body.append(fab,spk,pan);
+  fab.onclick=()=>{CXS.open=!CXS.open;if(CXS.open)CXS.unread=0;cxRender();if(CXS.open)setTimeout(()=>{const i=cxQ('#cxi');if(i&&!('ontouchstart' in window))i.focus()},50)};
+  cxQ('#cxx').onclick=()=>{CXS.open=false;cxRender()};
+  cxQ('#cxf').onsubmit=e=>{e.preventDefault();const i=cxQ('#cxi');if(cxSend(i.value))i.value=''};
+  pan.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='mic')vxStart();else if(a==='self')vxMuteSelf();else if(a==='leave')vxLeave();else if(a==='unb')vxUnblock();else if(a==='mm')vxMemberMute(b.dataset.p)});
+  window.cxRender=function(){
+    const tr=NETL.tr,ps=tr?netPlayers():[],on=!!tr&&NETL.phase!=='off'&&ps.length>=2;
+    fab.hidden=!on;if(!on){pan.hidden=true;spk.hidden=true;return}
+    fab.classList.toggle('mic',VX.on);fab.classList.toggle('off',VX.on&&VX.muted);
+    const bd=fab.querySelector('i');bd.textContent=CXS.unread?String(Math.min(99,CXS.unread)):'';
+    pan.hidden=!CXS.open;
+    const me=cxMe(),names=[...VX.speak].map(k=>{const p=ps.find(z=>z.peer===k);return p?p.presence.n:''}).filter(Boolean);
+    spk.hidden=!names.length;if(names.length)spk.textContent='🎙 '+names.join(', ');
+    if(!CXS.open)return;
+    const hasVoice=!!(tr&&tr.peerObj);
+    let vb='';
+    if(!hasVoice)vb='<span style="font-size:12px;color:#8a6aa8">Sesli sohbet bu bağlantıda yok</span>';
+    else if(!VX.on)vb='<button data-a="mic">🎤 Mikrofonu aç</button>';
+    else vb=`<button data-a="self" class="${VX.muted?'red':'on'}">${VX.muted?'🔇 Mikrofon kapalı':'🎙 Mikrofon açık'}</button><button data-a="leave">Sesten çık</button>`;
+    if(VX.blocked)vb+='<button data-a="unb" class="on">🔈 Sesi aç</button>';
+    cxQ('#cxvb').innerHTML=vb;
+    cxQ('#cxmem').innerHTML=ps.map(p=>{const mine=p.peer===me,mu=VX.mut.has(p.peer),sp=VX.speak.has(p.peer);
+      return`<div><span class="dot${sp?' sp':''}"></span><b>${cxEsc(p.presence.n)}${mine?' (sen)':''}</b>${mine?'':`<button data-a="mm" data-p="${cxEsc(p.peer)}" title="${mu?'Sesini aç':'Sessize al'}">${mu?'🔇':'🔊'}</button>`}</div>`}).join('');
+    const ms=cxQ('#cxms'),atEnd=ms.scrollTop+ms.clientHeight>=ms.scrollHeight-30;
+    ms.innerHTML='';CXS.msgs.forEach(m=>{const d=document.createElement('div');if(m.sys){d.className='sys';d.textContent=m.txt}else{if(m.me)d.className='me';const s=document.createElement('small');s.textContent=m.me?'Sen':m.who;d.appendChild(s);d.appendChild(document.createTextNode(m.txt))}ms.appendChild(d)});
+    if(atEnd||true)ms.scrollTop=ms.scrollHeight}
+})();
 
 </script>
