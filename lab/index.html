@@ -3613,12 +3613,16 @@ function cxSys(txt){CXS.msgs.push({who:'',txt,me:false,peer:'',sys:true});if(CXS
 async function vxStart(){if(VX.on)return;const tr=NETL.tr;if(!tr||!tr.peerObj){cxSys('Sesli sohbet bu bağlantıda kullanılamıyor');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cxSys('Bu tarayıcı mikrofonu desteklemiyor');return}
   if(window.isSecureContext===false){cxSys('Sesli sohbet için güvenli bağlantı (https) gerekir');return}
-  try{VX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+  const gum=c=>navigator.mediaDevices.getUserMedia(c);
+  try{try{VX.stream=await gum({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+    catch(e0){const n0=e0&&e0.name||'';if(n0==='NotAllowedError'||n0==='SecurityError'||n0==='NotFoundError')throw e0;
+      await new Promise(r=>setTimeout(r,500));VX.stream=await gum({audio:true})}}
   catch(e){const n=e&&e.name||'';let m;
     if(window.top!==window.self)m='Sayfa başka bir uygulamanın içinde açık, mikrofon orada çalışmaz. Adresi doğrudan tarayıcıda (Safari/Chrome) aç';
     else if(n==='NotAllowedError'||n==='SecurityError')m='Mikrofon izni verilmedi. iPhone: adres çubuğundaki aA › Web Sitesi Ayarları › Mikrofon › İzin ver (ya da Ayarlar › Safari › Mikrofon), sonra sayfayı yenile. Android/PC: adres çubuğundaki kilit simgesinden mikrofona izin ver';
     else if(n==='NotFoundError'||n==='OverconstrainedError')m='Mikrofon bulunamadı';
     else if(n==='NotReadableError'||n==='AbortError')m='Mikrofon açılamadı, başka bir uygulama kullanıyor olabilir';
+    else if(n==='InvalidStateError')m='Safari mikrofonu açamadı (InvalidStateError). Sayfayı yenile; olmazsa Safari\'yi tamamen kapatıp yeniden aç, başka uygulamada mikrofon/arama açıksa kapat';
     else m='Mikrofon açılamadı ('+(n||'bilinmeyen hata')+')';
     cxSys(m);return}
   VX.on=true;VX.muted=false;vxCalls();vxMeter('__me',VX.stream);cxRender()}
