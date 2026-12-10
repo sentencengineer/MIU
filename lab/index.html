@@ -3373,7 +3373,7 @@ function fitMenu(){const me=$('#menu'),app=$('#app');if(!me||me.hidden)return;me
    if(hh(z)>tg){let lo=.4,hi=zmax;for(let i=0;i<9;i++){const m=(lo+hi)/2;if(hh(m)<=tg)lo=m;else hi=m}z=lo}
    if(!best||z>best.z+.02)best={z,cols}}
   mo.style.setProperty('--cols',best.cols);const z=best.z,h=hh(z);
-  if(h<tg-4){const ex=(tg-h)/z;me.style.paddingTop='calc('+(ex/2).toFixed(1)+'px + '+(getComputedStyle(me).paddingTop||'0px')+')';me.style.minHeight=(tg/z).toFixed(1)+'px'}
+  if(h<tg-4){const ex=(tg-h)/z;me.style.paddingTop='calc('+(ex*0.38).toFixed(1)+'px + '+(getComputedStyle(me).paddingTop||'0px')+')';me.style.minHeight=(tg/z).toFixed(1)+'px'}
   if(Math.abs(z-1)<.01)me.style.zoom='';
   return}
  me.classList.remove('dk');
