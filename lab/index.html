@@ -3197,12 +3197,12 @@ function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULE
 const WAGONS=[
  {k:'kk',id:'kupe',name:'Malikâne Odası',title:'Katil Kim',meta:'7 oyuncu · 6 bot',desc:'Bir Katil, altı Köylü. Gece Sandığı\'na kart koy, sorguya çek, infaz et.',acc:'kupe',look:2},
  {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizle, kart atarak rakibin donanmasını batır.',acc:'fut',look:6},
- {k:'vm',id:'gozlem',name:'Kütüphane',title:'Var mı Yok mu',meta:'2 oyuncu · 1 bot',desc:'Rakibin kartlarını evet/hayır sorularıyla bul. Elini önce bitiren kazanır.',seg:'seg2',acc:'gozlem',look:5},
+ {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1},
  {k:'yr',id:'yr',name:'Harita Odası',title:'Renk Yolu',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir ve sen puan kazanırsın. Son kalan kazanır.',acc:'fut',look:7},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
  {k:'ok',id:'salon',name:'Okey Salonu',title:'Renk Okeyi',meta:'4 oyuncu · 3 bot',desc:'Çek, at; aynı renkten 5 kare ya da yedi rengin hepsini topla.',acc:'salon',look:0},
  {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
- {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
+ {k:'vm',id:'gozlem',name:'Kütüphane',title:'Var mı Yok mu',meta:'2 oyuncu · 1 bot',desc:'Rakibin kartlarını evet/hayır sorularıyla bul. Elini önce bitiren kazanır.',seg:'seg2',acc:'gozlem',look:5}
 ];
 
 function R(seed){let s=seed;return()=>((s=(s*16807)%2147483647)/2147483647)}
