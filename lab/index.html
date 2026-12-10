@@ -3196,12 +3196,12 @@ function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULE
  go(0)}
 const WAGONS=[
  {k:'kk',id:'kupe',name:'Malikâne Odası',title:'Katil Kim',meta:'7 oyuncu · 6 bot',desc:'Bir Katil, altı Köylü. Gece Sandığı\'na kart koy, sorguya çek, infaz et.',acc:'kupe',look:2},
- {k:'ok',id:'salon',name:'Okey Salonu',title:'Renk Okeyi',meta:'4 oyuncu · 3 bot',desc:'Çek, at; aynı renkten 5 kare ya da yedi rengin hepsini topla.',acc:'salon',look:0},
+ {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizle, kart atarak rakibin donanmasını batır.',acc:'fut',look:6},
  {k:'vm',id:'gozlem',name:'Kütüphane',title:'Var mı Yok mu',meta:'2 oyuncu · 1 bot',desc:'Rakibin kartlarını evet/hayır sorularıyla bul. Elini önce bitiren kazanır.',seg:'seg2',acc:'gozlem',look:5},
- {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
- {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
- {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizlice yerleştir, sonra kart atarak rakibin donanmasını batır. Rengi tutturursan kırmızı pati, tutturamazsan karenin gerçek rengi açılır.',acc:'fut',look:6},
  {k:'yr',id:'yr',name:'Harita Odası',title:'Renk Yolu',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir ve sen puan kazanırsın. Son kalan kazanır.',acc:'fut',look:7},
+ {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
+ {k:'ok',id:'salon',name:'Okey Salonu',title:'Renk Okeyi',meta:'4 oyuncu · 3 bot',desc:'Çek, at; aynı renkten 5 kare ya da yedi rengin hepsini topla.',acc:'salon',look:0},
+ {k:'es',id:'fut',name:'Oyuncak Odası',title:'Eşleştirme',meta:'2 oyuncu · 1 bot',desc:'Kapalı kartlardan aynı olanları bul. Kartları en çok eşleştiren kazanır.',seg:'seg3',acc:'fut',look:3},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1}
 ];
 
@@ -3279,7 +3279,7 @@ function mkTile(src,rc,cb){const im=new Image();im.onload=()=>{const mg=14,w=im.
   cb(c.toDataURL('image/png'))};im.src=src}
 function buildMenu(){
   mkTile(ART.back,[[205,189,247],[170,148,236]],u=>$('#menu').style.setProperty('--pat',`url(${u})`));
-  const PC={salon:'yesil',kupe:'pembe',gozlem:'mavi',loko:'turuncu',fut:'eflatun'};
+  const PC={salon:'yesil',kupe:'pembe',gozlem:'eflatun',loko:'turuncu',fut:'eflatun'};
   $('#modes').innerHTML=WAGONS.map(w=>`<article class="mode" data-w="${w.id}" data-k="${w.k}">
     <div class="peek" data-look="${w.look}" data-acc="${w.acc}"></div>
     <div class="mbody"><div class="plq">${w.name}</div><span class="meta">${w.meta}</span><h2>${w.title}</h2><p>${w.desc}</p>
@@ -3473,6 +3473,9 @@ body.ingame::before{background:radial-gradient(ellipse 95% 38% at 50% -6%,rgba(2
 /* Lab: sohbet düğmesi sağ altta (başparmak bölgesi), panel yukarı açılır */
 #cxfab{top:auto!important;left:auto!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--cxkb,0px))!important}
 #cxp{top:auto!important;right:8px!important;bottom:calc(64px + env(safe-area-inset-bottom,0px) + var(--cxkb,0px))!important;max-height:min(62vh,calc(100vh - 150px - var(--cxkb,0px)))!important}
+
+/* Lab: Var mı Yok mu odası ve kartı eflatun (menü rengi) */
+[data-w="gozlem"]{--bg:#5a4cc0;--wall:#8d7cdc;--w1:#8d7cdc;--w2:#7b6acb;--felt:#a89aff;--felt2:#6c5cd0;--glow:var(--eflatun);--acc:var(--eflatun);--sky:linear-gradient(#3a2f8a,#b3a6f5 70%,#9bc65a 150%)}
 </style>
 <style id="labnc">.nc{overflow:visible}
 .nc *{transform-box:fill-box}
