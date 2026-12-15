@@ -3389,7 +3389,7 @@ function fitMenu(){const me=$('#menu'),app=$('#app');if(!me||me.hidden)return;me
   return}
  me.classList.remove('dk');
  if(app)app.style.maxWidth='';me.style.marginTop='';me.style.minHeight='';me.style.paddingTop='';
- const h=me.scrollHeight,k=Math.max(.75,Math.min(1,(innerHeight-8)/h));if(k<.999)me.style.zoom=k.toFixed(3)}
+ const h=me.scrollHeight,k=Math.max(.6,Math.min(1,(innerHeight-8)/h));if(k<.999)me.style.zoom=k.toFixed(3)}
 addEventListener('resize',()=>setTimeout(fitMenu,50));addEventListener('orientationchange',()=>setTimeout(fitMenu,300));
 setTimeout(fitMenu,300);setTimeout(fitMenu,1200);
 
