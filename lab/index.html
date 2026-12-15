@@ -3571,6 +3571,15 @@ body:has(#menu:not([hidden])) #xpbar.on{display:flex}
     tt.innerHTML='<b>'+txt+'</b>'+(up?'<span class="up">Seviye '+up+'!</span>':'');tt.classList.add('show');
     if(up){try{FX.confetti()}catch(e){}try{sfx('win')}catch(e){}}
     clearTimeout(tm);tm=setTimeout(()=>tt.classList.remove('show'),up?3200:2200)};
+  /* sağ üstteki butonlarla aynı hizaya getir (menü ölçeklendikçe buton konumu değişir) */
+  function xpAlign(){try{const ref=document.getElementById('mus2')||document.getElementById('lobbyb');if(!ref||!bar.classList.contains('on'))return;
+    const r=ref.getBoundingClientRect();if(!r.height)return;
+    const t=r.top+r.height/2-bar.offsetHeight/2;bar.style.top=Math.max(2,Math.round(t*10)/10)+'px'}catch(e){}}
+  window.xpAlign=xpAlign;
+  addEventListener('resize',xpAlign);addEventListener('orientationchange',()=>setTimeout(xpAlign,300));
+  [100,400,1000,2000].forEach(t=>setTimeout(xpAlign,t));
+  try{const mn=document.getElementById('menu');if(mn&&window.ResizeObserver){new ResizeObserver(()=>xpAlign()).observe(mn)}}catch(e){}
+  try{new MutationObserver(()=>xpAlign()).observe(document.getElementById('menu'),{attributes:true,attributeFilter:['hidden','style','class']})}catch(e){}
   xpPaint();
 })();
 </script>
