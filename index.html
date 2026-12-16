@@ -1155,7 +1155,7 @@ const showP=()=>$('#pbody').classList.remove('off');
 const waitMsg=()=>say('');
 function btns(list,cb){const b=$('#pbtns');b.innerHTML='';if(list&&list.length)showP();(list||[]).forEach(x=>{const e=document.createElement('button');e.className='gbtn '+(x.kind||'')+(x.pulse?' pulse':'');e.innerHTML=(x.thumb?`<img src="${x.thumb}" alt="">`:'')+x.label;e.onclick=()=>{sfx('tap');cb(x.id)};b.appendChild(e)})}
 let handEls=new Map();
-function showHand(cards,o={}){const h=$('#hand');h.innerHTML='';handEls=new Map();const n=cards.length;h.style.setProperty('--cw',(window.HANDSC||1)*Math.max(48,Math.min(76,Math.floor((($('#stage').clientWidth||380)-20)/(.9*Math.max(4,n)+.35))))+'px');
+function showHand(cards,o={}){const sw=$('#stage').clientWidth;/* genişlik elin içeriğini silmeden ÖNCE okunur: sonra okunursa tüm sahne için zorunlu düzen hesabı yapılır */const h=$('#hand');h.innerHTML='';handEls=new Map();const n=cards.length;h.style.setProperty('--cw',(window.HANDSC||1)*Math.max(48,Math.min(76,Math.floor(((sw||380)-20)/(.9*Math.max(4,n)+.35))))+'px');
   cards.forEach((k,i)=>{const b=document.createElement('button');const can=o.ok&&o.ok(k),off=i-(n-1)/2,fresh=o.fresh&&o.fresh.has(k.uid);
     b.className='hc'+(can?' sel':'')+(o.ok&&!can?' dim':'')+(fresh?' new':'');b.disabled=!can;
     b.style.setProperty('--r',(off*4)+'deg');b.style.setProperty('--y',(off*off*2.2)+'px');b.style.setProperty('--i',i);
@@ -2116,6 +2116,13 @@ function rdLine(bd){
       for(let s=1;s<4;s++){const cc=c+dc*s,rr=r+dr*s;if(cc<0||cc>=RDW||rr<0||rr>=R||rdCell(bd,cc,rr)!==col){ok=false;break}cells.push([cc,rr])}
       if(ok)return{col,cells}}}
   return null}
+/* c sütununa az önce konan kartın iki karesinden geçen 4'lü var mı (konmadan önce tahtada 4'lü yoktur; tüm tahtayı taramaya gerek yok) */
+function rdLineThru(bd,c){const R=RDH*2,top=bd[c].length*2-1;
+  for(let r=top-1;r<=top;r++){const col=rdCell(bd,c,r);if(!col)continue;
+    for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){let n=1;
+      for(let sg=1;sg>=-1;sg-=2)for(let t=1;t<4;t++){const cc=c+dc*t*sg,rr=r+dr*t*sg;if(cc<0||cc>=RDW||rr<0||rr>=R||rdCell(bd,cc,rr)!==col)break;n++}
+      if(n>=4)return true}}
+  return false}
 async function rdort(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='rd')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
@@ -2143,19 +2150,20 @@ async function rdort(){
   const board=$('#rdb'),colEls=[...board.querySelectorAll('.rdcol')];
   const full=c=>bd[c].length>=RDH;
   const paint=()=>{seats.forEach(x=>x.cat.sub(sesStar(x.name)))};
-  const winsAny=(b,hand)=>{for(const k0 of hand)for(const k of rdOri(k0))for(let c=0;c<RDW;c++){if(b[c].length>=RDH)continue;const nb=b.map(a=>a.slice());nb[c].push(k);if(rdLine(nb))return true}return false};
+  const winsAny=(b,hand)=>{for(const k0 of hand)for(const k of rdOri(k0))for(let c=0;c<RDW;c++){if(b[c].length>=RDH)continue;b[c].push(k);const hit=rdLineThru(b,c);b[c].pop();if(hit)return true}return false};
   function pot(b){let n=0;const R=RDH*2;for(let c=0;c<RDW;c++)for(let r=0;r<R;r++){const col=rdCell(b,c,r);if(!col)continue;for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){let m=1;for(let t=1;t<3;t++){const cc=c+dc*t,rr=r+dr*t;if(cc<0||cc>=RDW||rr<0||rr>=R||rdCell(b,cc,rr)!==col)break;m++}if(m===3)n++}}return n}
   function botMove(BP){
     let best=null,bs=-1e9;
     for(const k0 of BP.hand)for(const k of rdOri(k0))for(let c=0;c<RDW;c++){if(full(c))continue;
-      const nb=bd.map(a=>a.slice());nb[c].push(k);
+      const nb=bd;nb[c].push(k);   /* tahta kopyalanmaz: geçici eklenir, işlem bitince geri alınır */
       let s=0;
-      if(rdLine(nb))s=1000;
+      if(rdLineThru(nb,c))s=1000;
       else{
-        let t=0;for(const cols of IDS){let w=false;for(const cc of rdOri({cols})){for(let c2=0;c2<RDW&&!w;c2++){if(nb[c2].length>=RDH)continue;const n2=nb.map(a=>a.slice());n2[c2].push(cc);if(rdLine(n2))w=true}}if(w)t++}
+        let t=0;for(const cols of IDS){let w=false;for(const cc of rdOri({cols})){for(let c2=0;c2<RDW&&!w;c2++){if(nb[c2].length>=RDH)continue;nb[c2].push(cc);if(rdLineThru(nb,c2))w=true;nb[c2].pop()}}if(w)t++}
         const risk=1-Math.pow(1-.14,t);
         const rest=BP.hand.filter(x=>x.uid!==k.uid);
         s=-110*risk+(winsAny(nb,rest)?110*(1-risk):0)+1.5*pot(nb)-Math.abs(c-(RDW-1)/2)*1.2+Math.random()*4}
+      nb[c].pop();
       if(s>bs){bs=s;best={k:k0,c,o:k}}}
     return best}
   async function place(P,k,c,from,o){
@@ -3329,8 +3337,9 @@ const FLK=9,KMAX=2,ASP=1.45;let fitQ=0,fitLock=FLK;
 /* PC: çerçeve (menü + tüm oyunlar) aynı boyutta kalır: yükseklik ekrana, genişlik yüksekliğe göre (ASP) belirlenir */
 const deskW=hf=>Math.max(320,document.documentElement.clientWidth-24);
 const vpH=()=>window.visualViewport?window.visualViewport.height:window.innerHeight;
-function fitStage(){const t=$('#table'),s=$('#stage'),app=$('#app');if(!t||!s)return;
-  s.style.transform='';s.style.transformOrigin='';s.style.width='';s.style.minHeight='';s.style.removeProperty('--fk');t.style.height='';FIT=1;
+function fitFull(fast){const t=$('#table'),s=$('#stage'),app=$('#app');if(!t||!s)return;const prevK=FIT;
+  /* hızlı kip (DOM değişikliğinden gelen çağrı): sıfırlama ve ilk ölçüm atlanır, önceki ölçekten başlanır; sonuç aynı noktaya oturur */
+  if(!fast){s.style.transform='';s.style.transformOrigin='';s.style.width='';s.style.minHeight='';s.style.removeProperty('--fk');t.style.height=''}FIT=1;
   const ing=document.body.classList.contains("ingame"),phone=ing&&innerWidth<=640;
   if(t.hidden)return;
   if(app)app.style.maxWidth='';
@@ -3338,13 +3347,16 @@ function fitStage(){const t=$('#table'),s=$('#stage'),app=$('#app');if(!t||!s)re
   let kmax=1;
   if(!phone){const Wf=deskW(tgt);if(app)app.style.maxWidth=Wf+'px';kmax=Wf/1000}
   /* sahneyi çerçeveye göre genişlet/uzat, sonra tek parça ölçekle; yanlarda ve altta boşluk kalmaz */
-  s.style.width=(100/kmax)+'%';
-  let nat=s.offsetHeight,k=Math.max(.5,Math.min(kmax,tgt/Math.max(1,nat)));k=Math.min(k,fitLock);
+  let nat,k;
+  if(fast&&prevK>0&&prevK<=kmax+.0001)k=Math.max(.5,Math.min(prevK,kmax,fitLock));
+  else{s.style.width=(100/kmax)+'%';nat=s.offsetHeight;k=Math.max(.5,Math.min(kmax,tgt/Math.max(1,nat)));k=Math.min(k,fitLock)}
   for(let i=0;i<5;i++){s.style.width=(100/k)+'%';s.style.minHeight=(tgt/k)+'px';nat=s.offsetHeight;const kn=Math.max(.5,Math.min(kmax,tgt/Math.max(1,nat)));if(Math.abs(kn-k)<.004)break;k=Math.min(kn,fitLock)}
   fitLock=Math.min(fitLock,k);
-  if(phone&&k>=.995){s.style.width='';k=1;return}
+  if(phone&&k>=.995){s.style.width='';s.style.transform='';s.style.minHeight='';s.style.removeProperty('--fk');t.style.height='';k=1;return}
   FIT=k;s.style.transformOrigin='top left';s.style.transform=`scale(${k})`;s.style.setProperty('--fk',k);t.style.height=Math.ceil(nat*k)+'px'}
-const fitSoon=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fitStage)};
+function fitStage(a,fromMut){fitFull(fromMut===true)}
+let fq2=0;const fitSoon=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(()=>fitStage())};
+const fitMut=()=>{cancelAnimationFrame(fq2);fq2=requestAnimationFrame(()=>fitStage(0,true))};
 function initUI(){
   FX.init();buildMenu();initOnline();
   $$('[data-play]').forEach(b=>b.onclick=()=>launch(b.dataset.play));
@@ -3373,7 +3385,7 @@ $('#rl').onclick=()=>{if(lastMode)showRules(lastMode)};
   const seg2=$('#seg2');[[2,'Kolay'],[3,'Orta'],[4,'Zor']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t+' · '+k;b.setAttribute('aria-pressed',k===vmN);b.onclick=()=>{vmN=k;[...seg2.children].forEach((x,i)=>x.setAttribute('aria-pressed',i+2===k))};seg2.appendChild(b)});
   const seg3=$('#seg3');[[1,'Kolay · 12'],[2,'Orta · 24'],[3,'Zor · 36']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k===esN);b.onclick=()=>{esN=k;[...seg3.children].forEach((x,i)=>x.setAttribute('aria-pressed',i+1===k))};seg3.appendChild(b)});
   try{new ResizeObserver(fitSoon).observe($('#stage'))}catch(e){}
-  try{let lt=0;new MutationObserver(()=>{if($('#table').hidden)return;const n=performance.now();if(n-lt>12){lt=n;fitStage()}else fitSoon()}).observe($('#stage'),{childList:true,subtree:true})}catch(e){}
+  try{let lt=0;new MutationObserver(()=>{if($('#table').hidden)return;const n=performance.now();fitMut()}).observe($('#stage'),{childList:true,subtree:true})}catch(e){}
   window.addEventListener('resize',()=>{fitLock=FLK;fitSoon()});window.addEventListener('orientationchange',()=>setTimeout(()=>{fitLock=FLK;fitSoon()},250));
   if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fitLock=FLK;fitSoon()});
   syncHud();window.__launch=launch}
