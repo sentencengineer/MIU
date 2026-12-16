@@ -2602,7 +2602,7 @@ async function yol(){
   {const mid=FT+TOPR+(YN*cw+(YN-1)*YG)/2,sx=BWID/2+(WIDE?92:0);
    C[2].el.style.left='50%';C[2].el.style.top=(WIDE?FT-34:56)+'px';
    if(WIDE){C[1].el.style.left=`calc(50% + ${sx}px)`;C[3].el.style.left=`calc(50% - ${sx}px)`;C[1].el.style.top=C[3].el.style.top=mid+'px'}
-   else{C[1].el.style.left='83%';C[3].el.style.left='17%';C[1].el.style.top=C[3].el.style.top='56px'}
+   else{C[1].el.style.left='91%';C[3].el.style.left='9%';C[1].el.style.top=C[3].el.style.top=mid+'px'}
    C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px'}
   window.HANDSC=WIDE?1:.8;
   const CU=new Map(mkDeck().map(k=>[k.uid,k])),KC=[...CU.values()],sd=cfg?cfg.seed:((Math.random()*4294967296)>>>0);
