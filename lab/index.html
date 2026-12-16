@@ -2,6 +2,7 @@
 /* hafif mod: yalnızca boşta duran, sürekli çalışan kedi animasyonları durur (tepki animasyonları kalır) */
 .lite .catsvg .tail,.lite .catsvg .bodyg,.lite .catsvg .earL,.lite .catsvg .earR,.lite .nc .tail,.lite .nc .bodyg,.lite .nc .earL,.lite .nc .earR,.lite .nc .headg{animation:none}
 .lite .mode .peek .catbox,.lite .seat .catbox{animation:none}
+.lite .catsvg .eye,.lite .nc .eye{animation:none}
 .lite .yc.mine{box-shadow:inset 0 0 0 3px #fff!important}
 .lite .yc.theirs{box-shadow:inset 0 0 0 2.5px rgba(70,30,70,.5)!important}
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
@@ -931,6 +932,14 @@ const set=v=>{on=!!v;try{localStorage.setItem('miu-lite',on?'1':'0')}catch(e){}a
 if(!on){let last=0,t0=0,slow=0;const f=t=>{if(on)return;if(document.hidden){last=0;requestAnimationFrame(f);return}
   if(last){const d=t-last;if(!t0)t0=t;if(t-t0>1500&&d<400){if(d>28)slow++;else if(slow>0)slow-=.25;if(slow>45){set(true);return}}}
   last=t;requestAnimationFrame(f)};requestAnimationFrame(f)}
+return{get on(){return on},set}})();
+/* FPS göstergesi (yalnızca ölçüm için): sol üstte son 1 sn'deki kare sayısı, en kötü kare ve hafif mod durumu */
+window.FPSM=(()=>{let on=false,el=null,raf=0,n=0,t0=0,worst=0,last=0;try{on=localStorage.getItem('miu-fps')==='1'}catch(e){}
+const tick=t=>{if(!on)return;if(last){const d=t-last;if(d<400&&d>worst)worst=d}last=t;n++;if(!t0)t0=t;
+  if(t-t0>=1000){el.textContent=Math.round(n*1000/(t-t0))+' fps · en kötü '+Math.round(worst)+' ms'+(window.LITE&&LITE.on?' · hafif':'');n=0;t0=t;worst=0}raf=requestAnimationFrame(tick)};
+const start=()=>{if(!el){el=document.createElement('div');el.style.cssText='position:fixed;left:6px;bottom:84px;z-index:9999;padding:3px 8px;border-radius:8px;background:rgba(20,8,20,.78);color:#fff;font:700 11px/1.3 system-ui;pointer-events:none';document.body.appendChild(el)}el.hidden=false;n=0;t0=0;last=0;worst=0;raf=requestAnimationFrame(tick)};
+const set=v=>{on=!!v;try{localStorage.setItem('miu-fps',on?'1':'0')}catch(e){}cancelAnimationFrame(raf);if(on)start();else if(el)el.hidden=true};
+if(on)addEventListener('DOMContentLoaded',start);
 return{get on(){return on},set}})();
 </script>
 <script>
@@ -3420,13 +3429,13 @@ $('#rl').onclick=()=>{if(lastMode)showRules(lastMode)};
   $('#spd').onclick=()=>{if(NETL.tr&&NETL.phase==='game'&&!NETL.host){say('Hızı kurucu belirler');return}const i=PACES.findIndex(p=>p[0]===PACE);PACE=PACES[(i+1)%PACES.length][0];try{localStorage.setItem('miu-pace',String(PACE))}catch(e){}syncHud();if(NETL.tr&&NETL.host&&NETL.phase==='game')NETL.tr.send({t:'pace',v:PACE})};
   const togSnd=()=>{MUTE=!MUTE;try{localStorage.setItem('miu-mute2',MUTE?'1':'0')}catch(e){}applyMute();syncHud();MUSIC.refresh();if(!MUTE)sfx('pop')};
   const togMus=()=>{NOMUS=!NOMUS;try{localStorage.setItem('miu-nomus2',NOMUS?'1':'0')}catch(e){}syncHud();MUSIC.refresh();sfx('ui')};
-  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label id="lmus">Müzik<input type="range" id="vmus" min="0" max="100"></label><label id="lsfx">Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button><button type="button" id="vfxr" class="gbtn"></button>';document.body.appendChild(vp);
-  const vmSync=()=>{$('#vmus').value=Math.round(VOLM*100);$('#vsfx').value=Math.round(VOLS*100);$('#vmute').textContent=MUTE?'Sesi aç':'Sessiz';$('#vfxr').textContent='Hafif mod: '+(LITE.on?'Açık':'Kapalı')};
+  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label id="lmus">Müzik<input type="range" id="vmus" min="0" max="100"></label><label id="lsfx">Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button><button type="button" id="vfxr" class="gbtn"></button><button type="button" id="vfps" class="gbtn"></button>';document.body.appendChild(vp);
+  const vmSync=()=>{$('#vmus').value=Math.round(VOLM*100);$('#vsfx').value=Math.round(VOLS*100);$('#vmute').textContent=MUTE?'Sesi aç':'Sessiz';$('#vfxr').textContent='Hafif mod: '+(LITE.on?'Açık':'Kapalı');$('#vfps').textContent='FPS göster: '+(FPSM.on?'Açık':'Kapalı')};
   $('#vmus').oninput=e=>{if(MUTE){MUTE=false;try{localStorage.setItem('miu-mute2','0')}catch(x){}applyMute();vmSync()}setVols(null,e.target.value/100);syncHud()};
   $('#vsfx').oninput=e=>{setVols(e.target.value/100,null);syncHud()};
   $('#vsfx').onchange=()=>{if(!MUTE)sfx('pop')};
-  $('#vmute').onclick=()=>{togSnd();vmSync()};$('#vfxr').onclick=()=>{LITE.set(!LITE.on);vmSync();sfx('pop')};
-  const openVol=(btn,mus)=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();$('#lmus').hidden=!mus;$('#lsfx').hidden=mus;$('#vmute').hidden=mus;$('#vfxr').hidden=mus;vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
+  $('#vmute').onclick=()=>{togSnd();vmSync()};$('#vfxr').onclick=()=>{LITE.set(!LITE.on);vmSync();sfx('pop')};$('#vfps').onclick=()=>{FPSM.set(!FPSM.on);vmSync();sfx('pop')};
+  const openVol=(btn,mus)=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();$('#lmus').hidden=!mus;$('#lsfx').hidden=mus;$('#vmute').hidden=mus;$('#vfxr').hidden=mus;$('#vfps').hidden=mus;vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
   document.addEventListener('pointerdown',e=>{if(!vp.hidden&&!e.target.closest('#vpop,#snd,#snd2,#mus,#mus2'))vp.hidden=true},true);
   $('#snd').onclick=e=>openVol(e.currentTarget,false);$('#snd2').onclick=e=>openVol(e.currentTarget,false);$('#mus').onclick=e=>openVol(e.currentTarget,true);$('#mus2').onclick=e=>openVol(e.currentTarget,true);
   document.addEventListener('click',e=>{if(e.target.closest('.gbtn,.ibtn,.seg button'))sfx('ui')},true);
