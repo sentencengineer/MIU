@@ -1861,7 +1861,7 @@ async function bluff(n){
     setCenter(`<div class="cinfo">${chip(loser.human?'Ölümcül Çekiliş':loser.name+' · Ölümcül Çekiliş')}${chip('Aktif '+dotc(active)+CN[active])}${loser.pool.length?chip('Lanet '+loser.pool.map(dotc).join('')):''}</div><div class="revealrow"><div class="obj" id="dc"><div class="deck">${imgs(3)}</div></div></div>`);
     await fly(ART.back,$('#dc'),$('#dc'),{w:70,dur:900,lift:-70,flip:card.img});
     $('#dc').innerHTML=`<div class="rc ${lethal?'gr':'gy'}">${cimg(card)}</div>`;sfx('flip');await sleep(900);
-    if(lethal){await deathFx2(loser);loser.alive=false;deck.unshift(...loser.hand);loser.hand=[];loser.cat.die();upd()}
+    if(lethal){await deathFx2(loser);loser.alive=false;if(loser.human)window.__blRk=alive().length+1;deck.unshift(...loser.hand);loser.hand=[];loser.cat.die();upd()}
     else{if(!loser.pool.includes(active))loser.pool.push(active);loser.cat.mood('happy',1400);sfx('good');burstAt(loser.cat.wrap,{n:22,colors:[CH[active],'#fbf1dc','#9bc65a']});
       await banner(loser.human?'Güvendesin':`${loser.name} güvende`,{icon:'heart',bg:'var(--yesil)',fg:'#1f3410',ms:1500})}
     deck.unshift(card);starter=loser.i;actOnly(null);
@@ -1870,7 +1870,7 @@ async function bluff(n){
   if(w.human){sfx('win');FX.confetti()}else sfx('bad');
   await banner('Renk Ustası!',{icon:'crown',bg:'var(--sari)',fg:'#3a1a2a',sub:w.name,ms:1600});
   window.__blRes={w:w.name,n:seq,sid:cfg?cfg.sid:null};const onlineGuest=cfg&&!isHost;
-  xpGame('bl',{won:!!w.human,h:XH(cfg),n:XN(cfg,n)});
+  {const _rk=w.human?1:(window.__blRk||2);window.__blRk=0;xpGame('bl',{won:!!w.human,rk:_rk,h:XH(cfg),n:XN(cfg,n)})}
   const res=await showResult({title:w.human?'Renk Ustası sensin!':`${w.name} Renk Ustası`,sub:w.human?'Son ayakta kalan sensin.':'Son ayakta kalan o oldu.',html:rcat(w.cat)+sesTable(P.map(p=>p.name))+(onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''),buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 async function deathFx2(p){const c=p.cat;await banner(p.human?'Elendin!':'Ölümcül!',{icon:'skull',bg:'var(--murdum)',fg:'#fff',sub:p.human?'Elendin':`${p.name} elendi`,ms:1200,sfx:'boom'});shake();flash('rgba(106,47,87,.8)');
@@ -2800,7 +2800,8 @@ async function yol(){
   const onlineGuest=cfg&&!isHost;
   const ttl=isDraw?'Berabere':iWon?'Kazandın!':`${w.name} kazandı`,sub=reason;
   await banner(ttl,{icon:isDraw?'bolt':iWon?'crown':'skull',bg:isDraw?'var(--mavi)':iWon?'var(--sari)':'var(--murdum)',fg:isDraw?'#fff':iWon?'#3a1a2a':'#fff',sub,ms:1600});
-  xpGame('yr',{won:iWon&&!isDraw,h:XH(cfg),n:XN(cfg,4)});
+  {let _rk=1;if(!(iWon&&!isDraw)){if(order.includes(mi))_rk=4-order.indexOf(mi);else{const _cn=[0,1,2,3].map(q=>alive[q]?yCells(own,q):-1);_rk=Math.max(2,1+_cn.filter(c=>c>_cn[mi]).length)}}
+  xpGame('yr',{won:iWon&&!isDraw,rk:_rk,h:XH(cfg),n:XN(cfg,4)})}
   const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' '+sub)}${chip('Kareler: '+seats.map((x,s)=>x.name+' '+yCells(own,s)).join(' · '))}${chip('Bu oyunda puan: '+seats.map((x,s)=>x.name+' +'+pts[s]).join(' · '))}</div>${isDraw?'':rcat(w.cat)}${sesTable(seats.map(x=>x.name))}${window.__yrCheat?`<div class="cinfo" style="margin-top:6px">⚠ ${window.__yrCheat}</div>`:''}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
 
@@ -3526,21 +3527,23 @@ function xpInfo(t){t=t==null?XPS.total:t;let L=1,r=t;while(r>=xpNeed(L)){r-=xpNe
 function xpSave(){try{localStorage.setItem('miu-xp',String(XPS.total));localStorage.setItem('miu-xp-on',XPS.on?'1':'0');localStorage.setItem('miu-xp-mult',String(XPS.mult))}catch(e){}}
 const XH=c=>c?Math.max(1,c.seats.filter(x=>x.p).length):1;
 const XN=(c,d)=>c?c.seats.length:d;
-function xpCalc(won,h,n){const pct=40+Math.round(60*(Math.max(1,h)-1)/Math.max(1,n-1));return Math.round((won?35:20)*pct/100)}
+function xpCalc(won,h,n,rk){const pct=40+Math.round(60*(Math.max(1,h)-1)/Math.max(1,n-1));
+  /* kazanan 35; diğerleri 20 + sıralamaya göre en fazla 5 (yalnız 3+ kişilik, sıralaması olan modlar) */
+  const b=won?35:(n>2&&rk>=2?20+Math.round(5*(n-Math.min(rk,n))/(n-2)):20);return Math.round(b*pct/100)}
 function xpSeriesReset(mode,keep){const s=XPS.ser;if(!keep||!s||s.mode!==mode)XPS.ser={mode,g:0,w:0,l:0,pts:[0,0,0,0],last:-1}}
 function xpGame(mode,o){try{
   if(!XPS.on)return;
   if(!XPS.ser||XPS.ser.mode!==mode)xpSeriesReset(mode,false);
-  const s=XPS.ser;s.g++;let done=false,won=!!o.won;
+  const s=XPS.ser;s.g++;let done=false,won=!!o.won,rk=o.rk||(o.won?1:0);
   if(mode==='ok'){if(o.wi>=0){s.pts[o.wi]+=o.pt;s.last=o.wi}
-    if(s.g>=5){done=true;const mx=Math.max(...s.pts);won=s.pts[0]===mx&&(s.pts.filter(v=>v===mx).length===1||s.last===0)}}
-  else if(mode==='bl'){if(o.won)s.w++;if(s.g>=2){done=true;won=s.w>=1}}
+    if(s.g>=5){done=true;const mx=Math.max(...s.pts);won=s.pts[0]===mx&&(s.pts.filter(v=>v===mx).length===1||s.last===0);rk=won?1:Math.max(2,1+s.pts.filter(v=>v>s.pts[0]).length)}}
+  else if(mode==='bl'){if(o.won)s.w++;(s.rks=s.rks||[]).push(o.rk||1);if(s.g>=2){done=true;won=s.w>=1;rk=won?1:Math.max(2,Math.round(s.rks.reduce((a,b)=>a+b,0)/s.rks.length))}}
   else if(mode==='vm'||mode==='rd'||(mode==='es'&&(o.level||1)===1)){
     if(!o.draw){if(o.won)s.w++;else s.l++}
     if(s.w>=2||s.l>=2||s.g>=5){done=true;won=s.w>s.l}}
   else done=true;
   if(!done){xpToast('Seri: '+(mode==='ok'?s.g+'/5 el':mode==='bl'?s.g+'/2 oyun':s.w+' – '+s.l),null);return}
-  const base=xpCalc(won,o.h||1,o.n||2),gain=base*XPS.mult;
+  const base=xpCalc(won,o.h||1,o.n||2,rk),gain=base*XPS.mult;
   const before=xpInfo().L;XPS.total+=gain;xpSave();const a=xpInfo();
   XPS.ser=null;xpPaint();xpToast('+'+gain+' XP'+(XPS.mult>1?' (×'+XPS.mult+')':''),a.L>before?a.L:null);
 }catch(e){try{(window.__SE=window.__SE||[]).push('xp:'+e.message)}catch(_){}}}
