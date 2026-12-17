@@ -1127,7 +1127,7 @@ const FX=(()=>{let cv,cx,ps=[],raf=0,W=0,H=0,last=0,Q=1,slowN=0,LOW=false;
 const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
   let key='';
   /* tek bir resim çizilir, iki yarıya bölünür: ortada dikiş olmaz */
-  function paint(){const Wf=innerWidth,H=Math.round(innerHeight*1.12),Wh=Math.round(Wf*.54),K=Math.min(2,window.devicePixelRatio||1),k=Wf+'x'+H+'x'+K;if(k===key)return;key=k;
+  function paint(){const Wf=innerWidth,H=Math.round(innerHeight*1.12),Wh=Math.round(Wf*.54),K=Math.min(2,window.devicePixelRatio||1),k=Wf+'x'+Math.round(innerHeight/100)+'x'+K;if(k===key)return;key=k;
     const fc=document.createElement('canvas');fc.width=Math.round(Wf*K);fc.height=Math.round(H*K);const c=fc.getContext('2d');c.scale(K,K);
     let z=11;const rnd=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};const u=Math.min(Wf,520)/414;
     c.fillStyle='#e6dffa';c.fillRect(0,0,Wf,H);
@@ -1150,6 +1150,9 @@ const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
     layer(FRONT,170,110,1,1.3,.3);
     const cut=(cv,sx)=>{cv.width=Math.round(Wh*K);cv.height=fc.height;cv.getContext('2d').drawImage(fc,Math.round(sx*K),0,cv.width,fc.height,0,0,cv.width,fc.height)};
     cut(L.firstChild,0);cut(R.firstChild,Wf-Wh)}
+  function warm(){try{if(!el)build();paint()}catch(e){}}
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy)warm()},500)});
+  setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(warm,{timeout:3000}):setTimeout(warm,800)},1500);
   function build(){el=document.createElement('div');el.id='clouds';el.setAttribute('aria-hidden','true');
     const half=c=>{const h=document.createElement('div');h.className='cl '+c;h.appendChild(document.createElement('canvas'));return h};
     L=half('l');R=half('r');el.append(L,R);document.body.appendChild(el)}
@@ -3461,8 +3464,10 @@ async function launch(mode,opt,keep){document.querySelectorAll('.espiles.out').f
   cancelAll();$('#modal').hidden=true;lastMode=mode;
   try{await CLOUDS.cover()}catch(e){}
   document.body.classList.add('ingame');$('#menu').hidden=true;$('#table').hidden=false;enterWagon(mode);$('#stage').classList.toggle('noidle',mode==='ok');$('#stage').dataset.m=mode;$('#stage').classList.toggle('hasHand',mode==='kk'||mode==='ok'||mode==='vm'||mode==='bl'||mode==='rd'||mode==='ab'||mode==='yr');
-  $('#hand').innerHTML='';$('#center').innerHTML='';$('#seats').innerHTML='';say('');setTimeout(()=>{try{CLOUDS.open()}catch(e){}},160);
+  $('#hand').innerHTML='';$('#center').innerHTML='';$('#seats').innerHTML='';say('');
   if(!keep){if(NETL.phase==='game')NETL.phase='party';NETL.cur=null;NETL.lastGame=null;sesReset()}else if(NETL.cur){if(!NETL.cur.re&&NETL.lastGame!==mode)sesReset();NETL.lastGame=mode}fitLock=FLK;try{xpSeriesReset(mode,!!keep)}catch(e){}const my=SID;let r='again';
+  try{await new Promise(r=>setTimeout(r,120));await CLOUDS.open()}catch(e){}
+  if(my!==SID)return;
   try{while(r==='again'){r=await({kk:()=>kk(),ok:()=>okey(),bl:()=>bluff(opt||blN),vm:()=>varmi(opt||vmN),es:()=>esles(opt||esN),rd:()=>rdort(),ab:()=>amiral(),yr:()=>yol()}[mode])()}}
   catch(e){if(!(e instanceof Cancel)){console.error(e);window.__ERR=e.message+' '+e.stack;say('Bir hata oluştu: '+e.message);return}}
   if(my===SID&&r==='menu')showMenu()}
