@@ -1047,7 +1047,9 @@ const TURN={on:0,dl:0,secs:0,fn:null,fired:false,auto:false,iv:null,noteUntil:0,
     el.hidden=false;el.className=cls;el.textContent=txt}};
 async function timed(sec,f){if(!TURN.elig())return f();TURN.start(sec);try{return await f()}finally{TURN.stop()}}
 
-const sleep=ms=>ask(done=>setTimeout(done,T(ms)));
+/* bulutlar açılana kadar oyun akışı bekler (sahne altta kurulur, ama hamleler başlamaz) */
+let HOLD=null,HOLDR=null;const holdFree=()=>{const r=HOLDR;HOLD=null;HOLDR=null;if(r)r()};
+const sleep=ms=>ask(done=>{const go=()=>setTimeout(done,T(ms));if(HOLD){const sid=SID;HOLD.then(()=>{if(sid===SID)go()})}else go()});
 
 /* ---------- efekt dili: yumuşak, yuvarlak, yay gibi; tüm modlar aynı motoru ve aynı tarifleri kullanır ----------
    Şekil ve hareket hep aynı; anın büyüklüğüne göre sadece yoğunluk ve doygunluk değişir:
@@ -3458,7 +3460,7 @@ function enterWagon(mode){const w=WAGONS.find(x=>x.k===mode);lastRoom=w.id;MUSIC
   $('#decor').innerHTML=(DECOR[w.id]||(()=>''))();
   $('#plq').innerHTML=`<b>${TITLES[mode]}</b>${w.name}`}
 let lastRoom=null;
-function showMenu(){try{CLOUDS.reset()}catch(e){}document.querySelectorAll('.espiles.out').forEach(e=>e.remove());if(NETL.phase==='game'){NETL.phase='party';NETL.cur=null;NETL.waiters.forEach(w=>clearInterval(w.timer));NETL.waiters=[]}partyRender();syncHud();document.body.classList.remove("ingame");FIT=1;{const t=$('#table'),s=$('#stage');s.style.transform='';t.style.height=''}MUSIC.play('menu');delete document.documentElement.dataset.w;cancelAll();$('#modal').hidden=true;$('#menu').hidden=false;setTimeout(fitMenu,30);$('#table').hidden=true;window.scrollTo(0,0)}
+function showMenu(){try{CLOUDS.reset()}catch(e){}holdFree();document.querySelectorAll('.espiles.out').forEach(e=>e.remove());if(NETL.phase==='game'){NETL.phase='party';NETL.cur=null;NETL.waiters.forEach(w=>clearInterval(w.timer));NETL.waiters=[]}partyRender();syncHud();document.body.classList.remove("ingame");FIT=1;{const t=$('#table'),s=$('#stage');s.style.transform='';t.style.height=''}MUSIC.play('menu');delete document.documentElement.dataset.w;cancelAll();$('#modal').hidden=true;$('#menu').hidden=false;setTimeout(fitMenu,30);$('#table').hidden=true;window.scrollTo(0,0)}
 async function launch(mode,opt,keep){document.querySelectorAll('.espiles.out').forEach(e=>e.remove());
   if(!keep&&(mode==='rd'||mode==='ab'||mode==='yr'||mode==='es'||mode==='vm'||mode==='ok'||mode==='bl'||mode==='kk')&&NETL.phase==='party'&&NETL.host&&netPlayers().length>=2){netStartHost(mode,mode==='es'?(opt||esN):mode==='vm'?(opt||vmN):mode==='bl'?(opt||blN):0);return}
   cancelAll();$('#modal').hidden=true;lastMode=mode;
@@ -3466,8 +3468,7 @@ async function launch(mode,opt,keep){document.querySelectorAll('.espiles.out').f
   document.body.classList.add('ingame');$('#menu').hidden=true;$('#table').hidden=false;enterWagon(mode);$('#stage').classList.toggle('noidle',mode==='ok');$('#stage').dataset.m=mode;$('#stage').classList.toggle('hasHand',mode==='kk'||mode==='ok'||mode==='vm'||mode==='bl'||mode==='rd'||mode==='ab'||mode==='yr');
   $('#hand').innerHTML='';$('#center').innerHTML='';$('#seats').innerHTML='';say('');
   if(!keep){if(NETL.phase==='game')NETL.phase='party';NETL.cur=null;NETL.lastGame=null;sesReset()}else if(NETL.cur){if(!NETL.cur.re&&NETL.lastGame!==mode)sesReset();NETL.lastGame=mode}fitLock=FLK;try{xpSeriesReset(mode,!!keep)}catch(e){}const my=SID;let r='again';
-  try{await new Promise(r=>setTimeout(r,120));await CLOUDS.open()}catch(e){}
-  if(my!==SID)return;
+  if(!AUTO()){holdFree();HOLD=new Promise(r=>HOLDR=r);setTimeout(holdFree,6000);setTimeout(()=>{Promise.resolve().then(()=>CLOUDS.open()).catch(()=>{}).then(holdFree)},700)}
   try{while(r==='again'){r=await({kk:()=>kk(),ok:()=>okey(),bl:()=>bluff(opt||blN),vm:()=>varmi(opt||vmN),es:()=>esles(opt||esN),rd:()=>rdort(),ab:()=>amiral(),yr:()=>yol()}[mode])()}}
   catch(e){if(!(e instanceof Cancel)){console.error(e);window.__ERR=e.message+' '+e.stack;say('Bir hata oluştu: '+e.message);return}}
   if(my===SID&&r==='menu')showMenu()}
