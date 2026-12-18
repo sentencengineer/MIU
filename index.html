@@ -9,6 +9,7 @@
 /* hafif mod: yalnızca boşta duran, sürekli çalışan kedi animasyonları durur (tepki animasyonları kalır) */
 .lite .catsvg .tail,.lite .catsvg .bodyg,.lite .catsvg .earL,.lite .catsvg .earR,.lite .nc .tail,.lite .nc .bodyg,.lite .nc .earL,.lite .nc .earR,.lite .nc .headg{animation:none}
 .lite .mode .peek .catbox,.lite .seat .catbox{animation:none}
+.catimg{width:100%;height:auto;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
 /* menü kartlarındaki kedilerin iç animasyonları (kuyruk/kulak/göz) her karede 8 kediyi baştan çizdirip telefonu 2 fps'e düşürüyordu; yalnızca fare üstündeyken oynar */
 .mode:not(:hover) .peek svg *{animation:none!important}
 .lite .catsvg .eye,.lite .nc .eye{animation:none}
@@ -1096,6 +1097,15 @@ function accSVG(k){switch(k){
  case'me':return '<g class="acc"><path d="M38 26L18 14Q13 27 18 40Z" fill="#ff7fa8"/><path d="M38 26L58 14Q63 27 58 40Z" fill="#ff7fa8"/><circle cx="38" cy="27" r="6.5" fill="#ffc2d6"/></g>';
  default:return ''}}
 let CID=0;
+let catTok=0;function fillCats(render){const t=++catTok,ps=[...document.querySelectorAll('#modes .peek')];let i=0;const one=()=>{if(t!==catTok)return;const p=ps[i++];if(!p)return;try{render(p)}catch(e){}setTimeout(one,i<3?0:40)};one()}
+const CAT_TOUCH=matchMedia('(hover:none)').matches;let CAT_SEL=null;
+/* menü kartı kedisi: dokunmatik cihazda tek bir resim (843 parçalı canlı SVG yerine); gizli ruh hali katmanları ilk kediden okunup ayıklanır. Bilgisayarda canlı SVG kalır (fare tepkisi) */
+function menuCat(p){const b=p.querySelector('.catbox');if(!b)return;const svg=catSVG(LOOKS[+p.dataset.look],p.dataset.acc);
+  if(!CAT_TOUCH){b.innerHTML=svg;return}
+  try{if(CAT_SEL===null){b.innerHTML=svg;const hid=new Set();b.querySelectorAll('svg [class]').forEach(e=>{const cs=getComputedStyle(e);if(cs.display==='none'||cs.opacity==='0'||cs.visibility==='hidden')(e.getAttribute('class')||'').split(/\s+/).forEach(c=>{if(/^[\w-]+$/.test(c))hid.add(c)})});CAT_SEL=[...hid].map(c=>'.'+c).join(',')}
+    const d=new DOMParser().parseFromString(svg,'image/svg+xml'),r=d.documentElement;if(r.nodeName!=='svg')throw 0;
+    if(CAT_SEL)r.querySelectorAll(CAT_SEL).forEach(e=>e.remove());r.removeAttribute('style');
+    const im=new Image();im.alt='';im.draggable=false;im.decoding='async';im.className='catimg';im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(r));b.replaceChildren(im)}catch(e){b.innerHTML=svg}}
 function catSVG(L,acc){
   const id='k'+(CID++),S=L.stripe,F=L.fur,B=L.belly,dk='#1b0f19',dl=(-Math.random()*6).toFixed(2)+'s',pat=L.pat;
   const tailS=(pat==='tabby'||pat==='spots')?`<path d="M88 142C126 140 132 98 106 80" fill="none" stroke="${S}" stroke-width="13" stroke-linecap="round" stroke-dasharray="5 10"/>`:'';
@@ -3316,8 +3326,9 @@ function buildMenu(){
     ${w.seg?`<div class="row"><span class="seg" id="${w.seg}"></span></div>`:''}
     <div class="row"><button class="gbtn p" data-play="${w.k}">Oyna</button><button class="gbtn n s" data-rules="${w.k}">Kurallar</button></div></div></article>`).join('');
   $$('#modes .mode').forEach(a=>mkTile(ART.pure[({rd:'murdum',es:'sari',ab:'mavi',yr:'eflatun'})[a.dataset.k]||PC[a.dataset.w]],null,u=>a.style.setProperty('--cp',`url(${u})`)));
-  $$('#modes .peek').forEach(p=>{const l=LOOKS[+p.dataset.look];p.innerHTML=`<div class="catwrap"><div class="catbox">${catSVG(l,p.dataset.acc)}</div></div>`;
+  $$('#modes .peek').forEach(p=>{p.innerHTML='<div class="catwrap"><div class="catbox"></div></div>';
     const art=p.closest('.mode'),w=p.firstChild;art.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;w.classList.add('m-happy');sfx('pop')});art.addEventListener('pointerleave',()=>w.classList.remove('m-happy'))});
+  fillCats(menuCat);
 }
 function enterWagon(mode){const w=WAGONS.find(x=>x.k===mode);lastRoom=w.id;MUSIC.play(w.id);document.documentElement.dataset.w=w.id;
   $('#decor').innerHTML=(DECOR[w.id]||(()=>''))();
@@ -3549,7 +3560,7 @@ window.catSVG=function(L,acc){
   return s.replace('overflow:visible"','overflow:visible;--d:'+(-Math.random()*6).toFixed(2)+'s"').split('ZP-').join('z'+(++uid)+'-');
 };
 function rerenderMenu(){
-  document.querySelectorAll('#modes .peek').forEach(p=>{const b=p.querySelector('.catbox');if(b)b.innerHTML=catSVG(LOOKS[+p.dataset.look],p.dataset.acc)});
+  CAT_SEL=null;fillCats(menuCat);
 }
 function paintYr(teal){
   const a=document.querySelector('.mode[data-k="yr"]');if(!a)return;
