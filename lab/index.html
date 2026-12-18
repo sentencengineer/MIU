@@ -1127,35 +1127,40 @@ const FX=(()=>{let cv,cx,ps=[],raf=0,W=0,H=0,last=0,Q=1,slowN=0,LOW=false;
   return{init,burst,ring,confetti,lose,level,dust,slam,clear,low,mixc,CREAM,GOLD,TIER}})();
 /* oyun açılışı: bulutlar iki yandan kapanır, oyun sahnesi arkada kurulur, sonra bulutlar iki yana aralanır */
 const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
-  let key='';
-  /* tek bir resim çizilir, iki yarıya bölünür: ortada dikiş olmaz */
-  function paint(){const Wf=innerWidth,H=Math.round(innerHeight*1.12),Wh=Math.round(Wf*.54),K=Math.min(1.5,window.devicePixelRatio||1),k=Wf+'x'+Math.round(innerHeight/100)+'x'+K;if(k===key)return false;key=k;
+  let key='',gen=null,ready=false;
+  /* tek bir resim çizilir, iki yarıya bölünür: ortada dikiş olmaz. Çizim küçük parçalara bölünür (kare başına ~5 ms), bulutlar hazır resimlerden çoğaltılır */
+  function* job(Wf,H,Wh,K){
     const fc=document.createElement('canvas');fc.width=Math.round(Wf*K);fc.height=Math.round(H*K);const c=fc.getContext('2d');c.scale(K,K);
     let z=11;const rnd=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};const u=Math.min(Wf,520)/414;
-    c.fillStyle='#e6dffa';c.fillRect(0,0,Wf,H);
+    c.fillStyle='#e6dffa';c.fillRect(0,0,Wf,H);yield;
     /* oyunun çizgi stili: net kenar, ince eflatun çerçeve, altı düz gölge */
-    const cloud=(cx,cy,s,fl,pal)=>{s*=u;const w=210*s*(.85+rnd()*.3),h=50*s,r0=h/2,f=fl?-1:1,p=new Path2D();
+    const FAR={ol:'#c4b5ee',ow:2,sh:'#d9cff5',fi:'#ebe6fb'},MID={ol:'#c0b0ec',ow:2.2,sh:'#dde4ff',fi:'#f6f3ff'},FRONT={ol:'#b9a8ea',ow:2.6,sh:'#d9e2ff',fi:'#ffffff'};
+    const S0=1.15,pad=8,sw=Math.ceil(210*S0*1.15*u+2*pad+12),sh_=Math.ceil(170*S0*u+2*pad+20),ax=sw/2,ay=Math.ceil(150*S0*u+pad);
+    const sprite=pal=>{const cv=document.createElement('canvas');cv.width=Math.round(sw*K);cv.height=Math.round(sh_*K);const g=cv.getContext('2d');g.scale(K,K);
+      const s=S0*u,w=210*s*(.85+rnd()*.3),h=50*s,r0=h/2,p=new Path2D(),cx=ax,cy=ay;
       p.rect(cx-w/2+r0,cy-h/2,w-2*r0,h);p.arc(cx-w/2+r0,cy,r0,0,6.2832);p.moveTo(cx+w/2,cy);p.arc(cx+w/2-r0,cy,r0,0,6.2832);
-      const bump=(dx,dy,r)=>{p.moveTo(cx+f*dx+r,cy+dy);p.arc(cx+f*dx,cy+dy,r,0,6.2832)};
+      const bump=(dx,dy,r)=>{p.moveTo(cx+dx+r,cy+dy);p.arc(cx+dx,cy+dy,r,0,6.2832)};
       bump(-.27*w,-h*.3,.19*w*(.85+rnd()*.3));bump(.02*w+(rnd()-.5)*.1*w,-h*.5-.07*w,.27*w*(.9+rnd()*.2));bump(.3*w,-h*.28,.17*w*(.85+rnd()*.3));
       if(rnd()<.5)bump(.14*w,-h*.2,.15*w);
-      c.lineJoin='round';c.lineWidth=pal.ow*2;c.strokeStyle=pal.ol;c.stroke(p);
-      c.fillStyle=pal.sh;c.fill(p);
-      c.save();c.clip(p);c.translate(0,-9*s-2);c.fillStyle=pal.fi;c.fill(p);c.restore()};
-    const FAR={ol:'#c4b5ee',ow:2,sh:'#d9cff5',fi:'#ebe6fb'},MID={ol:'#c0b0ec',ow:2.2,sh:'#dde4ff',fi:'#f6f3ff'},FRONT={ol:'#b9a8ea',ow:2.6,sh:'#d9e2ff',fi:'#ffffff'};
-    /* gökyüzü hiç görünmesin: her katman ekranı hücre hücre, üst üste binecek şekilde doldurur; alttakiler üsttekilerin üstüne biner */
-    const layer=(pal,cw,ch,s0,s1,skip)=>{const cols=Math.ceil(Wf/(cw*u))+1,rowsN=Math.ceil(H/(ch*u))+1,L=[];
+      g.lineJoin='round';g.lineWidth=pal.ow*2;g.strokeStyle=pal.ol;g.stroke(p);
+      g.fillStyle=pal.sh;g.fill(p);
+      g.save();g.clip(p);g.translate(0,-9*s-2);g.fillStyle=pal.fi;g.fill(p);g.restore();return cv};
+    const SP=new Map();for(const pal of[FAR,MID,FRONT]){const a=[];for(let i=0;i<4;i++){a.push(sprite(pal));yield}SP.set(pal,a)}
+    const cloud=(cx,cy,s,fl,pal)=>{const a=SP.get(pal),cv=a[Math.floor(rnd()*a.length)],f=s/S0;c.save();c.translate(cx,cy);c.scale(fl?-f:f,f);c.drawImage(cv,-ax,-ay,sw,sh_);c.restore()};
+    const layer=function*(pal,cw,ch,s0,s1,skip){const cols=Math.ceil(Wf/(cw*u))+1,rowsN=Math.ceil(H/(ch*u))+1,L=[];
       for(let r=0;r<rowsN;r++)for(let q=0;q<cols;q++){if(rnd()<skip)continue;L.push([(q+(r%2?.5:0)-.25+(rnd()-.5)*.5)*cw*u,(r-.1+(rnd()-.5)*.5)*ch*u,s0+rnd()*(s1-s0),rnd()<.5])}
-      L.sort((a,b)=>a[1]-b[1]);for(const[x,y,sc,fl]of L)cloud(x,y,sc,fl,pal)};
-    layer(FAR,130,60,.8,1.05,0);
-    layer(MID,150,80,.9,1.15,.15);
-    layer(FRONT,170,110,1,1.3,.3);
+      L.sort((a,b)=>a[1]-b[1]);let n=0;for(const[x,y,sc,fl]of L){cloud(x,y,sc,fl,pal);if(++n%10===0)yield}};
+    /* gökyüzü hiç görünmesin: her katman ekranı hücre hücre, üst üste binecek şekilde doldurur */
+    yield*layer(FAR,130,60,.8,1.05,0);yield*layer(MID,150,80,.9,1.15,.15);yield*layer(FRONT,170,110,1,1.3,.3);
     const cut=(cv,sx)=>{cv.width=Math.round(Wh*K);cv.height=fc.height;cv.getContext('2d',{alpha:false}).drawImage(fc,Math.round(sx*K),0,cv.width,fc.height,0,0,cv.width,fc.height)};
-    cut(L.firstChild,0);cut(R.firstChild,Wf-Wh);return true}
-  /* ilk gösterimdeki takılmayı önlemek için katmanlar boş zamanda bir kez neredeyse görünmez biçimde çizdirilir */
-  function warm(){try{if(!el)build();const fresh=paint();if(fresh!==false&&!busy&&!AUTO()){el.style.opacity='.02';el.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!busy){el.classList.remove('on')}el.style.opacity=''}))}}catch(e){}}
+    cut(L.firstChild,0);yield;cut(R.firstChild,Wf-Wh)}
+  const finishNow=()=>{while(gen){const r=gen.next();if(r.done){gen=null;ready=true}}};
+  function step(){if(!gen)return;const t=performance.now();try{while(gen&&performance.now()-t<5){const r=gen.next();if(r.done){gen=null;ready=true}}}catch(e){gen=null}if(gen)setTimeout(step,24)}
+  /* hazırlık: boş zamanda, parça parça (menüyü kilitlemez); yeni boyut gelirse baştan planlanır */
+  function plan(){const Wf=innerWidth,H=Math.round(innerHeight*1.12),Wh=Math.round(Wf*.54),K=Math.min(1.5,window.devicePixelRatio||1),k=Wf+'x'+Math.round(innerHeight/100)+'x'+K;if(k===key)return false;key=k;ready=false;gen=job(Wf,H,Wh,K);return true}
+  function warm(){try{if(!el)build();if(plan())setTimeout(step,0)}catch(e){}}
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy)warm()},500)});
-  setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(warm,{timeout:3000}):setTimeout(warm,800)},1500);
+  setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(warm,{timeout:4000}):setTimeout(warm,2500)},2500);
   function build(){el=document.createElement('div');el.id='clouds';el.setAttribute('aria-hidden','true');
     const half=c=>{const h=document.createElement('div');h.className='cl '+c;h.appendChild(document.createElement('canvas'));return h};
     L=half('l');R=half('r');el.append(L,R);document.body.appendChild(el)}
@@ -1178,7 +1183,7 @@ const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
     const o={duration:dur,easing:inn?'cubic-bezier(.2,.7,.25,1)':'cubic-bezier(.45,0,.2,1)',fill:'forwards'};
     const an=[L.animate(mk(-1,1),o),R.animate(mk(1,0),{...o,delay:inn?40:60})];probe(kind,lt,an,dur+60);return an};
   const wait=a=>Promise.all(a.map(x=>x.finished)).catch(()=>{});
-  async function cover(){if(AUTO()||busy)return;if(!el)build();paint();busy=1;el.classList.add('on');el.style.pointerEvents='auto';clearTimeout(wd);wd=setTimeout(()=>open(),4500);await wait(run('in'))}
+  async function cover(){if(AUTO()||busy)return;if(!el)build();plan();finishNow();busy=1;el.classList.add('on');el.style.pointerEvents='auto';clearTimeout(wd);wd=setTimeout(()=>open(),4500);await wait(run('in'))}
   async function open(){if(!el||!busy)return;clearTimeout(wd);el.style.pointerEvents='none';await wait(run('out'));reset()}
   function reset(){clearTimeout(wd);if(!el)return;el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.classList.remove('on');busy=0}
   return{cover,open,reset}})();
