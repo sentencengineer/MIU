@@ -11,6 +11,8 @@
 /* hafif mod: yalnızca boşta duran, sürekli çalışan kedi animasyonları durur (tepki animasyonları kalır) */
 .lite .catsvg .tail,.lite .catsvg .bodyg,.lite .catsvg .earL,.lite .catsvg .earR,.lite .nc .tail,.lite .nc .bodyg,.lite .nc .earL,.lite .nc .earR,.lite .nc .headg{animation:none}
 .lite .mode .peek .catbox,.lite .seat .catbox{animation:none}
+/* menü kartlarındaki kedilerin iç animasyonları (kuyruk/kulak/göz) her karede 8 kediyi baştan çizdirip telefonu 2 fps'e düşürüyordu; yalnızca fare üstündeyken oynar */
+.mode:not(:hover) .peek svg *{animation:none!important}
 .lite .catsvg .eye,.lite .nc .eye{animation:none}
 .lite .yc.mine{box-shadow:inset 0 0 0 3px #fff!important}
 .lite .yc.theirs{box-shadow:inset 0 0 0 2.5px rgba(70,30,70,.5)!important}
