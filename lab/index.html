@@ -1127,7 +1127,7 @@ const FX=(()=>{let cv,cx,ps=[],raf=0,W=0,H=0,last=0,Q=1,slowN=0,LOW=false;
   return{init,burst,ring,confetti,lose,level,dust,slam,clear,low,mixc,CREAM,GOLD,TIER}})();
 /* oyun açılışı: bulutlar iki yandan kapanır, oyun sahnesi arkada kurulur, sonra bulutlar iki yana aralanır */
 const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
-  let key='',gen=null,ready=false;
+  let key='',gen=null,ready=false,enabled=true;try{enabled=localStorage.getItem('miu-clouds')!=='0'}catch(e){}
   /* tek bir resim çizilir, iki yarıya bölünür: ortada dikiş olmaz. Çizim küçük parçalara bölünür (kare başına ~5 ms), bulutlar hazır resimlerden çoğaltılır */
   function* job(Wf,H,Wh,K){
     const fc=document.createElement('canvas');fc.width=Math.round(Wf*K);fc.height=Math.round(H*K);const c=fc.getContext('2d');c.scale(K,K);
@@ -1152,13 +1152,13 @@ const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
       L.sort((a,b)=>a[1]-b[1]);let n=0;for(const[x,y,sc,fl]of L){cloud(x,y,sc,fl,pal);if(++n%10===0)yield}};
     /* gökyüzü hiç görünmesin: her katman ekranı hücre hücre, üst üste binecek şekilde doldurur */
     yield*layer(FAR,130,60,.8,1.05,0);yield*layer(MID,150,80,.9,1.15,.15);yield*layer(FRONT,170,110,1,1.3,.3);
-    const cut=(cv,sx)=>{cv.width=Math.round(Wh*K);cv.height=fc.height;cv.getContext('2d',{alpha:false}).drawImage(fc,Math.round(sx*K),0,cv.width,fc.height,0,0,cv.width,fc.height)};
-    cut(L.firstChild,0);yield;cut(R.firstChild,Wf-Wh)}
+    const cut=function*(cv,sx){cv.width=Math.round(Wh*K);cv.height=fc.height;const g=cv.getContext('2d',{alpha:false}),N=4,hh=Math.ceil(fc.height/N);for(let i=0;i<N;i++){const y=i*hh,h=Math.min(hh,fc.height-y);g.drawImage(fc,Math.round(sx*K),y,cv.width,h,0,y,cv.width,h);yield}};
+    yield*cut(L.firstChild,0);yield*cut(R.firstChild,Wf-Wh)}
   const finishNow=()=>{while(gen){const r=gen.next();if(r.done){gen=null;ready=true}}};
   function step(){if(!gen)return;const t=performance.now();try{while(gen&&performance.now()-t<5){const r=gen.next();if(r.done){gen=null;ready=true}}}catch(e){gen=null}if(gen)setTimeout(step,24)}
   /* hazırlık: boş zamanda, parça parça (menüyü kilitlemez); yeni boyut gelirse baştan planlanır */
   function plan(){const Wf=innerWidth,H=Math.round(innerHeight*1.12),Wh=Math.round(Wf*.54),K=Math.min(1.5,window.devicePixelRatio||1),k=Wf+'x'+Math.round(innerHeight/100)+'x'+K;if(k===key)return false;key=k;ready=false;gen=job(Wf,H,Wh,K);return true}
-  function warm(){try{if(!el)build();if(plan())setTimeout(step,0)}catch(e){}}
+  function warm(){try{if(!enabled)return;if(!el)build();if(plan())setTimeout(step,0)}catch(e){}}
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy)warm()},500)});
   setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(warm,{timeout:4000}):setTimeout(warm,2500)},2500);
   function build(){el=document.createElement('div');el.id='clouds';el.setAttribute('aria-hidden','true');
@@ -1183,10 +1183,11 @@ const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
     const o={duration:dur,easing:inn?'cubic-bezier(.2,.7,.25,1)':'cubic-bezier(.45,0,.2,1)',fill:'forwards'};
     const an=[L.animate(mk(-1,1),o),R.animate(mk(1,0),{...o,delay:inn?40:60})];probe(kind,lt,an,dur+60);return an};
   const wait=a=>Promise.all(a.map(x=>x.finished)).catch(()=>{});
-  async function cover(){if(AUTO()||busy)return;if(!el)build();plan();finishNow();busy=1;el.classList.add('on');el.style.pointerEvents='auto';clearTimeout(wd);wd=setTimeout(()=>open(),4500);await wait(run('in'))}
+  async function cover(){if(AUTO()||busy||!enabled)return;if(!el)build();plan();finishNow();busy=1;el.classList.add('on');el.style.pointerEvents='auto';clearTimeout(wd);wd=setTimeout(()=>open(),4500);await wait(run('in'))}
   async function open(){if(!el||!busy)return;clearTimeout(wd);el.style.pointerEvents='none';await wait(run('out'));reset()}
   function reset(){clearTimeout(wd);if(!el)return;el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.classList.remove('on');busy=0}
-  return{cover,open,reset}})();
+  function setOn(v){enabled=!!v;try{localStorage.setItem('miu-clouds',enabled?'1':'0')}catch(e){}if(!enabled){reset();gen=null;ready=false;key='';if(el){el.remove();el=null}}else setTimeout(warm,400)}
+  return{cover,open,reset,get on(){return enabled},set:setOn}})();
 const rectOf=e=>{if(!e)return{x:innerWidth/2,y:innerHeight/2,w:40,h:60};if(e.x!=null&&e.w!=null&&!e.getBoundingClientRect)return e;const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
 function burstAt(e,o){const r=rectOf(e);FX.burst(r.x,r.y,o)}
 function floatText(e,txt,color){if(AUTO())return;const r=rectOf(e),d=document.createElement('div');d.className='floatt';d.textContent=txt;if(color)d.style.color=color;d.style.left=(r.x-30)+'px';d.style.top=(r.y-20)+'px';document.body.appendChild(d);FLY.add(d);
@@ -3483,7 +3484,7 @@ async function launch(mode,opt,keep){document.querySelectorAll('.espiles.out').f
   document.body.classList.add('ingame');$('#menu').hidden=true;$('#table').hidden=false;enterWagon(mode);$('#stage').classList.toggle('noidle',mode==='ok');$('#stage').dataset.m=mode;$('#stage').classList.toggle('hasHand',mode==='kk'||mode==='ok'||mode==='vm'||mode==='bl'||mode==='rd'||mode==='ab'||mode==='yr');
   $('#hand').innerHTML='';$('#center').innerHTML='';$('#seats').innerHTML='';say('');
   if(!keep){if(NETL.phase==='game')NETL.phase='party';NETL.cur=null;NETL.lastGame=null;sesReset()}else if(NETL.cur){if(!NETL.cur.re&&NETL.lastGame!==mode)sesReset();NETL.lastGame=mode}fitLock=FLK;try{xpSeriesReset(mode,!!keep)}catch(e){}const my=SID;let r='again';
-  if(!AUTO()){holdFree();HOLD=new Promise(r=>HOLDR=r);setTimeout(holdFree,6000);setTimeout(()=>{Promise.resolve().then(()=>CLOUDS.open()).catch(()=>{}).then(holdFree)},700)}
+  if(!AUTO()&&CLOUDS.on){holdFree();HOLD=new Promise(r=>HOLDR=r);setTimeout(holdFree,6000);setTimeout(()=>{Promise.resolve().then(()=>CLOUDS.open()).catch(()=>{}).then(holdFree)},700)}
   try{while(r==='again'){r=await({kk:()=>kk(),ok:()=>okey(),bl:()=>bluff(opt||blN),vm:()=>varmi(opt||vmN),es:()=>esles(opt||esN),rd:()=>rdort(),ab:()=>amiral(),yr:()=>yol()}[mode])()}}
   catch(e){if(!(e instanceof Cancel)){console.error(e);window.__ERR=e.message+' '+e.stack;say('Bir hata oluştu: '+e.message);return}}
   if(my===SID&&r==='menu')showMenu()}
@@ -3526,13 +3527,13 @@ $('#rl').onclick=()=>{if(lastMode)showRules(lastMode)};
   $('#spd').onclick=()=>{if(NETL.tr&&NETL.phase==='game'&&!NETL.host){say('Hızı kurucu belirler');return}const i=PACES.findIndex(p=>p[0]===PACE);PACE=PACES[(i+1)%PACES.length][0];try{localStorage.setItem('miu-pace',String(PACE))}catch(e){}syncHud();if(NETL.tr&&NETL.host&&NETL.phase==='game')NETL.tr.send({t:'pace',v:PACE})};
   const togSnd=()=>{MUTE=!MUTE;try{localStorage.setItem('miu-mute2',MUTE?'1':'0')}catch(e){}applyMute();syncHud();MUSIC.refresh();if(!MUTE)sfx('pop')};
   const togMus=()=>{NOMUS=!NOMUS;try{localStorage.setItem('miu-nomus2',NOMUS?'1':'0')}catch(e){}syncHud();MUSIC.refresh();sfx('ui')};
-  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label id="lmus">Müzik<input type="range" id="vmus" min="0" max="100"></label><label id="lsfx">Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button><button type="button" id="vfxr" class="gbtn"></button><button type="button" id="vfps" class="gbtn"></button>';document.body.appendChild(vp);
-  const vmSync=()=>{$('#vmus').value=Math.round(VOLM*100);$('#vsfx').value=Math.round(VOLS*100);$('#vmute').textContent=MUTE?'Sesi aç':'Sessiz';$('#vfxr').textContent='Hafif mod: '+(LITE.on?'Açık':'Kapalı');$('#vfps').textContent='FPS göster: '+(FPSM.on?'Açık':'Kapalı')};
+  const vp=document.createElement('div');vp.id='vpop';vp.hidden=true;vp.innerHTML='<label id="lmus">Müzik<input type="range" id="vmus" min="0" max="100"></label><label id="lsfx">Efekt<input type="range" id="vsfx" min="0" max="100"></label><button type="button" id="vmute" class="gbtn"></button><button type="button" id="vcld" class="gbtn"></button><button type="button" id="vfxr" class="gbtn"></button><button type="button" id="vfps" class="gbtn"></button>';document.body.appendChild(vp);
+  const vmSync=()=>{$('#vmus').value=Math.round(VOLM*100);$('#vsfx').value=Math.round(VOLS*100);$('#vmute').textContent=MUTE?'Sesi aç':'Sessiz';$('#vfxr').textContent='Hafif mod: '+(LITE.on?'Açık':'Kapalı');$('#vcld').textContent='Bulutlar: '+(CLOUDS.on?'Açık':'Kapalı');$('#vfps').textContent='FPS göster: '+(FPSM.on?'Açık':'Kapalı')};
   $('#vmus').oninput=e=>{if(MUTE){MUTE=false;try{localStorage.setItem('miu-mute2','0')}catch(x){}applyMute();vmSync()}setVols(null,e.target.value/100);syncHud()};
   $('#vsfx').oninput=e=>{setVols(e.target.value/100,null);syncHud()};
   $('#vsfx').onchange=()=>{if(!MUTE)sfx('pop')};
-  $('#vmute').onclick=()=>{togSnd();vmSync()};$('#vfxr').onclick=()=>{LITE.set(!LITE.on);vmSync();sfx('pop')};$('#vfps').onclick=()=>{FPSM.set(!FPSM.on);vmSync();sfx('pop')};
-  const openVol=(btn,mus)=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();$('#lmus').hidden=!mus;$('#lsfx').hidden=mus;$('#vmute').hidden=mus;$('#vfxr').hidden=mus;$('#vfps').hidden=mus;vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
+  $('#vmute').onclick=()=>{togSnd();vmSync()};$('#vfxr').onclick=()=>{LITE.set(!LITE.on);vmSync();sfx('pop')};$('#vcld').onclick=()=>{CLOUDS.set(!CLOUDS.on);vmSync();sfx('pop')};$('#vfps').onclick=()=>{FPSM.set(!FPSM.on);vmSync();sfx('pop')};
+  const openVol=(btn,mus)=>{if(!vp.hidden&&vp._for===btn){vp.hidden=true;return}vmSync();$('#lmus').hidden=!mus;$('#lsfx').hidden=mus;$('#vmute').hidden=mus;$('#vfxr').hidden=mus;$('#vcld').hidden=mus;$('#vfps').hidden=mus;vp.hidden=false;vp._for=btn;const r=btn.getBoundingClientRect(),w=vp.offsetWidth||190;vp.style.top=(r.bottom+8)+'px';vp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
   document.addEventListener('pointerdown',e=>{if(!vp.hidden&&!e.target.closest('#vpop,#snd,#snd2,#mus,#mus2'))vp.hidden=true},true);
   $('#snd').onclick=e=>openVol(e.currentTarget,false);$('#snd2').onclick=e=>openVol(e.currentTarget,false);$('#mus').onclick=e=>openVol(e.currentTarget,true);$('#mus2').onclick=e=>openVol(e.currentTarget,true);
   document.addEventListener('click',e=>{if(e.target.closest('.gbtn,.ibtn,.seg button'))sfx('ui')},true);
