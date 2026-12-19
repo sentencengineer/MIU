@@ -636,6 +636,11 @@ body:has(#menu:not([hidden])){background:transparent}
 /* v10: renk okeyi masa kartları dış çerçevesiz */
 #felt.sq .obj.hot::after{display:none!important}
 #felt.sq #center .okrow .obj.hot{padding:0!important}
+#center .rzrow{display:flex;flex-direction:row;gap:30px;align-items:center;justify-content:center}
+#center .rzrow .obj{flex-direction:row;justify-content:center}
+#center .rzrow .cimg,#center .rzrow .obj .deck{width:88px}
+#center .rzrow .deck img:nth-child(2){transform:translate(4px,-4px)}#center .rzrow .deck img:nth-child(3){transform:translate(8px,-8px)}
+#center .rzrow .cimg.ph{width:88px;height:179px;border:0;background:rgba(255,255,255,.1);box-shadow:none;border-radius:8px}
 #felt.sq #center .okrow .cimg.ph{border:0;background:rgba(255,255,255,.1)}
 /* v10: eşleştirme */
 #felt:has(.esgrid){border-radius:26px!important;padding:76px 2px 10px!important}
@@ -2068,7 +2073,7 @@ async function zincir(n){
   function upd(){P.forEach(p=>{p.cat.sub(sesStar(p.name)+' '+p.hand.length+' kart');p.cat.slot('')})}
   function paint(){upd();
     setCenter(`<div class="cinfo">${n>2?chip('Yön <b>'+(dir>0?'↻':'↺')+'</b>'):''}${pending?chip('Zincir <b>+'+pending+'</b>'):''}${chip('Deste <b>'+deck.length+'</b>')}</div>
-      <div class="okrow"><div class="obj" id="zdeck"><div class="deck">${imgs(3)}</div></div><div class="obj" id="ztop"></div></div>`);
+      <div class="okrow rzrow"><div class="obj" id="zdeck"><div class="deck">${imgs(3)}</div></div><div class="obj" id="ztop"></div></div>`);
     setTop();showHand(me.hand)}
   const legalOf=h=>{if(!top)return{m:'open',c:h.slice()};
     if(pending>0){const pu=h.filter(rzPure);if(pu.length)return{m:'chain',c:pu};return{m:'defend',c:h.filter(k=>!rzPure(k)&&k.cols.includes(top.cols[0]))}}
@@ -2077,12 +2082,12 @@ async function zincir(n){
     if(k<=0)return;const fresh=new Set();
     p.cat.mood(k>=4?'shock':'sad',900);if(k>=2)p.cat.say(k+' kart çekiyor',{kind:k>=4?'alert':'',ms:1300});
     for(let i=0;i<k;i++){if(!refill())break;const c=deck.pop();p.hand.push(c);fresh.add(c.uid);
-      if(i<5)await fly(p.human?c.img:ART.back,$('#zdeck'),p.human?$('#hand'):p.cat.wrap,{w:46,dur:340,lift:0})}
+      if(i<5)await fly(p.human?c.img:ART.back,$('#zdeck'),p.human?$('#hand'):p.cat.wrap,{w:60,dur:340,lift:0})}
     sfx('flip');paint();if(p.human)showHand(p.hand,{fresh})}
   /* bir kart atar; etkiyi uygular; {rv,skip} döner */
   async function put(p,card,from,mode){
     const prev=top;p.hand.splice(p.hand.indexOf(card),1);if(p.human)showHand(p.hand);
-    await fly(card.img,from,$('#ztop'),{w:62,dur:480,throw:true});
+    await fly(card.img,from,$('#ztop'),{w:88,dur:480,throw:true});
     if(prev)disc.push(prev);top=card;setTop();upd();window.__rzMoves++;
     let rv=false,skip=false;
     if(mode!=='defend'){
