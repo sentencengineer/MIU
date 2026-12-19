@@ -3908,6 +3908,19 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 .gt .peek .catwrap{position:absolute;left:50%;bottom:-3px;height:96%;width:auto;aspect-ratio:120/150;max-width:140%;transform:translateX(-50%);filter:none}
 .gt .peek .catbox,.gt .peek .catsvg,.gt .peek .catimg{width:100%;height:100%;display:block}
 @media (max-width:700px){.gt .sign em{display:none}.gt .sign small{display:none}.gt.flag .sign small{display:block}}
+
+/* ortak dil: şekerli, beyaz çerçeveli, alttan kalın gölgeli */
+#gcols{grid-template-columns:1fr 1fr 1fr!important;width:min(100%,720px);gap:16px!important;padding:0 6px}
+.gcol,.gcol.c{grid-template-rows:auto 1.7fr 1fr 1fr!important}
+.gcol .gt,.gcol .gt.flag,.gcol.c .gt.flag{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 7px 0 rgba(86,40,120,.38)) drop-shadow(0 12px 9px rgba(70,30,110,.3))!important}
+.gcol.c .gt.flag{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 7px 0 rgba(86,40,120,.38)) drop-shadow(0 0 12px rgba(255,214,74,1)) drop-shadow(0 0 30px rgba(255,214,74,.85)) saturate(1.3) brightness(1.1)!important}
+.gt .gb{background:linear-gradient(180deg,color-mix(in srgb,var(--cc1) 48%,#fff),var(--cc2))!important}
+.gt .gb::after{content:"";position:absolute;inset:0;background:var(--cp,none) 0 0/90px auto;opacity:.17;pointer-events:none}
+.gt .sign{background:linear-gradient(180deg,#fffdf7,#f6ead3)!important;border:0!important;border-radius:99px!important;padding:6px 8px 8px!important;box-shadow:0 4px 0 #c7ae86,0 8px 8px rgba(70,30,110,.25),inset 0 2px 0 #fff!important}
+.gt .sign b{color:#5a1f4a!important;text-shadow:none}
+.gt .door{border:3px solid rgba(255,255,255,.92)!important;border-bottom:0!important;background:radial-gradient(ellipse 80% 70% at 50% 100%,#ffe27a,#8f3d78 62%,#2e1440)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.35)}
+.gcol.c .gt.flag .sign b,.gt.flag .sign b{font-size:clamp(14px,2.2vh,19px)!important}
+.gh{border:3px solid #fff!important;border-radius:99px!important;box-shadow:0 4px 0 rgba(86,40,120,.38),0 8px 8px rgba(70,30,110,.22),inset 0 2px 0 rgba(255,255,255,.45)!important;margin-bottom:6px}
 /* hızlı oyna: kayan tuş */
 .hqw .hqa{position:absolute;top:calc(clamp(84px,14vh,128px)/2 - 18px);width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:rgba(58,26,42,.62);color:#fff;font:700 24px/1 var(--disp);display:flex;align-items:center;justify-content:center;padding:0 0 3px;z-index:5;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .hqw .hqa.l{left:-21px}.hqw .hqa.r{right:-21px}
@@ -4194,7 +4207,7 @@ function lightning(){layoutStrips();const vert=innerWidth>700;
 const ROOF='<svg class="roof" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon class="rp" points="50,2 99,29 1,29"/><polyline class="sh" points="33.8,11 66.2,11"/><polyline class="sh" points="17.7,20 82.3,20"/><polygon class="hl" points="50,5 34,13 50,13"/></svg>';
 function tile(k,flag,i){const w=W(k);return `<button class="gt${flag?' flag':''}${i===0?' f1':''}" data-w="${w.id}" data-k="${k}"${CPM[k]?` style="--cp:${CPM[k]}"`:''}><div class="gb"><div class="sign"><b>${w.title}</b></div><div class="door">${flag?`<div class="peek" data-look="${w.look}" data-acc="${w.acc}"><div class="catwrap"><div class="catbox"></div></div></div>`:`<i style="--bd:${(Math.random()*3).toFixed(1)}s"></i><i style="--bd:${(Math.random()*3).toFixed(1)}s"></i>`}</div></div></button>`}
 function showGames(){const box=$('#gcols');if(box.dataset.done)return;box.dataset.done=1;
- box.innerHTML=CATS.map(c=>`<div class="gcol${c.c?' c':''}"><div class="gh" style="--cc1:${c.c1};--cc2:${c.c2}">${c.name}</div>${c.ks.map((k,i)=>tile(k,i===0,i)).join('')}</div>`).join('');
+ box.innerHTML=CATS.map(c=>`<div class="gcol${c.c?' c':''}" style="--cc1:${c.c1};--cc2:${c.c2}"><div class="gh">${c.name}</div>${c.ks.map((k,i)=>tile(k,i===0,i)).join('')}</div>`).join('');
  $$('#gcols .gt').forEach(t=>t.onclick=()=>openSheet(t.dataset.k));
  $$('#gcols .peek').forEach((p,i)=>setTimeout(()=>{try{menuCat(p)}catch(e){}},i*40))}
 /* ---- oyun kartı (alttan açılır) ---- */
