@@ -3909,12 +3909,19 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 .gt .peek .catbox,.gt .peek .catsvg,.gt .peek .catimg{width:100%;height:100%;display:block}
 @media (max-width:700px){.gt .sign em{display:none}.gt .sign small{display:none}.gt.flag .sign small{display:block}}
 /* hızlı oyna: kayan tuş */
+.hqw .hqa{position:absolute;top:calc(clamp(84px,14vh,128px)/2 - 18px);width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:rgba(58,26,42,.62);color:#fff;font:700 24px/1 var(--disp);display:flex;align-items:center;justify-content:center;padding:0 0 3px;z-index:5;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.hqw .hqa.l{left:-21px}.hqw .hqa.r{right:-21px}
+.hqw .hqa:active{transform:scale(.92)}
+.hqd{display:flex;gap:7px;margin-top:2px}
+.hqd i{width:9px;height:9px;border-radius:50%;background:rgba(90,36,16,.28);border:2px solid #fff;cursor:pointer;transition:all .25s}
+.hqd i.on{background:#ee5f9c;width:22px;border-radius:9px}
+
 .hq{padding:0}
 .hqtrack{display:flex;width:100%;height:100%;transition:transform .65s cubic-bezier(.6,.04,.2,1);will-change:transform}
-.hqs{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:space-between;gap:2%;padding:0 5% 0 3%;--hc:#5a2410;--hs:rgba(255,255,255,.7);background:linear-gradient(180deg,#fff3a8,#ffcf3f 52%,#ff9d3a)}
+.hqs{box-sizing:border-box;min-width:0;flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:space-between;gap:2%;padding:0 8% 0 3%;--hc:#5a2410;--hs:rgba(255,255,255,.7);background:linear-gradient(180deg,#fff3a8,#ffcf3f 52%,#ff9d3a)}
 .hqs.online{background:linear-gradient(180deg,#e2f5ff,#7cc8ff 52%,#3a7fe0);--hc:#fff;--hs:rgba(20,50,120,.55)}
 .hqs.rank{background:linear-gradient(180deg,#ffe6b8,#ff9a4a 52%,#e0452f);--hc:#fff;--hs:rgba(110,20,10,.55)}
-.hqs .sart{flex:0 0 38%;height:94%;align-self:flex-end;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.hqs .sart{order:0!important;width:auto!important;flex:0 0 38%;height:94%;align-self:flex-end;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 .hqs .sc3{filter:drop-shadow(0 3px 2px rgba(40,20,70,.3))}
 .hqs:not(.on) .sart *{animation:none!important}
 .hqx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;position:relative;z-index:1}
@@ -4152,19 +4159,23 @@ function sceneRank(){const spark='<path d="M150 14L134 66H148L138 118L168 60H154
  return `<svg class="sc3 rksc" preserveAspectRatio="xMidYMax meet" viewBox="0 0 300 172" aria-hidden="true"><defs><radialGradient id="rkg"><stop offset="0" stop-color="#fff6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs><g class="bolt"><circle cx="150" cy="66" r="40" fill="url(#rkg)"/>${spark}</g><g transform="translate(12 12) scale(.98)"><g class="rk l">${catFront({F:'#8d89a6',B:'#dcd9e8',mad:true,tilt:9,iris:'#e8b84a',tail:-1})}${vein(103,52)}</g></g><g transform="translate(288 12) scale(-.98 .98)"><g class="rk r">${catFront({F:'#e9a45c',B:'#fbe3c0',tabby:true,mad:true,tilt:9,iris:'#8ad84a'})}${vein(103,52)}</g></g></svg>`}
 const ARTS={bot:sceneBot,online:sceneOnline,rank:sceneRank};
 /* ---- hızlı oyna: tuşun kendisi kayar ---- */
-const HQS=[{id:'bot',n:'Bot',open:1},{id:'online',n:'Online'},{id:'rank',n:'Rekabetçi'},{id:'bot',n:'Bot',open:1,clone:1}];
+const HQS=[{id:'bot',n:'Bot',open:1},{id:'online',n:'Online'},{id:'rank',n:'Rekabetçi'}];
 function quickPlay(){const ks=WAGONS.map(w=>w.k).filter(k=>k!==lastMode);window.QUICKP=1;launch(ks[Math.floor(Math.random()*ks.length)])}
 window.quickPlay=quickPlay;
-(function(){const tr=$('#hqtrack'),hq=$('#hq');let cur=0,tm=0,fresh=0;
+(function(){const tr=$('#hqtrack'),hq=$('#hq'),w=hq.parentElement;let cur=0;
  tr.innerHTML=HQS.map(m=>`<div class="hqs ${m.id}${m.open?'':' lk'}"><div class="sart ${m.id}">${ARTS[m.id]()}</div><div class="hqx"><b>Hızlı Oyna</b><span>${m.open?'':LOCK}${m.n}${m.open?'':' · Yakında'}</span></div></div>`).join('');
  const sl=[...tr.children];
- function setI(i,instant){cur=i;hq.dataset.m=HQS[i].id;sl.forEach((x,j)=>x.classList.toggle('on',j===i));tr.style.transition=instant?'none':'';tr.style.transform=`translateX(${-100*i}%)`;if(instant){tr.offsetWidth;tr.style.transition=''}}
- tr.addEventListener('transitionend',e=>{if(e.target===tr&&cur===3)setI(0,true)});
- const dur=i=>i===0||i===3?3300:1600;
- function tick(){const m=$('#menu');if(m&&!m.hidden&&m.dataset.scr==='home'&&!document.hidden){setI(cur>=3?1:cur+1)}tm=setTimeout(tick,dur(cur))}
- setI(0,true);tm=setTimeout(tick,dur(0));
- hq.onclick=()=>{if(!HQS[cur].open)toast(HQS[cur].n+' yakında · şimdilik Bot ile başlıyor');quickPlay()};
- window.hqSet=setI;window.hqReset=()=>{clearTimeout(tm);setI(0,true);tm=setTimeout(tick,dur(0))}})();
+ w.insertAdjacentHTML('beforeend','<button class="hqa l" aria-label="Önceki mod">‹</button><button class="hqa r" aria-label="Sonraki mod">›</button><div class="hqd">'+HQS.map((m,i)=>`<i data-i="${i}"></i>`).join('')+'</div>');
+ const al=w.querySelector('.hqa.l'),ar=w.querySelector('.hqa.r'),dots=[...w.querySelectorAll('.hqd i')];
+ function setI(i,instant){cur=Math.max(0,Math.min(HQS.length-1,i));hq.dataset.m=HQS[cur].id;sl.forEach((x,j)=>x.classList.toggle('on',j===cur));dots.forEach((d,j)=>d.classList.toggle('on',j===cur));al.style.visibility=cur?'visible':'hidden';ar.style.visibility=cur<HQS.length-1?'visible':'hidden';tr.style.transition=instant?'none':'';tr.style.transform=`translateX(${-100*cur}%)`;if(instant){tr.offsetWidth;tr.style.transition=''}}
+ al.onclick=()=>setI(cur-1);ar.onclick=()=>setI(cur+1);dots.forEach(d=>d.onclick=()=>setI(+d.dataset.i));
+ let sx=null,moved=0;
+ hq.addEventListener('pointerdown',e=>{sx=e.clientX;moved=0});
+ addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){moved=1;setI(cur+(dx<0?1:-1));setTimeout(()=>{moved=0},50)}});
+ addEventListener('keydown',e=>{const m=$('#menu');if(!m||m.hidden||m.dataset.scr!=='home')return;if(e.key==='ArrowRight'){setI(cur+1)}else if(e.key==='ArrowLeft'){setI(cur-1)}});
+ setI(0,true);
+ hq.onclick=()=>{if(moved)return;const m=HQS[cur];if(!m.open){shake(hq);toast(m.n+' şimdilik kilitli · yakında');return}quickPlay()};
+ window.hqSet=setI;window.hqReset=()=>setI(0,true)})();
 
 const MODES=[{id:'bot',name:'Bot',sub:'Botlara karşı oyna',a:'#ffa6d8',b:'#8d5fd0',glyph:'🐾',open:1},
  {id:'online',name:'Online',sub:'Arkadaşlarınla ve dünyayla',a:'#8fdcff',b:'#3a6fd8',glyph:'🌐'},
