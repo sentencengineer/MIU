@@ -931,7 +931,7 @@ body:has(#menu:not([hidden])){background:transparent}
     <button class="gbtn nb nbs" id="next">Ekstra</button>
    </div>
    <div class="ns" id="s-mode"><div id="strips"></div><div id="nflash"></div></div>
-   <div class="ns" id="s-games"><h2 class="gtitle">Oyununu seç</h2><div id="gcols"></div></div>
+   <div class="ns" id="s-games"><div class="hero nhero gtl"><div class="logo glogo" role="img" aria-label="MIU"></div></div><div id="gcols"></div></div>
    <div class="ns" id="s-set"><div class="npanel"><h2 class="ntitle">Ayarlar</h2><div id="setrows"></div></div></div>
    <div class="ns" id="s-ext"><div class="npanel" id="extp"></div></div>
    <div id="gsheet" hidden></div>
@@ -3910,17 +3910,18 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 /* kat kat ok kesikli evler */
 .gcol{gap:0!important}
 .gt{--nv:clamp(14px,2.7vh,22px);--gp:5px;margin-top:calc(var(--gp) - var(--nv));filter:drop-shadow(2.5px 0 0 #3a1a2a) drop-shadow(-2.5px 0 0 #3a1a2a) drop-shadow(0 2.5px 0 #3a1a2a) drop-shadow(0 -2.5px 0 #3a1a2a) drop-shadow(0 7px 5px rgba(70,30,110,.35))!important}
-.gt.f1{margin-top:0}
-.gt .gb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:calc(var(--nv) + 5px) 8px calc(var(--nv) * .85);position:relative;
+.gt:first-child,.gt.f1{margin-top:0}
+.gt .gb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:calc(var(--nv) + 5px) 8px calc(var(--nv) + 6px);position:relative;
  background:var(--felt,#c25aa6) var(--cp,none) 0 0/90px auto;
- clip-path:polygon(0 0,50% var(--nv),100% 0,100% calc(100% - var(--nv)),50% 100%,0 calc(100% - var(--nv)))}
-.gt.f1 .gb{padding-top:9px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--nv)),50% 100%,0 calc(100% - var(--nv)))}
+ clip-path:polygon(0 var(--nv),50% 0,100% var(--nv),100% 100%,50% calc(100% - var(--nv)),0 100%)}
+#s-games .gtl{padding:0!important;width:100%;flex:none;background:none;margin:0 0 8px}
+#s-games .glogo{width:min(130px,17vh*2.1)!important;max-width:none!important;margin:0 auto}
 .gt .gb::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 35%,rgba(0,0,0,.16));pointer-events:none}
 .gt .sign{position:relative;z-index:1;width:92%}
 .gt .sign b{font-size:clamp(12px,1.9vh,16px)}
 .gt .door{position:relative;z-index:1;margin-bottom:0}
 .gt.flag::before{display:none!important}
-.gt.flag .gb{padding-top:14px}
+.gt.flag .gb{padding-top:calc(var(--nv) + 8px)}
 .gt.flag .sign b{font-size:clamp(15px,2.5vh,22px)}
 .gcol.c .gt.flag .sign b{font-size:clamp(17px,2.9vh,26px)}
 .hqsw{position:relative}
