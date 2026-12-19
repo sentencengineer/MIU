@@ -4316,6 +4316,29 @@ function xpCalc(won,h,n,rk){const pct=40+Math.round(60*(Math.max(1,h)-1)/Math.ma
   /* kazanan 35; diğerleri 20 + sıralamaya göre en fazla 5 (yalnız 3+ kişilik, sıralaması olan modlar) */
   const b=won?35:(n>2&&rk>=2?20+Math.round(5*(n-Math.min(rk,n))/(n-2)):20);return Math.round(b*pct/100)}
 function xpSeriesReset(mode,keep){const s=XPS.ser;if(!keep||!s||s.mode!==mode)XPS.ser={mode,g:0,w:0,l:0,pts:[0,0,0,0],last:-1}}
+/* ====== CT (Cat Token): yumuşak para, yerel kayıt ======
+   CT = taban × sonuç oranı (%80..%160) × rakip oranı (bot %40, insan %100, karışıkta orantılı) × günlük eğri (1-10 maç %100, 11-20 %50, 21+ %20), yuvarlanır.
+   Günün ilk galibiyeti (en az bir insan rakip) +30. İlk açılışta 300 CT hediye. "Maç" = XP'deki seri sonu. */
+const CTB={kk:25,ab:22,bl:22,ok:19,yr:19,rd:16,es:12,vm:12,rz:19};
+const CTS={bal:0,d:'',n:0,fw:0};
+const ctDay=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+(function(){try{const raw=localStorage.getItem('miu-ct');
+  if(raw===null){CTS.bal=300;localStorage.setItem('miu-ct','300')}else CTS.bal=Math.max(0,parseInt(raw)||0);
+  const j=JSON.parse(localStorage.getItem('miu-ct-day')||'null');if(j&&typeof j.d==='string'){CTS.d=j.d;CTS.n=j.n|0;CTS.fw=j.fw?1:0}}catch(e){}})();
+function ctSave(){try{localStorage.setItem('miu-ct',String(CTS.bal));localStorage.setItem('miu-ct-day',JSON.stringify({d:CTS.d,n:CTS.n,fw:CTS.fw}))}catch(e){}}
+function ctRoll(){const d=ctDay();if(CTS.d!==d){CTS.d=d;CTS.n=0;CTS.fw=0}}
+const ctCap=i=>i<=10?1:(i<=20?.5:.2);
+function ctCalc(mode,won,h,n,rk,idx){
+  const base=CTB[mode]||12,N=Math.max(2,n);
+  const frac=won?1:(N>2&&rk>=2?(N-Math.min(rk,N))/(N-1):0);
+  const opp=.4+.6*(Math.max(1,h)-1)/(N-1);
+  return Math.round(base*(.8+.8*frac)*opp*ctCap(idx))}
+function ctAward(mode,won,h,n,rk){try{
+  ctRoll();CTS.n++;
+  let g=ctCalc(mode,won,h,n,rk,CTS.n),bonus=0;
+  if(won&&h>1&&!CTS.fw){CTS.fw=1;bonus=30}
+  CTS.bal+=g+bonus;ctSave();return{gain:g+bonus,bonus,idx:CTS.n}
+}catch(e){try{(window.__SE=window.__SE||[]).push('ct:'+e.message)}catch(_){}return null}}
 function xpGame(mode,o){try{
   if(!XPS.on)return;
   if(!XPS.ser||XPS.ser.mode!==mode)xpSeriesReset(mode,false);
@@ -4328,13 +4351,19 @@ function xpGame(mode,o){try{
     if(s.w>=2||s.l>=2||s.g>=5){done=true;won=s.w>s.l}}
   else done=true;
   if(!done){xpToast('Seri: '+(mode==='ok'?s.g+'/5 el':mode==='bl'?s.g+'/2 oyun':s.w+' – '+s.l),null);return}
-  const base=xpCalc(won,o.h||1,o.n||2,rk),gain=base*XPS.mult;
+  const ct=ctAward(mode,won,o.h||1,o.n||2,rk);const base=xpCalc(won,o.h||1,o.n||2,rk),gain=base*XPS.mult;
   const before=xpInfo().L;XPS.total+=gain;xpSave();const a=xpInfo();
-  XPS.ser=null;xpPaint();xpToast('+'+gain+' XP'+(XPS.mult>1?' (×'+XPS.mult+')':''),a.L>before?a.L:null);
+  XPS.ser=null;xpPaint();xpToast('+'+gain+' XP'+(XPS.mult>1?' (×'+XPS.mult+')':''),a.L>before?a.L:null,ct);
 }catch(e){try{(window.__SE=window.__SE||[]).push('xp:'+e.message)}catch(_){}}}
+const CTI=sz=>'<svg class="cti" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f2cf5b" stroke="#b5851f" stroke-width="2.4"/><circle cx="20" cy="20" r="14.4" fill="none" stroke="#fff3b8" stroke-width="1.1" opacity=".75"/><g fill="#8a5a0c"><path d="M20 17.6c-3.3 0-6.6 3.4-6.6 6.3 0 2.2 1.6 3.3 3.3 3.3 1.3 0 2.1-.6 3.3-.6s2 .6 3.3.6c1.7 0 3.3-1.1 3.3-3.3 0-2.9-3.3-6.3-6.6-6.3z"/><ellipse cx="12.6" cy="17" rx="2" ry="2.8" transform="rotate(-22 12.6 17)"/><ellipse cx="16.9" cy="12.3" rx="2.1" ry="3" transform="rotate(-7 16.9 12.3)"/><ellipse cx="23.1" cy="12.3" rx="2.1" ry="3" transform="rotate(7 23.1 12.3)"/><ellipse cx="27.4" cy="17" rx="2" ry="2.8" transform="rotate(22 27.4 17)"/></g></svg>';
 /* arayüz */
 (function(){
   const st=document.createElement('style');st.textContent=`
+#xpbar .ct{display:flex;align-items:center;gap:4px;margin-left:2px;padding-left:9px;border-left:2px solid #e6dcc4;color:#8a5a0c;font-variant-numeric:tabular-nums}
+#xpbar .ct.pop{animation:ctpop .5s}
+@keyframes ctpop{35%{transform:scale(1.22)}}
+#xpt .ctl{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:3px;color:#8a5a0c;font-size:16px}
+#xpbar .cti,#xpt .cti{flex:none}
 #xpbar{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));top:10px;display:none;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;background:rgba(255,253,246,.92);box-shadow:0 3px 0 rgba(90,60,140,.28),0 6px 14px rgba(70,30,110,.18);font:700 13px Fredoka,system-ui,sans-serif;color:#3a2a68}
 body:has(#menu:not([hidden])) #xpbar.on{display:flex}
 #xpbar .lv{min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:linear-gradient(180deg,#ffe27a,#f2b93c);color:#4a2a10;display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(150,90,10,.35)}
@@ -4345,18 +4374,19 @@ body:has(#menu:not([hidden])) #xpbar.on{display:flex}
 #xpt.show{transform:translate(-50%,0);opacity:1}
 #xpt b{display:block;font-size:20px;color:#d2478a}
 #xpt .up{display:block;margin-top:2px;color:#a57400}
-@media (max-width:560px){#xpbar{top:6px;left:max(8px,env(safe-area-inset-left,0px));gap:6px;padding:2px 9px 2px 3px;font-size:11px}#xpbar .lv{min-width:24px;height:24px;padding:0 5px;border-radius:12px;font-size:12px}#xpbar .tr{width:48px;height:6px}#xpbar small{font-size:10px}}
+@media (max-width:560px){#xpbar{top:6px;left:max(8px,env(safe-area-inset-left,0px));gap:6px;padding:2px 9px 2px 3px;font-size:11px}#xpbar .lv{min-width:24px;height:24px;padding:0 5px;border-radius:12px;font-size:12px}#xpbar .tr{width:48px;height:6px}#xpbar small{font-size:10px}#xpbar .ct{padding-left:6px;gap:3px}#xpbar .cti{width:15px;height:15px}}
 @media (prefers-reduced-motion:reduce){#xpt,#xpbar .tr i{transition:none}}`;
   document.head.appendChild(st);
   const bar=document.createElement('div');bar.id='xpbar';bar.className='on';bar.setAttribute('aria-label','Seviye');
-  bar.innerHTML='<span class="lv" id="xplv">1</span><span class="tr"><i id="xpfill"></i></span><small id="xptx"></small>';
+  bar.innerHTML='<span class="lv" id="xplv">1</span><span class="tr"><i id="xpfill"></i></span><small id="xptx"></small><span class="ct" id="ctw" aria-label="Cat Token">'+CTI(20)+'<b id="ctn">0</b></span>';
   const tt=document.createElement('div');tt.id='xpt';tt.setAttribute('role','status');
   document.body.append(bar,tt);
   window.xpPaint=function(){const a=xpInfo();bar.classList.toggle('on',XPS.on);document.getElementById('xplv').textContent=a.L;
-    document.getElementById('xpfill').style.width=Math.round(100*a.into/a.need)+'%';document.getElementById('xptx').textContent=a.into+'/'+a.need}
+    document.getElementById('xpfill').style.width=Math.round(100*a.into/a.need)+'%';document.getElementById('xptx').textContent=a.into+'/'+a.need;
+    const cn=document.getElementById('ctn');if(cn){const nv=String(CTS.bal);if(cn.textContent!==nv){const was=cn.textContent!=='0';cn.textContent=nv;if(was){const w=document.getElementById('ctw');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}}}
   let tm=null;
-  window.xpToast=function(txt,up){if(typeof AUTO==='function'&&AUTO())return;
-    tt.innerHTML='<b>'+txt+'</b>'+(up?'<span class="up">Seviye '+up+'!</span>':'');tt.classList.add('show');
+  window.xpToast=function(txt,up,ct){if(typeof AUTO==='function'&&AUTO())return;
+    tt.innerHTML='<b>'+txt+'</b>'+(ct&&ct.gain>0?'<span class="ctl">'+CTI(18)+'+'+ct.gain+' CT'+(ct.bonus?' · günün ilk galibiyeti':'')+'</span>':'')+(up?'<span class="up">Seviye '+up+'!</span>':'');tt.classList.add('show');
     if(up){try{FX.level()}catch(e){}try{sfx('win')}catch(e){}}
     clearTimeout(tm);tm=setTimeout(()=>tt.classList.remove('show'),up?3200:2200)};
   /* sağ üstteki butonlarla aynı hizaya getir (menü ölçeklendikçe buton konumu değişir) */
@@ -4434,6 +4464,7 @@ sheet.innerHTML=`<h3>MIU Lab</h3>
 <div class="r" style="display:block"><div style="margin-bottom:8px">Tepkiler<small>Sayfadaki tüm kedilere uygulanır (menü, masa)</small></div>${moodBar("body")}</div>
 <div class="r"><div>XP ve seviye<small>Maç sonunda XP verir, menüde seviye çubuğu gösterir</small></div><button class="t on" id="lbXp">Açık</button></div>
 <div class="r"><div>XP çarpanı<small>Deneme için: <b id="lbXpmv">1</b>×</small></div><input type="range" id="lbXpm" min="1" max="20" value="1"></div>
+<div class="r" style="display:block"><div style="margin-bottom:8px">Cat Token<small id="lbCti"></small></div><div class="go" style="border:0;padding:0"><button id="lbCt1">+500 CT</button><button id="lbCt2">+5000 CT</button><button id="lbCt3">Sıfırla (300)</button></div></div>
 <div class="r" style="display:block"><div style="margin-bottom:8px">Seviye<small id="lbXpi"></small></div><div class="go" style="border:0;padding:0"><button id="lbXp1">+100 XP</button><button id="lbXp2">+1000 XP</button><button id="lbXp3">Sıfırla</button></div><div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="lbXpl" min="1" max="200" value="5" style="width:70px;padding:8px;border-radius:12px;border:2px solid #e4d6ff;background:#fff;color:#3a2a68;font:700 14px Fredoka,system-ui,sans-serif"><button id="lbXp4" style="flex:1;padding:10px;border-radius:14px;border:0;font:700 14px Fredoka,system-ui,sans-serif;background:#fff;color:#5a2f9a;box-shadow:0 3px 0 #a893d8">Bu seviyeye git</button></div></div>
 <div class="go"><button id="lbGal">Kedi galerisi</button><button id="lbMenu">Menüye dön</button><button id="lbYr">Renk Yolu masası</button><button id="lbKk">Katil Kim masası</button></div>
 <p style="font-size:12px;color:#8a6aa8;margin:12px 0 0">Not: Kediler tek ifadeli ve hareketsiz. Oyun içindeki kedi tercihi bir sonraki oyunda uygulanır.</p>`;
@@ -4453,6 +4484,11 @@ $('#lbXp1').onclick=()=>{XPS.total+=100;xpSave();xpRefresh()};
 $('#lbXp2').onclick=()=>{XPS.total+=1000;xpSave();xpRefresh()};
 $('#lbXp3').onclick=()=>{XPS.total=0;xpSave();xpRefresh()};
 $('#lbXp4').onclick=()=>{const L=Math.max(1,Math.min(200,parseInt($('#lbXpl').value)||1));let t=0;for(let i=1;i<L;i++)t+=xpNeed(i);XPS.total=t;xpSave();xpRefresh()};
+const ctRefresh=()=>{ctRoll();$('#lbCti').textContent=CTS.bal+' CT · bugün '+CTS.n+'. maç'+(CTS.fw?' · ilk galibiyet alındı':'');xpPaint()};
+$('#lbCt1').onclick=()=>{CTS.bal+=500;ctSave();ctRefresh()};
+$('#lbCt2').onclick=()=>{CTS.bal+=5000;ctSave();ctRefresh()};
+$('#lbCt3').onclick=()=>{CTS.bal=300;CTS.d=ctDay();CTS.n=0;CTS.fw=0;ctSave();ctRefresh()};
+fab.addEventListener('click',ctRefresh);ctRefresh();
 fab.addEventListener('click',xpRefresh);xpRefresh();
 function click(sel){const b=document.querySelector(sel);if(b){sheet.classList.remove('open');gal.classList.remove('open');b.click()}}
 $('#lbYr').onclick=()=>click('.mode[data-k="yr"] [data-play]');
