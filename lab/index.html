@@ -3850,7 +3850,7 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 .strip .stx span{font:700 clamp(12px,1.9vh,17px)/1.2 var(--body)}
 .slk{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;background:rgba(30,10,40,.55);border-radius:99px;padding:3px 10px;font:700 clamp(11px,1.6vh,14px) var(--disp);text-shadow:none;margin-top:2px}
 #seams{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#seams polyline{fill:none;stroke-linejoin:miter;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#seams polyline{fill:none;stroke-linejoin:round;stroke-linecap:butt;vector-effect:non-scaling-stroke}
 #seams .gl{stroke:#ffe45c;stroke-width:12;opacity:.55;filter:blur(5px)}
 #seams .co{stroke:#fff;stroke-width:3.4}
 #seams .br{stroke-width:2}
@@ -4063,16 +4063,15 @@ $$('#hqsw button').forEach(b=>b.onclick=()=>{if(b.classList.contains('lk')){shak
 $('#hq').onclick=()=>{const ks=WAGONS.map(w=>w.k).filter(k=>k!==lastMode);launch(ks[Math.floor(Math.random()*ks.length)])};
 function shake(e){e.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:260})}
 /* ---- şimşek kesikli mod seçimi ---- */
-const TT=[0,6,13,19,27,33,42,48,57,64,72,80,87,94,100];
-const OFS=[[0,-1.8,2.2,-1.2,2.6,-2.4,1.4,-2.8,2.0,-1.0,2.4,-2.2,1.6,-1.2,0],[0,1.6,-2.4,1.2,-2.0,2.6,-1.6,2.2,-2.6,1.4,-2.2,2.0,-1.4,1.8,0]];
+const TT=[0,16,33,50,67,84,100];
+const OFS=[[-2.2,-.6,1.5,-1.3,1.2,-.4,2.2],[2.2,.6,-1.5,1.3,-1.2,.4,-2.2]];
 function seam(j,vert){const base=j*100/3,pts=[];TT.forEach((t,k)=>{const o=OFS[j-1][k];pts.push(vert?[base+o,t]:[t,base+o])});return pts}
 function flat(j,vert){return vert?(j===0?[[0,0],[0,100]]:[[100,0],[100,100]]):(j===0?[[0,0],[100,0]]:[[0,100],[100,100]])}
 function layoutStrips(){const el=$('#strips');if(!el||!el.children.length)return;const vert=innerWidth>700;
  const B=[flat(0,vert),seam(1,vert),seam(2,vert),flat(1,vert)],str=p=>p.map(q=>q[0].toFixed(2)+'% '+q[1].toFixed(2)+'%').join(',');
  $$('#strips .strip').forEach((s,i)=>{const poly=B[i].concat(B[i+1].slice().reverse());s.style.setProperty('--clip','polygon('+str(poly)+')')});
  const sv=$('#seams');if(sv){let h='';[1,2].forEach(j=>{const P=B[j],pt=P.map(q=>q.join(',')).join(' ');
-  const br=[4,9].map(k=>{const q=P[k],d=vert?[(k%2?-5:5),7]:[7,(k%2?-5:5)];return q[0]+','+q[1]+' '+(q[0]+d[0])+','+(q[1]+d[1])}).join('|').split('|');
-  h+='<polyline class="gl" pathLength="1" points="'+pt+'"/><polyline class="co" pathLength="1" points="'+pt+'"/>'+(vert?br.map(b=>'<polyline class="co br" pathLength="1" points="'+b+'"/>').join(''):'')});sv.innerHTML=h}}
+  h+='<polyline class="gl" pathLength="1" points="'+pt+'"/><polyline class="co" pathLength="1" points="'+pt+'"/>'});sv.innerHTML=h}}
 /* özgün çizimler */
 const O='#3a1a2a';
 function fluff(F,B,ear,n){return `<svg class="fl" style="--n:${n}" viewBox="0 0 120 104" aria-hidden="true"><ellipse cx="60" cy="99" rx="42" ry="5" fill="rgba(40,20,70,.28)"/><g stroke="${O}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path class="ear" d="M20 46L16 8L48 28Z" fill="${F}"/><path class="ear" d="M100 46L104 8L72 28Z" fill="${F}"/><path d="M10 76C2 50 20 24 60 24C100 24 118 50 110 76C106 94 84 99 60 99C36 99 14 94 10 76Z" fill="${F}"/><ellipse cx="40" cy="97" rx="12" ry="6.5" fill="${B}"/><ellipse cx="80" cy="97" rx="12" ry="6.5" fill="${B}"/></g><ellipse cx="60" cy="86" rx="24" ry="9" fill="${B}" opacity=".85"/><path d="M22 38L21 19L37 29Z" fill="${ear}"/><path d="M98 38L99 19L83 29Z" fill="${ear}"/><g fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"><path d="M32 58Q39 50 46 58"/><path d="M74 58Q81 50 88 58"/><path d="M60 66Q56 72 51 69M60 66Q64 72 69 69"/></g><path d="M56 62h8l-4 5z" fill="#e0708f"/><ellipse cx="27" cy="68" rx="7" ry="4.5" fill="#ff8fb0" opacity=".65"/><ellipse cx="93" cy="68" rx="7" ry="4.5" fill="#ff8fb0" opacity=".65"/></svg>`}
@@ -4094,14 +4093,14 @@ function gdefs(p,F,B,iris){return `<defs>
 </defs>`}
 function eyeOpen(p,x,y,sc=1){return `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="0" rx="10.5" ry="12" fill="#fffdf4"/><ellipse cx="0" cy="1" rx="8.4" ry="10.6" fill="url(#${p}i)"/><ellipse cx="0" cy="1.5" rx="3.3" ry="7" fill="#14091a"/><path d="M-10.5 -1a10.5 12 0 0 1 21 0Z" fill="#0a0510" opacity=".3"/><circle cx="-3.2" cy="-4" r="2.8" fill="#fff"/><circle cx="3.2" cy="5" r="1.4" fill="#fff" opacity=".85"/></g>`}
 function eyeShut(x,y,c){return `<path d="M${x-10} ${y+3}Q${x} ${y-9} ${x+10} ${y+3}" fill="none" stroke="${c}" stroke-width="3.8" stroke-linecap="round"/><path d="M${x-10} ${y+3}l-3 -1.5M${x+10} ${y+3}l3 -1.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`}
-function catFront(o){const {F,B,iris='#7ac04a',closed=false,tabby=false,patch=null,tilt=0,collar=false,hp=false,tail=1,bot=false}=o,p='c'+(++UID),sk=dk(F,.6);
+function catFront(o){const {F,B,iris='#7ac04a',closed=false,tabby=false,patch=null,tilt=0,collar=false,hp=false,tail=1,bot=false,mad=false,up=false}=o,p='c'+(++UID),sk=dk(F,.6);
  let s=gdefs(p,F,B,iris);
  s+=`<path d="M92 142C${tail>0?'130 142 132 98 108 82':'54 146 20 120 18 96'}" fill="none" stroke="${dk(F,.28)}" stroke-width="16" stroke-linecap="round"/><path d="M92 142C${tail>0?'130 142 132 98 108 82':'54 146 20 120 18 96'}" fill="none" stroke="${F}" stroke-width="11" stroke-linecap="round"/>`;
  if(tabby)s+=`<path d="M${tail>0?'119 133l8 -3M122 121l8 -2M118 106l8 1':'30 134l-2 -8'}" stroke="${dk(F,.45)}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
  s+=`<path d="M22 150C16 108 36 82 60 82C84 82 104 108 98 150Z" fill="url(#${p}b)"/><ellipse cx="60" cy="124" rx="23" ry="30" fill="url(#${p}v)"/>`;
  if(tabby)s+=`<path d="M26 112q9 3 14 11M25 128q9 2 14 9M94 112q-9 3-14 11M95 128q-9 2-14 9" stroke="${dk(F,.4)}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>`;
  s+=`<path d="M24 146C19 112 34 88 54 84" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3.2" stroke-linecap="round"/>`;
- s+=`<ellipse cx="42" cy="146" rx="14" ry="8.5" fill="url(#${p}h)"/><ellipse cx="78" cy="146" rx="14" ry="8.5" fill="url(#${p}h)"/><path d="M38 142v6M44 142v6M74 142v6M80 142v6" stroke="${dk(F,.45)}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;
+ if(!up)s+=`<ellipse cx="42" cy="146" rx="14" ry="8.5" fill="url(#${p}h)"/><ellipse cx="78" cy="146" rx="14" ry="8.5" fill="url(#${p}h)"/><path d="M38 142v6M44 142v6M74 142v6M80 142v6" stroke="${dk(F,.45)}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;
  if(collar)s+=`<path d="M36 90Q60 106 84 90" fill="none" stroke="url(#${p}c)" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="101" r="5" fill="#ffd23a"/><circle cx="58.5" cy="99.5" r="1.6" fill="#fff8c0"/>`;
  s+=`<g transform="rotate(${tilt} 60 84)"><g class="hd">`;
  s+=`<path d="M25 56C18 40 18 22 23 9C25 5 30 6 34 9L58 28Z" fill="url(#${p}h)"/><path d="M95 56C102 40 102 22 97 9C95 5 90 6 86 9L62 28Z" fill="url(#${p}h)"/><path d="M29 47C24 36 25 24 27 16L45 30Z" fill="url(#${p}e)"/><path d="M91 47C96 36 95 24 93 16L75 30Z" fill="url(#${p}e)"/>`;
@@ -4113,7 +4112,9 @@ function catFront(o){const {F,B,iris='#7ac04a',closed=false,tabby=false,patch=nu
  else s+=closed?eyeShut(44,60,sk)+eyeShut(76,60,sk):eyeOpen(p,44,60)+eyeOpen(p,76,60);
  if(bot)s+=`<path d="M60 30V9" stroke="#8a96b8" stroke-width="4" stroke-linecap="round"/><circle class="led" cx="60" cy="7" r="6" fill="#ff7fa8" stroke="#fff" stroke-width="1.6"/>`;
  s+=`<ellipse cx="29" cy="72" rx="7.5" ry="4.6" fill="#ff8fb0" opacity=".55"/><ellipse cx="91" cy="72" rx="7.5" ry="4.6" fill="#ff8fb0" opacity=".55"/>`;
- s+=`<path d="M54.5 70.5h11q-1 6.5-5.5 7.5-4.5-1-5.5-7.5z" fill="url(#${p}n)"/><path d="M60 78Q56 84 50 81M60 78Q64 84 70 81" fill="none" stroke="${sk}" stroke-width="2.4" stroke-linecap="round"/>`;
+ s+=`<path d="M54.5 70.5h11q-1 6.5-5.5 7.5-4.5-1-5.5-7.5z" fill="url(#${p}n)"/>`;
+ if(mad)s+=`<path d="M60 80Q55 76 49 81M60 80Q65 76 71 81" fill="none" stroke="${sk}" stroke-width="2.6" stroke-linecap="round"/><path d="M31 46L56 56M89 46L64 56" stroke="${dk(F,.72)}" stroke-width="5.4" stroke-linecap="round"/><path d="M31 46L56 56M89 46L64 56" stroke="${dk(F,.4)}" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>`;
+ else s+=`<path d="M60 78Q56 84 50 81M60 78Q64 84 70 81" fill="none" stroke="${sk}" stroke-width="2.4" stroke-linecap="round"/>`;
  s+=`<path d="M38 75L9 69M38 79L7 80M38 83L11 92M82 75L111 69M82 79L113 80M82 83L109 92" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
  s+=`<path d="M30 40Q46 28 66 31" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3.4" stroke-linecap="round"/>`;
  if(hp)s+=`<path d="M22 58C18 14 102 14 98 58" fill="none" stroke="url(#${p}c)" stroke-width="7" stroke-linecap="round"/><rect x="12" y="50" width="14" height="24" rx="7" fill="url(#${p}c)"/><rect x="94" y="50" width="14" height="24" rx="7" fill="url(#${p}c)"/><path d="M14 72Q20 92 40 90" fill="none" stroke="#3a3a58" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="90" r="4" fill="#3a3a58"/>`;
@@ -4123,38 +4124,14 @@ function bez(P,t){const u=1-t;return [u*u*u*P[0]+3*u*u*t*P[2]+3*u*t*t*P[4]+t*t*t
 function brush(P,r0,r1,n){const L=[],R=[];for(let i=0;i<=n;i++){const t=i/n,a=bez(P,t),b=bez(P,Math.min(1,t+.01)),c=bez(P,Math.max(0,t-.01)),dx=b[0]-c[0],dy=b[1]-c[1],m=Math.hypot(dx,dy)||1,nx=-dy/m,ny=dx/m,r=(r0+(r1-r0)*t)*(i%2&&i<n?1.38:1);L.push([a[0]+nx*r,a[1]+ny*r]);R.push([a[0]-nx*r,a[1]-ny*r])}
  const pts=L.concat(R.reverse());return 'M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'}
 function spikes(P,h){let d='M'+P[0][0]+' '+(P[0][1]+10);for(let i=0;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2-h];d+=`L${m[0].toFixed(1)} ${m[1].toFixed(1)}L${P[i+1][0]} ${P[i+1][1]}`}return d+`L${P[P.length-1][0]} ${P[P.length-1][1]+16}L${P[0][0]} ${P[0][1]+16}Z`}
-function catBrawl(o){const {F,B,iris='#ffc83a',tabby=true,tilt=0}=o,p='b'+(++UID),sk=dk(F,.62),W=lt(F,.06);
- let s=gdefs(p,F,B,iris);
- s+=`<ellipse cx="60" cy="152" rx="56" ry="5" fill="rgba(40,20,70,.3)"/>`;
- s+=`<path d="${brush([98,140,136,140,140,86,114,44],6,11,14)}" fill="url(#${p}b)"/>`;
- if(tabby)s+=`<path d="M128 112l8 -2M131 94l8 0M125 76l8 3M118 60l7 4" stroke="${dk(F,.5)}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".7"/>`;
- s+=`<path d="${spikes([[18,108],[30,96],[44,90],[60,88],[76,90],[90,96],[102,108]],11)}" fill="${W}"/>`;
- s+=`<path d="M12 152C6 118 26 96 60 96C94 96 114 118 108 152Z" fill="url(#${p}b)"/><ellipse cx="60" cy="132" rx="28" ry="20" fill="url(#${p}v)"/>`;
- if(tabby)s+=`<path d="M24 112q9 3 13 11M96 112q-9 3 -13 11" stroke="${dk(F,.45)}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>`;
- s+=`<path d="M18 144C14 120 26 102 46 98" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>`;
- s+=`<ellipse cx="34" cy="148" rx="17" ry="9.5" fill="url(#${p}h)"/><ellipse cx="86" cy="148" rx="17" ry="9.5" fill="url(#${p}h)"/>`;
- s+=`<g fill="#fff" stroke="#c9c0d8" stroke-width=".8"><path d="M22 148l-5 7 8 -3ZM29 152l-3 7 7 -4ZM36 153l-1 7 6 -5Z"/><path d="M98 148l5 7 -8 -3ZM91 152l3 7 -7 -4ZM84 153l1 7 -6 -5Z"/></g>`;
- s+=`<g transform="rotate(${tilt} 60 96) translate(0 8)">`;
- /* tüy halkası */
- let ring='';for(let i=0;i<24;i++){const a=i/24*6.2832,r=i%2?47:38;ring+=(i?'L':'M')+(60+Math.cos(a)*r*1.02).toFixed(1)+' '+(62+Math.sin(a)*r*.9).toFixed(1)}
- s+=`<path d="${ring}Z" fill="${W}"/>`;
- s+=`<g transform="rotate(-42 28 52)"><path d="M25 56C18 40 18 22 23 9C25 5 30 6 34 9L58 28Z" fill="url(#${p}h)"/><path d="M29 47C24 36 25 24 27 16L45 30Z" fill="url(#${p}e)"/></g><g transform="rotate(42 92 52)"><path d="M95 56C102 40 102 22 97 9C95 5 90 6 86 9L62 28Z" fill="url(#${p}h)"/><path d="M91 47C96 36 95 24 93 16L75 30Z" fill="url(#${p}e)"/></g>`;
- s+=`<ellipse cx="60" cy="62" rx="39" ry="33" fill="url(#${p}h)"/><ellipse cx="60" cy="77" rx="19" ry="12" fill="url(#${p}v)"/>`;
- if(tabby)s+=`<path d="M60 31v12M50 33l2.5 10M70 33l-2.5 10" stroke="${dk(F,.42)}" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".75"/>`;
- for(const x of [44,76])s+=`<ellipse cx="${x}" cy="61" rx="10.5" ry="11" fill="#fffbe8"/><ellipse cx="${x}" cy="62" rx="8.4" ry="9.6" fill="url(#${p}i)"/><ellipse cx="${x}" cy="62" rx="2.2" ry="8.4" fill="#14091a"/><circle cx="${x-3}" cy="58" r="2.3" fill="#fff"/>`;
- s+=`<path d="M29 41H61V66L31 52Z" fill="${dk(F,.3)}"/><path d="M91 41H59V66L89 52Z" fill="${dk(F,.3)}"/><path d="M30 50L58 64" stroke="${dk(F,.7)}" stroke-width="3.6" stroke-linecap="round"/><path d="M90 50L62 64" stroke="${dk(F,.7)}" stroke-width="3.6" stroke-linecap="round"/>`;
- s+=`<path d="M54 71h12q-1 5 -6 6 -5 -1 -6 -6z" fill="url(#${p}n)"/>`;
- s+=`<path d="M42 79C46 103 74 103 78 79Q60 86 42 79Z" fill="#6a1430"/><ellipse cx="60" cy="94" rx="9" ry="6" fill="#ff7fa0"/><path d="M45 80l3.5 11 3.5 -10ZM68 81l3.5 11 3.5 -11Z" fill="#fff"/>`;
- s+=`<path d="M36 76L8 66M36 80L5 78M37 84L9 92M84 76L112 66M84 80L115 78M83 84L111 92" stroke="#fff" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
- s+=`<path d="M30 40Q46 28 66 31" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3.2" stroke-linecap="round"/></g>`;
- return s}
 function cardFan(){const cs=[['#f2cf5b','#b3912c',-16],['#6fa9cf','#3a6a8f',0],['#c0668f','#8a3a62',16]];return cs.map(([a,b,r])=>`<g transform="rotate(${r} 0 26)"><rect x="-13" y="-14" width="26" height="40" rx="5" fill="#fffdf4" stroke="#d9cfb8" stroke-width="1"/><rect x="-9.5" y="-10" width="19" height="32" rx="3.5" fill="${a}"/><circle cx="0" cy="6" r="5.5" fill="${b}" opacity=".55"/><path d="M-9.5 -10h19v10h-19z" fill="#fff" opacity=".2"/></g>`).join('')}
 const HEART='<path d="M0 -3C-6 -10 -14 -2 0 8C14 -2 6 -10 0 -3Z" fill="#ff7fa8" stroke="#fff" stroke-width="1.6"/>';
-function sceneBot(){return `<svg class="sc3 botsc" preserveAspectRatio="xMidYMax meet" viewBox="0 0 230 166" aria-hidden="true"><ellipse cx="72" cy="158" rx="62" ry="6" fill="rgba(40,20,70,.28)"/><g transform="translate(8 8) scale(.98)"><g class="bcat">${catFront({F:'#e9a45c',B:'#fbe3c0',tabby:true,hp:true,tilt:-3})}<g transform="translate(60 104)">${cardFan()}</g><ellipse cx="44" cy="134" rx="13" ry="9" fill="#e9a45c" transform="rotate(-18 44 134)"/><ellipse cx="78" cy="134" rx="13" ry="9" fill="#e9a45c" transform="rotate(18 78 134)"/></g></g><g transform="translate(138 40) scale(.74)"><g class="bbot">${catFront({F:'#c3cde6',B:'#f1f4fc',bot:true,tilt:6,tail:-1})}</g></g></svg>`}
+function sceneBot(){const arm=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#a8692b" stroke-width="17" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#e9a45c" stroke-width="12" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" transform="translate(-3 -3)"/>`;
+ return `<svg class="sc3 botsc" preserveAspectRatio="xMidYMax meet" viewBox="0 0 230 166" aria-hidden="true"><ellipse cx="72" cy="158" rx="62" ry="6" fill="rgba(40,20,70,.28)"/><g transform="translate(8 8) scale(.98)"><g class="bcat">${catFront({F:'#e9a45c',B:'#fbe3c0',tabby:true,hp:true,tilt:-3,up:true})}<g transform="translate(60 96) scale(1.05)">${cardFan()}</g>${arm(26,134,40,116)}${arm(94,134,80,116)}<ellipse cx="41" cy="112" rx="9.5" ry="8" fill="#e9a45c" stroke="#a8692b" stroke-width="2.4"/><ellipse cx="79" cy="112" rx="9.5" ry="8" fill="#e9a45c" stroke="#a8692b" stroke-width="2.4"/><path d="M38 107v5M44 107v5M76 107v5M82 107v5" stroke="#a8692b" stroke-width="1.5" stroke-linecap="round"/></g></g><g transform="translate(138 40) scale(.74)"><g class="bbot">${catFront({F:'#c3cde6',B:'#f1f4fc',bot:true,tilt:6,tail:-1})}</g></g></svg>`}
 function sceneOnline(){const c=(n,d,o)=>`<g class="oc" style="--n:${n};--dir:${d}">${catFront(o)}</g>`;
  return `<svg class="sc3 onsc" preserveAspectRatio="xMidYMax meet" viewBox="0 0 320 172" aria-hidden="true"><g transform="translate(96 -2) scale(1.08)">${c(1,.7,{F:'#f1ebe0',B:'#ffffff',closed:true,patch:{x:84,y:50,r:20,c:'#e9a45c'},iris:'#6fa9cf'})}</g><g transform="translate(24 18) scale(.98)">${c(0,1,{F:'#e9a45c',B:'#fbe3c0',tabby:true,tilt:13,closed:true})}</g><g transform="translate(178 18) scale(.98)">${c(2,-1,{F:'#8d89a6',B:'#dcd9e8',tilt:-13,closed:true,tail:-1})}</g><g transform="translate(96 36)"><g class="ht" style="--d:1.2s">${HEART}</g></g><g transform="translate(232 30)"><g class="ht" style="--d:2.2s">${HEART}</g></g><g transform="translate(160 6)"><g class="ht" style="--d:3s">${HEART}</g></g></svg>`}
-function sceneRank(){const spark='<path d="M150 8L132 64H148L136 122L172 56H154L164 8Z" fill="#fff6a0" stroke="#ffb02e" stroke-width="3" stroke-linejoin="round"/>';
- return `<svg class="sc3 rksc" preserveAspectRatio="xMidYMax meet" viewBox="0 0 300 172" aria-hidden="true"><defs><radialGradient id="rkg"><stop offset="0" stop-color="#fff6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs><g class="bolt"><circle cx="150" cy="70" r="42" fill="url(#rkg)"/>${spark}</g><g transform="translate(-4 8) scale(1.0)"><g class="rk l">${catBrawl({F:'#7a7694',B:'#d6d3e4',iris:'#ffc83a',tilt:10})}</g></g><g transform="translate(304 8) scale(-1 1)"><g class="rk r">${catBrawl({F:'#e9a45c',B:'#fbe3c0',iris:'#8ad84a',tilt:10})}</g></g></svg>`}
+function sceneRank(){const spark='<path d="M150 14L134 66H148L138 118L168 60H154L162 14Z" fill="#fff6a0" stroke="#ffb02e" stroke-width="3" stroke-linejoin="round"/>',vein=(x,y)=>`<g transform="translate(${x} ${y})" stroke="#ff4a6a" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M-6 -2Q-2 -2 -2 -6M6 -2Q2 -2 2 -6M-6 2Q-2 2 -2 6M6 2Q2 2 2 6"/></g>`;
+ return `<svg class="sc3 rksc" preserveAspectRatio="xMidYMax meet" viewBox="0 0 300 172" aria-hidden="true"><defs><radialGradient id="rkg"><stop offset="0" stop-color="#fff6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs><g class="bolt"><circle cx="150" cy="66" r="40" fill="url(#rkg)"/>${spark}</g><g transform="translate(12 12) scale(.98)"><g class="rk l">${catFront({F:'#8d89a6',B:'#dcd9e8',mad:true,tilt:9,iris:'#e8b84a',tail:-1})}${vein(103,52)}</g></g><g transform="translate(288 12) scale(-.98 .98)"><g class="rk r">${catFront({F:'#e9a45c',B:'#fbe3c0',tabby:true,mad:true,tilt:9,iris:'#8ad84a'})}${vein(103,52)}</g></g></svg>`}
 const ARTS={bot:sceneBot,online:sceneOnline,rank:sceneRank};
 const MODES=[{id:'bot',name:'Bot',sub:'Botlara karşı oyna',a:'#ffa6d8',b:'#8d5fd0',glyph:'🐾',open:1},
  {id:'online',name:'Online',sub:'Arkadaşlarınla ve dünyayla',a:'#8fdcff',b:'#3a6fd8',glyph:'🌐'},
