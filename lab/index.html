@@ -4212,7 +4212,7 @@ function lightning(){layoutStrips();const vert=innerWidth>700;
  try{sfx('whoosh')}catch(e){}}
 /* ---- 3x3 oyun seçimi ---- */
 const ROOF='<svg class="roof" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon class="rp" points="50,2 99,29 1,29"/><polyline class="sh" points="33.8,11 66.2,11"/><polyline class="sh" points="17.7,20 82.3,20"/><polygon class="hl" points="50,5 34,13 50,13"/></svg>';
-function tile(k,flag,i){const w=W(k);return `<button class="gt${flag?' flag':''}${i===0?' f1':''}" data-w="${w.id}" data-k="${k}"${CPM[k]?` style="--cp:${CPM[k]}"`:''}><div class="gb"><div class="sign"><b>${w.title}</b></div><div class="door">${flag?`<div class="peek" data-look="${w.look}" data-acc="${w.acc}"><div class="catwrap"><div class="catbox"></div></div></div>`:`<i style="--bd:${(Math.random()*3).toFixed(1)}s"></i><i style="--bd:${(Math.random()*3).toFixed(1)}s"></i>`}</div></div></button>`}
+function tile(k,flag,i){const w=W(k);return `<button class="gt${flag?' flag':''}${i===0?' f1':''}" data-w="${w.id}" data-k="${k}"${CPM[k]?` style="--cp:${CPM[k]}"`:''}><div class="gb"><div class="sign"><b>${w.title}</b></div><div class="door"><div class="peek" data-look="${w.look}" data-acc="${w.acc}"><div class="catwrap"><div class="catbox"></div></div></div></div></div></button>`}
 function showGames(){const box=$('#gcols');if(box.dataset.done)return;box.dataset.done=1;
  box.innerHTML=CATS.map(c=>`<div class="gcol${c.c?' c':''}" style="--cc1:${c.c1};--cc2:${c.c2}"><div class="gh">${c.name}</div>${c.ks.map((k,i)=>tile(k,i===0,i)).join('')}</div>`).join('');
  $$('#gcols .gt').forEach(t=>t.onclick=()=>openSheet(t.dataset.k));
