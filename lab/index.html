@@ -2166,8 +2166,7 @@ async function zincir(n){
   await banner('Eli bitirdi!',{icon:'crown',bg:'var(--sari)',fg:'#3a1a2a',sub:w.human?'Sen':w.name,ms:1600});
   window.__rzRes={w:w.name,turns};
   {const rk=w.human?1:1+P.filter(q=>q!==me&&q.hand.length<me.hand.length).length;xpGame('rz',{won:!!w.human,rk,h:1,n})}
-  const tbl=`<div class="score">${P.map(p=>`<div>${p.name}<b>${p.hand.length}</b></div>`).join('')}</div>`;
-  return await showResult({title:w.human?'İlk bitiren sensin!':`${w.name} kazandı`,sub:w.human?'Elindeki tüm kartları attın.':'Elini ilk bitiren o oldu.',html:rcat(w.cat)+`<div class="cinfo">${chip('Elde kalan kartlar')}</div>`+tbl+sesTable(P.map(p=>p.name)),buttons:[{id:'again',label:'Tekrar oyna',kind:'p'},{id:'menu',label:'Menü',kind:'n',auto:true}]})}
+  return await showResult({title:w.human?'İlk bitiren sensin!':`${w.name} kazandı`,sub:w.human?'Elindeki tüm kartları attın.':'Elini ilk bitiren o oldu.',html:rcat(w.cat)+sesTable(P.map(p=>p.name)),buttons:[{id:'again',label:'Tekrar oyna',kind:'p'},{id:'menu',label:'Menü',kind:'n',auto:true}]})}
 
 /* ---------- Var mı Yok mu ---------- */
 const VTYPES=(()=>{const t=[];COLORS.forEach(c=>t.push({key:c+'|'+c,cols:[c,c]}));for(let i=0;i<7;i++)for(let j=i+1;j<7;j++)t.push({key:[COLORS[i],COLORS[j]].sort().join('|'),cols:[COLORS[i],COLORS[j]]});return t})();
@@ -3495,7 +3494,14 @@ const STEPS={ yr:[
  ['/rules/kk6.webp','Kalkan yoksa sandıktaki hibrit Mürdüm kartları iş başındadır: kartın öbür rengindeki kedi Karanlık Ölüm\'le elenir.'],
  ['/rules/kk7.webp','Şüphelendin mi? Sorgu aç! Herkes İnfaz ya da Beraat der. İnfaz çıkarsa kimlik açılır: Mürdümse köy kazanır, değilse o kedi ölür.'],
  ['/rules/kk8.webp','Katil yakalanırsa köy kazanır. Hayatta iki kişi kalırsa Katil kazanır.']
-]};
+ ],
+ rz:[
+ ['/rules/rz1.webp','Herkese 6 kart dağıtılır. Başlayan istediği kartı atar. Sonra sıradaki, ortadaki kartın renklerinden en az birini taşıyan bir kart atar. Elini ilk bitiren kazanır.'],
+ ['/rules/rz2.webp','Atabileceğin kart yoksa desteden 1 kart çekersin ve sıra geçer.'],
+ ['/rules/rz3.webp','Saf (tek renkli) kart zincir başlatır. Sıradaki oyuncu saf kart atmak zorunda; her saf kart zinciri +2 büyütür.'],
+ ['/rules/rz4.webp','Saf kartın yoksa o renkte bir hibrit atıp zincirden 1 eksik çekersin (6 yerine 5). Hibritin de yoksa zincirin tamamını çekersin.'],
+ ['/rules/rz5.webp','Birebir aynı hibriti atarsan yön ters döner. Attıktan sonra son karta uyan bir kartın daha varsa aynı turda onu da atabilirsin.']
+ ]};
 function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULES[k][1]);
  openModal(RULES[k][0],`<div class="rtabs"><button class="on" data-t="s">Adım adım</button><button data-t="w">Yazılı kurallar</button></div><div class="rsteps"><div class="rsmedia"><img alt="" decoding="async"></div><p class="rstxt"></p><div class="rsnav"><button class="gbtn n s" id="rsp" aria-label="Önceki">‹</button><span class="rsdots"></span><button class="gbtn p s" id="rsn" aria-label="Sonraki">›</button></div></div><div class="rsfull" hidden>${RULES[k][1]}</div>`);
  const m=$('#modal');m.querySelector('.rsheet').classList.add('rfix');
