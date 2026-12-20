@@ -3928,6 +3928,16 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 .gcol,.gcol.c{grid-template-rows:auto 1.3fr 1fr 1fr!important}
 @media (min-width:701px){.gt .door,.gt.flag .door{aspect-ratio:auto!important;flex:1 1 0!important;min-height:0;width:min(88%,150px)!important;margin-top:0}.gt.flag .door{width:min(88%,170px)!important}}
 #gcols .gcol .gt .peek .catwrap{bottom:calc(var(--nv)*.4)!important;height:86%!important}
+/* ev renkleri: Gizem pembe-eflatun-mürdüm, Strateji turkuaz-mavi-yeşil, Hızlı kart sarı-turuncu-yeşil */
+#gcols .gt[data-k=kk] .gb{background:linear-gradient(180deg,#c79bff,#7d45e0)!important}
+#gcols .gt[data-k=bl] .gb{background:linear-gradient(180deg,#ff8fcb,#e0459f)!important}
+#gcols .gt[data-k=vm] .gb{background:linear-gradient(180deg,#c25bc0,#6d2070)!important}
+#gcols .gt[data-k=yr] .gb{background:linear-gradient(180deg,#4fe3d2,#12a79a)!important}
+#gcols .gt[data-k=rd] .gb{background:linear-gradient(180deg,#6cc0ff,#2a7fe0)!important}
+#gcols .gt[data-k=ab] .gb{background:linear-gradient(180deg,#5fdc9a,#16a36a)!important}
+#gcols .gt[data-k=rz] .gb{background:linear-gradient(180deg,#ffe86b,#f0b800)!important}
+#gcols .gt[data-k=ok] .gb{background:linear-gradient(180deg,#ffb347,#f07410)!important}
+#gcols .gt[data-k=es] .gb{background:linear-gradient(180deg,#b7ec5a,#5cb82a)!important}
 /* evler: içeriğe göre, oyun adı kapının hemen üstünde, her ekran boyunda ortada boşluk yok; kapı geniş ve alçak, yüksekliği ekrana göre sınırlı */
 #s-games{justify-content:center!important}
 #gcols{flex:0 0 auto!important}
@@ -4094,9 +4104,9 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 <script>(function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const LOCK='<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>';
-const CATS=[{id:'blof',name:'Blöf ve Gizem',ks:['kk','bl','vm'],c1:'#c06ad0',c2:'#8a3f94'},
- {id:'strat',name:'Strateji ve Yerleştirme',ks:['yr','rd','ab'],c:1,c1:'#5aa8e0',c2:'#2f6fb0'},
- {id:'hizli',name:'Hızlı Kart Oyunları',ks:['rz','ok','es'],c1:'#ffa04a',c2:'#d9622a'}];
+const CATS=[{id:'blof',name:'Blöf ve Gizem',ks:['kk','bl','vm'],c1:'#e07be0',c2:'#9a3fb8'},
+ {id:'strat',name:'Strateji ve Yerleştirme',ks:['yr','rd','ab'],c:1,c1:'#36d3c6',c2:'#1a8fb0'},
+ {id:'hizli',name:'Hızlı Kart Oyunları',ks:['rz','ok','es'],c1:'#ffc23a',c2:'#f0801a'}];
 const W=k=>WAGONS.find(w=>w.k===k);
 const nm=$('#nm'),menu=$('#menu');
 const S={scr:'home',sub:'main'};
