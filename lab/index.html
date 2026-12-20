@@ -3928,6 +3928,11 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 .gcol,.gcol.c{grid-template-rows:auto 1.3fr 1fr 1fr!important}
 @media (min-width:701px){.gt .door,.gt.flag .door{aspect-ratio:auto!important;flex:1 1 0!important;min-height:0;width:min(88%,150px)!important;margin-top:0}.gt.flag .door{width:min(88%,170px)!important}}
 #gcols .gcol .gt .peek .catwrap{bottom:calc(var(--nv)*.4)!important;height:86%!important}
+/* kapılar: daha geniş, daha alçak */
+#gcols .gcol .gt .door,#gcols .gcol .gt.flag .door{width:97%!important;aspect-ratio:1/.7!important}
+#gcols .gcol .gt.flag .door{aspect-ratio:1/.92!important}
+@media (min-width:701px){#gcols .gcol .gt .door{width:min(97%,200px)!important;aspect-ratio:1/.74!important;flex:none!important;margin-top:auto!important;max-height:100%}#gcols .gcol .gt.flag .door{width:min(97%,215px)!important;aspect-ratio:1/.9!important}}
+
 /* hızlı oyna: kayan tuş */
 .hqw .hqa{position:absolute;top:calc(clamp(84px,14vh,128px)/2 - 18px);width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:rgba(58,26,42,.62);color:#fff;font:700 24px/1 var(--disp);display:flex;align-items:center;justify-content:center;padding:0 0 3px;z-index:5;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .hqw .hqa.l{left:-21px}.hqw .hqa.r{right:-21px}
