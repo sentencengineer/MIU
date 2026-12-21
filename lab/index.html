@@ -3944,9 +3944,6 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 #gcols .gt[data-k=rz] .gb{background:linear-gradient(180deg,#ffe86b,#f0b800)!important}
 #gcols .gt[data-k=ok] .gb{background:linear-gradient(180deg,#ffb347,#f07410)!important}
 #gcols .gt[data-k=es] .gb{background:linear-gradient(180deg,#b7ec5a,#5cb82a)!important}
-/* geçiş akıcılığı: ekran katmanı önceden hazır, çizim ekranın içinde kalır */
-#nm .ns.on{will-change:transform}
-#nm .ns{contain:layout paint}
 /* evler: içeriğe göre, oyun adı kapının hemen üstünde, her ekran boyunda ortada boşluk yok; kapı geniş ve alçak, yüksekliği ekrana göre sınırlı */
 #s-games{justify-content:center!important}
 #gcols{flex:0 0 auto!important}
@@ -4118,19 +4115,19 @@ const CATS=[{id:'blof',name:'Blöf ve Gizem',ks:['kk','bl','vm'],c1:'#e07be0',c2
  {id:'hizli',name:'Hızlı Kart Oyunları',ks:['rz','ok','es'],c1:'#ffc23a',c2:'#f0801a'}];
 const W=k=>WAGONS.find(w=>w.k===k);
 const nm=$('#nm'),menu=$('#menu');
-const S={scr:'home',sub:'main'};let NAVBUSY=0;
+const S={scr:'home',sub:'main'};
 let toastT=0;
 function toast(t){const o=$('#ntoast');if(o)o.remove();const d=document.createElement('div');d.id='ntoast';d.textContent=t;nm.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1800)}
 const ORD={home:0,mode:1,set:1,ext:1,games:2};
 function slide(from,to,dir){const Wd=nm.clientWidth,o={duration:400,easing:'cubic-bezier(.3,.8,.25,1)'};
  try{to.animate([{transform:`translateX(${dir*Wd}px)`},{transform:'none'}],{...o,fill:'backwards'});
- const a=from.animate([{transform:'none'},{transform:`translateX(${-dir*Wd*.45}px)`}],{...o,fill:'forwards'});
+ const a=from.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*Wd*.45}px)`,opacity:.2}],{...o,fill:'forwards'});
  a.onfinish=()=>{from.classList.remove('on');a.cancel()}}catch(e){from.classList.remove('on')}
  try{sfx('whoosh')}catch(e){}}
-function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;NAVBUSY=performance.now()+560;S.scr=scr;S.sub=sub||'main';nm.dataset.scr=scr;menu.dataset.scr=scr;
+function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;S.scr=scr;S.sub=sub||'main';nm.dataset.scr=scr;menu.dataset.scr=scr;
  const dir=same?(S.sub!=='main'?1:-1):(ORD[scr]>ORD[prev]?1:-1);
  $('#nback').hidden=scr==='home';$('#xitb').hidden=scr!=='home';closeSheet();
- if(scr==='mode'){buildStrips();setTimeout(()=>{try{if(S.scr==='mode')showGames()}catch(e){}},1800)}if(scr==='games')showGames();if(scr==='set')setSync();if(scr==='ext')extRender();
+ if(scr==='mode')buildStrips();if(scr==='games')showGames();if(scr==='set')setSync();if(scr==='ext')extRender();
  const from=$('#s-'+prev),to=$('#s-'+scr);
  if(same){const p=$('#extp');try{p.animate([{transform:`translateX(${dir*60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'})}catch(e){}}
  else{$$('#nm .ns').forEach(e=>{if(e!==from&&e!==to)e.classList.remove('on')});to.classList.add('on');
@@ -4257,7 +4254,7 @@ function tile(k,flag,i){const w=W(k);return `<button class="gt${flag?' flag':''}
 function showGames(){const box=$('#gcols');if(box.dataset.done)return;box.dataset.done=1;
  box.innerHTML=CATS.map(c=>`<div class="gcol${c.c?' c':''}" style="--cc1:${c.c1};--cc2:${c.c2}"><div class="gh">${c.name}</div>${c.ks.map((k,i)=>tile(k,i===0,i)).join('')}</div>`).join('');
  $$('#gcols .gt').forEach(t=>t.onclick=()=>openSheet(t.dataset.k));
- $$('#gcols .peek').forEach((p,i)=>{const step=()=>{if(performance.now()<NAVBUSY){setTimeout(step,120);return}try{menuCat(p)}catch(e){}};setTimeout(step,i*40)})}
+ $$('#gcols .peek').forEach((p,i)=>setTimeout(()=>{try{menuCat(p)}catch(e){}},i*40))}
 /* ---- oyun kartı (alttan açılır) ---- */
 const SEGS={bl:[[3,'3 kişi'],[4,'4 kişi'],[5,'5 kişi'],[6,'6 kişi'],()=>blN,v=>{blN=v}],vm:[[2,'Kolay · 2'],[3,'Orta · 3'],[4,'Zor · 4'],()=>vmN,v=>{vmN=v}],es:[[1,'Kolay · 12'],[2,'Orta · 24'],[3,'Zor · 36'],()=>esN,v=>{esN=v}],rz:[[2,'2 kişi'],[3,'3 kişi'],[4,'4 kişi'],[5,'5 kişi'],[6,'6 kişi'],()=>rzN,v=>{rzN=v}]};
 function openSheet(k){const w=W(k),sh=$('#gsheet');sh.hidden=false;
