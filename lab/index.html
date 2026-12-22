@@ -919,7 +919,6 @@ body:has(#menu:not([hidden])){background:transparent}
   </div>
   <div id="nm" data-scr="home">
    <button class="ibtn txt" id="nback" hidden>‹ Geri</button>
-   <button class="ibtn txt" id="xitb" aria-label="Çıkış"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Çıkış</button>
    <div class="ns on" id="s-home">
     <div class="hero nhero"><div class="nlogo logo" role="img" aria-label="MIU"></div></div>
     <div class="hqw">
@@ -3851,8 +3850,6 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 #nm .ns.on{display:flex}
 @keyframes nsin{from{opacity:0;transform:scale(.97)}}
 #nback{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:6px;z-index:15;background:rgba(58,26,42,.88);color:#fbf1dc}
-#xitb{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:8px;z-index:15;background:rgba(58,26,42,.88);color:#fbf1dc;gap:6px}
-#xitb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* ana ekran */
 #s-home{justify-content:center;gap:clamp(8px,1.8vh,18px);padding:0 12px}
 #s-home .nhero{padding:0!important;width:100%;flex:none;background:none}
@@ -4158,7 +4155,7 @@ function slide(from,to,dir){
  try{sfx('whoosh')}catch(e){}}
 function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;S.scr=scr;S.sub=sub||'main';nm.dataset.scr=scr;menu.dataset.scr=scr;
  const dir=same?(S.sub!=='main'?1:-1):(ORD[scr]>ORD[prev]?1:-1);
- $('#nback').hidden=scr==='home';$('#xitb').hidden=scr!=='home';closeSheet();
+ $('#nback').hidden=scr==='home';if(scr==='shop'&&prev!=='shop')S.ret=prev;closeSheet();
  if(scr==='mode')buildStrips();if(scr==='games')showGames();if(scr==='set')setSync();if(scr==='ext')extRender();if(scr==='prof'||scr==='shop')SHOPUI.render(scr);
  const from=$('#s-'+prev),to=$('#s-'+scr);
  if(same){const p=$('#extp');try{p.animate([{transform:`translateX(${dir*60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'})}catch(e){}}
@@ -4166,7 +4163,7 @@ function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;S.scr=scr;S.sub
   if(scr==='mode'&&prev==='home'){from.classList.remove('on');lightning()}else slide(from,to,dir)}
  if(window.xpAlign)xpAlign()}
 function back(){if(S.scr==='ext'&&S.sub!=='main')return go('ext','main');
- if(S.scr==='games')return go('mode');go('home')}
+ if(S.scr==='games')return go('mode');if(S.scr==='shop')return go(S.ret||'home');go('home')}
 /* ---- ana ekran ---- */
 $('#nback').onclick=back;
 $('#nplay').onclick=()=>go('mode');$('#nset').onclick=()=>go('set');$('#next').onclick=()=>go('ext');
@@ -4325,11 +4322,6 @@ function extRender(){const p=$('#extp'),sub=S.sub;
  else if(sub==='rules'){p.innerHTML='<h2 class="ntitle">Oyun Kuralları</h2>'+CATS.map(c=>`<div class="rcat">${c.name}</div><div class="rgrid">${c.ks.map(k=>`<button data-k="${k}">${W(k).title}</button>`).join('')}</div>`).join('');
   $$('#extp .rgrid button').forEach(b=>b.onclick=()=>showRules(b.dataset.k))}
  else{p.innerHTML='<h2 class="ntitle">Hakkında</h2><div class="about"><h3>MIU</h3>Kediler, renkli kartlar ve bir tutam şans. Dokuz oyun: blöf, strateji ve hızlı kart oyunları; hepsi botlara karşı oynanır.<br><br>Online ve Rekabetçi modlar yolda; şimdilik kilitli.<br><br><small>Sürüm: Lab (deneme)</small></div>'}}
-/* ---- çıkış ---- */
-$('#xitb').onclick=()=>{const d=document.createElement('div');d.id='xdlg';d.innerHTML='<div class="xcard"><h3>Çıkmak istiyor musun?</h3><div class="row"><button class="gbtn n" id="xno">Vazgeç</button><button class="gbtn d" id="xyes">Çık</button></div></div>';document.body.appendChild(d);
- $('#xno').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
- $('#xyes').onclick=()=>{d.remove();try{window.close()}catch(e){}
-  setTimeout(()=>{const b=document.createElement('div');b.id='bye';b.innerHTML='<div>Görüşürüz! 🐾</div><small>Bu sekmeyi kapatabilirsin.</small><button class="gbtn p" id="byeb">Geri dön</button>';document.body.appendChild(b);$('#byeb').onclick=()=>b.remove()},250)}};
 /* ---- dışarıya ---- */
 window.NM={go,back,onShow(){closeSheet();setSync&&0},layout:layoutStrips};
 window.fitMenu=function(){const me=$('#menu'),app=$('#app');if(!me||me.hidden)return;me.style.zoom='';me.style.minHeight='';me.style.paddingTop='';me.classList.remove('dk');
@@ -4342,7 +4334,6 @@ menu.dataset.scr='home';fitMenu();
 #nm .shp{justify-content:flex-start;padding:52px 10px 10px;gap:8px}
 .shp .sh-top{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,520px)}
 .shp .ntitle{margin:0}
-.shp .sh-ct{display:flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;background:#fffdf6;box-shadow:0 3px 0 rgba(90,60,140,.28);font:700 16px var(--disp);color:#8a5a0c;font-variant-numeric:tabular-nums;border:0}
 .shp .sh-stage{flex:0 0 auto;width:min(100%,520px);height:clamp(130px,24vh,230px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
 .shp .sh-big{flex:1;min-height:0;aspect-ratio:120/150}
 .shp .sh-big svg,.shp .sh-th svg{width:100%;height:100%;display:block;overflow:visible}
@@ -4402,9 +4393,6 @@ menu.dataset.scr='home';fitMenu();
 #s-prof .sh-rug{bottom:6cqh;width:100cqh;height:18cqh;border-radius:50%;background:radial-gradient(ellipse,#fff 0 25%,#8fd0c4 26% 50%,#fff 51% 60%,#5fb3a6 61%)}
 #s-prof .sh-grid{margin-bottom:calc(66px + env(safe-area-inset-bottom))}
 
-/* para sağ üstte */
-.shp .sh-ct{position:absolute;z-index:5;right:10px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 14px 3px 8px;border-radius:99px;border:3px solid #ffd45e;background:#fffdf6;box-shadow:0 4px 0 rgba(90,50,20,.35);font:700 16px var(--disp);color:#8a5a0c}
-.shp .sh-ct b{font-weight:700;font-variant-numeric:tabular-nums}
 .shp .sh-top h2{margin:0;font-family:var(--disp);line-height:1;letter-spacing:3px}
 /* Market: iplerle asılı ahşap tabela */
 .sh-sign{position:relative;display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:14px;border:3px solid #5b321b;
@@ -4458,8 +4446,7 @@ const SHOPUI=(()=>{
         :lack>0?`<button class="sh-buy" disabled>${fmt(lack)} CT daha lazım</button>`
         :`<button class="sh-buy${ask?' ask':''}" data-a="buy">${ask?'Onayla: '+fmt(s.p)+' CT':'Satın al · '+fmt(s.p)+' CT'}</button>`}
     const grp=SHOP.tree.find(t=>t.leaf.some(l=>l.key===tab));
-    el.innerHTML=`<button class="sh-ct" data-a="shop">${CTI(18)}<b>${fmt(CTS.bal)}</b></button>
-      <div class="sh-top">${shop?`<div class="sh-sign">${PAW}<h2>MARKET</h2>${PAW}</div>`:`<div class="sh-plate"><h2>PROFİL</h2></div>`}</div>
+    el.innerHTML=`<div class="sh-top">${shop?`<div class="sh-sign">${PAW}<h2>MARKET</h2>${PAW}</div>`:`<div class="sh-plate"><h2>PROFİL</h2></div>`}</div>
       <div class="sh-stage"><i class="sh-floor"></i><i class="sh-prop"></i><i class="sh-rug"></i><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
       <div class="sh-tabs">${SHOP.tree.map(t=>`<button data-t="${t.leaf[0].key}" class="${t===grp?'on':''}">${t.node.key==='look'?PAW:BOW}${t.node.label}</button>`).join('')}</div>
       ${grp.leaf.length>1?`<div class="sh-sub">${grp.leaf.map(l=>`<button data-t="${l.key}" class="${l.key===tab?'on':''}">${SUBIC[l.key]||''}${l.label}</button>`).join('')}</div>`:''}
@@ -4467,7 +4454,8 @@ const SHOPUI=(()=>{
         return `<button class="sh-it${x.id===sel?' sel':''}${x.rare?' rare':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.rare?'r':''}">${x.r}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
     const g=el.querySelector('.sh-grid');g.scrollTop=top}
   document.addEventListener('click',e=>{
-    if(e.target.closest('#xpbar')){const to=e.target.closest('#ctw')?'shop':'prof';sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go(to);return}
+    if(e.target.closest('#ctbtn')){const inLobby=!document.getElementById('lobby').hidden;if(inLobby)lobbyHide();if(document.getElementById('nm').dataset.scr!=='shop'){sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go('shop')}return}
+    if(e.target.closest('#xpbar')){sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go('prof');return}
     const el=e.target.closest('.shp');if(!el)return;const b=e.target.closest('button');if(!b)return;
     if(b.dataset.t){tab=b.dataset.t;sel=null;ask=false;try{sfx('pop')}catch(_){}return render(cur)}
     if(b.dataset.i){sel=b.dataset.i;ask=false;try{sfx('pop')}catch(_){}if(cur==='prof')equip(SHOP.get(tab,sel));return render(cur)}
@@ -4564,12 +4552,14 @@ let CTU=0;const CTI=sz=>{const u='ct'+(++CTU);return '<svg class="cti" width="'+
 /* arayüz */
 (function(){
   const st=document.createElement('style');st.textContent=`
-#xpbar .ct{display:flex;align-items:center;gap:4px;margin-left:2px;padding-left:9px;border-left:2px solid #e6dcc4;color:#8a5a0c;font-variant-numeric:tabular-nums}
-#xpbar .ct.pop{animation:ctpop .5s}
+#ctbtn{position:fixed;z-index:61;right:max(10px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));display:none;align-items:center;gap:6px;min-height:36px;padding:3px 14px 3px 8px;border-radius:99px;border:3px solid #ffd45e;background:#fffdf6;box-shadow:0 4px 0 rgba(90,50,20,.35);font:700 16px Fredoka,system-ui,sans-serif;color:#8a5a0c;cursor:pointer;font-variant-numeric:tabular-nums}
+body:has(#menu:not([hidden])) #ctbtn{display:flex}
+body:has(#lobby:not([hidden])) #xpbar{display:none!important}
+#ctbtn.pop{animation:ctpop .5s}
 @keyframes ctpop{35%{transform:scale(1.22)}}
 #xpt .ctl small{flex:0 0 100%;text-align:center;font-size:12px;color:#a57400;line-height:1.1}
 #xpt .ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 5px;margin-top:3px;color:#8a5a0c;font-size:16px}
-#xpbar .cti,#xpt .cti{flex:none}
+#ctbtn .cti,#xpt .cti{flex:none}
 #xpbar{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));top:10px;display:none;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;background:rgba(255,253,246,.92);box-shadow:0 3px 0 rgba(90,60,140,.28),0 6px 14px rgba(70,30,110,.18);font:700 13px Fredoka,system-ui,sans-serif;color:#3a2a68}
 body:has(#menu:not([hidden])) #xpbar.on{display:flex}
 #xpbar .lv{min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:linear-gradient(180deg,#ffe27a,#f2b93c);color:#4a2a10;display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(150,90,10,.35)}
@@ -4580,16 +4570,17 @@ body:has(#menu:not([hidden])) #xpbar.on{display:flex}
 #xpt.show{transform:translate(-50%,0);opacity:1}
 #xpt b{display:block;font-size:20px;color:#d2478a}
 #xpt .up{display:block;margin-top:2px;color:#a57400}
-@media (max-width:560px){#xpbar{top:6px;left:max(8px,env(safe-area-inset-left,0px));gap:6px;padding:2px 9px 2px 3px;font-size:11px}#xpbar .lv{min-width:24px;height:24px;padding:0 5px;border-radius:12px;font-size:12px}#xpbar .tr{width:48px;height:6px}#xpbar small{font-size:10px}#xpbar .ct{padding-left:6px;gap:3px}#xpbar .cti{width:15px;height:15px}}
+@media (max-width:560px){#xpbar{top:6px;left:max(8px,env(safe-area-inset-left,0px));gap:6px;padding:2px 9px 2px 3px;font-size:11px}#xpbar .lv{min-width:24px;height:24px;padding:0 5px;border-radius:12px;font-size:12px}#xpbar .tr{width:48px;height:6px}#xpbar small{font-size:10px}}
 @media (prefers-reduced-motion:reduce){#xpt,#xpbar .tr i{transition:none}}`;
   document.head.appendChild(st);
   const bar=document.createElement('div');bar.id='xpbar';bar.className='on';bar.setAttribute('aria-label','Seviye');
-  bar.innerHTML='<span class="av" id="xpav"></span><span class="lv" id="xplv">1</span><span class="tr"><i id="xpfill"></i></span><small id="xptx"></small><span class="ct" id="ctw" aria-label="Cat Token">'+CTI(20)+'<b id="ctn">0</b></span>';
+  bar.innerHTML='<span class="av" id="xpav"></span><span class="lv" id="xplv">1</span><span class="tr"><i id="xpfill"></i></span><small id="xptx"></small>';
+  const cb=document.createElement('button');cb.id='ctbtn';cb.type='button';cb.setAttribute('aria-label','Cat Token, markete git');cb.innerHTML=CTI(20)+'<b id="ctn">0</b>';
   const tt=document.createElement('div');tt.id='xpt';tt.setAttribute('role','status');
-  document.body.append(bar,tt);
+  document.body.append(bar,cb,tt);
   window.xpPaint=function(){try{SHOPUI.avatar()}catch(e){}const a=xpInfo();bar.classList.toggle('on',XPS.on);document.getElementById('xplv').textContent=a.L;
     document.getElementById('xpfill').style.width=Math.round(100*a.into/a.need)+'%';document.getElementById('xptx').textContent=a.into+'/'+a.need;
-    const cn=document.getElementById('ctn');if(cn){const nv=String(CTS.bal);if(cn.textContent!==nv){const was=cn.textContent!=='0';cn.textContent=nv;if(was){const w=document.getElementById('ctw');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}}}
+    const cn=document.getElementById('ctn');if(cn){const nv=String(CTS.bal);if(cn.textContent!==nv){const was=cn.textContent!=='0';cn.textContent=nv;if(was){const w=document.getElementById('ctbtn');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}}}
   let tm=null;
   window.xpToast=function(txt,up,ct){if(typeof AUTO==='function'&&AUTO())return;
     tt.innerHTML='<b>'+txt+'</b>'+(ct&&ct.gain>0?'<span class="ctl">'+CTI(18)+'+'+ct.gain+' CT'+(ct.bonus?'<small>günün ilk galibiyeti · +'+ct.bonus+'</small>':'')+'</span>':'')+(up?'<span class="up">Seviye '+up+'!</span>':'');tt.classList.add('show');
@@ -4597,7 +4588,7 @@ body:has(#menu:not([hidden])) #xpbar.on{display:flex}
     clearTimeout(tm);tm=setTimeout(()=>tt.classList.remove('show'),up?3200:2200)};
   /* sağ üstteki butonlarla aynı hizaya getir (menü ölçeklendikçe buton konumu değişir) */
   let xaQ=0;function xpAlign(){if(xaQ)return;xaQ=requestAnimationFrame(()=>{xaQ=0;xpAlign1()})}
-  function xpAlign1(){try{const ref=document.getElementById('xitb')||document.getElementById('mus2');if(!ref||!bar.classList.contains('on'))return;
+  function xpAlign1(){try{const ref=document.getElementById('ctbtn');if(!ref||!bar.classList.contains('on'))return;
     const r=ref.getBoundingClientRect();if(!r.height)return;
     const t=r.top+r.height/2-bar.offsetHeight/2;bar.style.top=Math.max(2,Math.round(t*10)/10)+'px'}catch(e){}}
   window.xpAlign=xpAlign;
