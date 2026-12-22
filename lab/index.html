@@ -2,7 +2,7 @@
 #clouds{position:fixed;inset:0;z-index:7000;pointer-events:none;display:none;overflow:hidden}
 #clouds.on{display:block}
 #clouds .cl{position:absolute;top:-6%;bottom:-6%;width:54%;will-change:transform;backface-visibility:hidden;contain:strict}
-#clouds .cl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#clouds .cl canvas,#clouds .cl img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #clouds .cl.l{left:0}
 #clouds .cl.r{right:0}
 #clouds .pf{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff 0,#fff 46%,#efe9ff 100%);box-shadow:0 12px 26px rgba(150,130,200,.3)}
@@ -1180,10 +1180,14 @@ const CLOUDS=(()=>{let el=null,L,R,busy=0,wd=0;
       L.sort((a,b)=>a[1]-b[1]);let n=0;for(const[x,y,sc,fl]of L){cloud(x,y,sc,fl,pal);if(++n%10===0)yield}};
     /* gökyüzü hiç görünmesin: her katman ekranı hücre hücre, üst üste binecek şekilde doldurur */
     yield*layer(FAR,130,60,.8,1.05,0);yield*layer(MID,150,80,.9,1.15,.15);yield*layer(FRONT,170,110,1,1.3,.3);
-    const cut=function*(cv,sx){cv.width=Math.round(Wh*K);cv.height=fc.height;const g=cv.getContext('2d',{alpha:false}),N=4,hh=Math.ceil(fc.height/N);for(let i=0;i<N;i++){const y=i*hh,h=Math.min(hh,fc.height-y);g.drawImage(fc,Math.round(sx*K),y,cv.width,h,0,y,cv.width,h);yield}};
-    yield*cut(L.firstChild,0);yield*cut(R.firstChild,Wf-Wh)}
+    const cut=function*(h,sx){let cv=h.firstChild;if(cv.tagName!=='CANVAS'){cv=document.createElement('canvas');h.replaceChild(cv,h.firstChild)}cv.width=Math.round(Wh*K);cv.height=fc.height;const g=cv.getContext('2d',{alpha:false}),N=4,hh=Math.ceil(fc.height/N);for(let i=0;i<N;i++){const y=i*hh,h=Math.min(hh,fc.height-y);g.drawImage(fc,Math.round(sx*K),y,cv.width,h,0,y,cv.width,h);yield}};
+    yield*cut(L,0);yield*cut(R,Wf-Wh);
+    /* geçici büyük canvaslar hemen boşaltılır (telefonda GPU belleği yer, menüyü yavaşlatır) */
+    for(const a of SP.values())for(const sc of a){sc.width=sc.height=0}fc.width=fc.height=0}
   const finishNow=()=>{while(gen){const r=gen.next();if(r.done){gen=null;ready=true}}};
-  function step(){if(!gen)return;const t=performance.now();try{while(gen&&performance.now()-t<5){const r=gen.next();if(r.done){gen=null;ready=true}}}catch(e){gen=null}if(gen)setTimeout(step,24)}
+  /* hazır bulutlar canvas olarak değil resim olarak tutulur: kullanılmazken GPU belleği tutmaz */
+  function freeze(){[L,R].forEach(h=>{try{const cv=h&&h.firstChild;if(!cv||cv.tagName!=='CANVAS')return;cv.toBlob(bl=>{try{if(!bl||!h||h.firstChild!==cv)return;const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{if(h.firstChild===cv){h.replaceChild(im,cv);cv.width=cv.height=0}if(h._u)URL.revokeObjectURL(h._u);h._u=u};im.onerror=()=>URL.revokeObjectURL(u);im.src=u}catch(e){}},'image/png')}catch(e){}})}
+  function step(){if(!gen)return;const t=performance.now();try{while(gen&&performance.now()-t<5){const r=gen.next();if(r.done){gen=null;ready=true;setTimeout(freeze,300)}}}catch(e){gen=null}if(gen)setTimeout(step,24)}
   /* hazırlık: boş zamanda, parça parça (menüyü kilitlemez); yeni boyut gelirse baştan planlanır */
   function plan(){const Wf=innerWidth,H=Math.round(innerHeight*1.12),Wh=Math.round(Wf*.54),K=Math.min(1.5,window.devicePixelRatio||1),k=Wf+'x'+Math.round(innerHeight/100)+'x'+K;if(k===key)return false;key=k;ready=false;gen=job(Wf,H,Wh,K);return true}
   function warm(){try{if(!enabled)return;if(!el)build();if(plan())setTimeout(step,0)}catch(e){}}
