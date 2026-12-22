@@ -4359,6 +4359,42 @@ menu.dataset.scr='home';fitMenu();
 #xpbar .av .catsvg *{animation:none!important}
 @media (max-width:560px){#xpbar .av{width:26px;height:26px}#xpbar .tr{width:30px!important}}
 </style>
+<style id="shopskin">
+/* Profil: kedinin odası · Market: kedi butiği · sayfa sekmeleri (ikisinde aynı düzen) */
+#nm .shp{position:fixed;inset:0;padding:0;gap:0;overflow:hidden}
+.shp .sh-top{position:relative;z-index:2;flex:none;padding:calc(52px + env(safe-area-inset-top)) 10px 4px}
+.shp .sh-stage{position:relative;z-index:1;height:clamp(140px,31dvh,260px);container-type:size;padding-bottom:4cqh;gap:0}
+.shp .sh-stage>i{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.shp .sh-floor{top:84cqh;width:300vmax;height:200vmax;z-index:-2}
+.shp .sh-big{flex:none;height:84cqh;position:relative;z-index:1}
+.shp .sh-name{position:relative;z-index:2;margin-top:-1cqh}
+.shp .sh-tabs{position:relative;z-index:2;flex:none;width:min(100% - 20px,520px);gap:3px;padding:10px 10px 0;align-items:flex-end}
+.shp .sh-tabs button{border:0;border-radius:16px 16px 0 0;background:#d9a873;color:#5a2f18;box-shadow:none;min-height:34px}
+.shp .sh-tabs button.on{background:#fff3e2;color:#c93f74;min-height:44px}
+.shp .sh-grid{position:relative;z-index:1;width:min(100% - 20px,520px);background:#fff3e2;border-radius:18px;padding:12px 10px 14px;gap:14px 8px}
+.shp .sh-it{border:0;background:#fff;box-shadow:0 5px 0 -1px #c98a55,0 9px 0 -1px #7a4526}
+.shp .sh-it.sel{background:#ffe29a;box-shadow:0 0 0 3px #ff5f98,0 5px 0 -1px #c98a55,0 9px 0 -1px #7a4526}
+.shp .sh-it small{padding:2px 8px;border-radius:99px;background:#6f3f26;color:#ffe9b8;margin-top:2px}
+.shp .sh-buy{position:relative;z-index:1;margin:10px 0 12px}
+.shp .sh-more{background:#fbe6cc;border-color:#d9a873;color:#7a4526}
+/* market */
+#nm #s-shop{background:repeating-linear-gradient(90deg,#2f8f86 0 34px,#2a837b 34px 68px);justify-content:flex-start}
+#s-shop::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(128px + env(safe-area-inset-top));background:repeating-linear-gradient(90deg,#f0567f 0 39px,#fff3e2 39px 78px);
+  -webkit-mask:radial-gradient(19.5px at 50% 0,#000 98%,#0000) 0 100%/39px 28px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 27px) no-repeat;mask:radial-gradient(19.5px at 50% 0,#000 98%,#0000) 0 100%/39px 28px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 27px) no-repeat}
+#s-shop .ntitle{padding:3px 18px;border-radius:12px;background:#7a4526;border:3px solid #ffd98a;color:#ffe9b8;-webkit-text-stroke:0;text-shadow:none;font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#s-shop .sh-floor{background:linear-gradient(180deg,#8a5232 0 12px,#6f3f26 12px)}
+#s-shop .sh-prop{bottom:0;width:130cqh;height:100cqh;z-index:-1;background:radial-gradient(ellipse at 50% 70%,rgba(255,236,170,.75),transparent 65%)}
+#s-shop .sh-rug{bottom:10cqh;width:82cqh;height:17cqh;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ff8fb8,#c93f74 70%);box-shadow:0 7px 0 #8f2450}
+#s-shop .sh-name{background:#fff3e2}
+/* profil */
+#nm #s-prof{background:radial-gradient(circle at 50% 50%,#f7c9b8 3px,#0000 4px) 0 0/34px 34px #ffe3d0;justify-content:flex-start}
+#s-prof .ntitle{color:#8a3f5c;-webkit-text-stroke:0;text-shadow:0 2px 0 #fff}
+#s-prof .sh-floor{top:76cqh;background:linear-gradient(180deg,#e9b27a 0 8px,#b9784a 8px)}
+#s-prof .sh-prop{bottom:14cqh;width:70cqh;height:80cqh;box-sizing:border-box;border-radius:50%;background:linear-gradient(135deg,#dff6ff 0 38%,#fff 46%,#c4e8fb 54%);border:max(6px,3.6cqh) solid #d99a3f;box-shadow:0 0 0 3px #8a5a1c,0 8px 16px rgba(90,40,20,.3);z-index:-1}
+#s-prof .sh-rug{bottom:6cqh;width:100cqh;height:18cqh;border-radius:50%;background:radial-gradient(ellipse,#fff 0 25%,#8fd0c4 26% 50%,#fff 51% 60%,#5fb3a6 61%)}
+#s-prof .sh-grid{margin-bottom:calc(66px + env(safe-area-inset-bottom))}
+@media (max-height:520px){#nm .shp .sh-top{padding-top:8px}.shp .sh-stage{height:32dvh}#s-shop::before{height:56px}#s-prof .sh-grid{margin-bottom:8px}}
+</style>
 <script id="shopjs">
 const SHOPUI=(()=>{
   const SLOTS=[['look','Görünüm'],['head','Baş'],['neck','Boyun']];
@@ -4378,7 +4414,7 @@ const SHOPUI=(()=>{
         :lack>0?`<button class="sh-buy" disabled>${fmt(lack)} CT daha lazım</button>`
         :`<button class="sh-buy${ask?' ask':''}" data-a="buy">${ask?'Onayla: '+fmt(s.p)+' CT':'Satın al · '+fmt(s.p)+' CT'}</button>`}
     el.innerHTML=`<div class="sh-top"><h2 class="ntitle">${shop?'Market':'Profil'}</h2><button class="sh-ct" data-a="shop">${CTI(18)}${fmt(CTS.bal)}</button></div>
-      <div class="sh-stage"><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
+      <div class="sh-stage"><i class="sh-floor"></i><i class="sh-prop"></i><i class="sh-rug"></i><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
       <div class="sh-tabs">${SLOTS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
       <div class="sh-grid" data-tab="${tab}">${shown.map(x=>{const have=SHOP.owns(tab,x),v=Object.assign({},eq,{[tab]:x.id});
         return `<button class="sh-it${x.id===sel?' sel':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.p>=1600?'r':''}">${x.p>=1600?'Nadir':'Yaygın'}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
