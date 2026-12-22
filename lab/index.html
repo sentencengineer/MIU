@@ -4428,6 +4428,16 @@ menu.dataset.scr='home';fitMenu();
 @media (prefers-reduced-motion:reduce){.sh-sign{animation:none}}
 @media (max-height:520px){#nm .shp .sh-top{padding-top:6px}.shp .sh-stage{height:28dvh}#s-shop::before{height:44px}#s-prof .sh-grid{margin-bottom:8px}
   .sh-sign{padding:5px 14px}.sh-sign h2,.sh-plate h2{font-size:18px}.sh-plate{margin-top:10px;padding:6px 30px}.shp .sh-tabs{padding-top:6px}.shp .sh-tabs button,.shp .sh-tabs button.on{min-height:30px}.shp .sh-sub{padding-top:6px}.shp .sh-sub button,.shp .sh-sub button.on{min-height:28px}}
+/* nadirlik çıkıntıları: sayfanın sol kenarında */
+.shp .sh-body{position:relative;z-index:1;flex:1 1 0;min-height:0;display:flex;width:min(100% - 12px,560px);margin-right:4px}
+.shp .sh-page{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.shp .sh-page .sh-grid{width:100%;flex:1 1 0;min-height:0}
+.shp .sh-page .sh-sub{width:100%}
+.shp .sh-rar{flex:none;width:46px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-top:14px;overflow:hidden}
+.shp .sh-rar button{flex:0 1 66px;min-height:38px;width:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:0;border-radius:14px 0 0 14px;background:var(--rc);color:#fff;font:700 11px var(--disp);text-shadow:0 1px 0 rgba(0,0,0,.3);opacity:.8}
+.shp .sh-rar button.on{width:46px;background:#fff3e2;color:var(--rt);text-shadow:none;opacity:1}
+.shp .sh-rar u{width:13px;height:13px;transform:rotate(45deg);border-radius:3px;background:var(--rc);border:2px solid #fff;text-decoration:none}
+.sh-rar [data-k=all]{--rc:#c98a55;--rt:#7a4526}.sh-rar [data-k="Yaygın"]{--rc:#8d8598;--rt:#655d72}.sh-rar [data-k=Nadir]{--rc:#3f8ee6;--rt:#2563b8}
 </style>
 <style id="homecss">
 /* ana ekran: logo, kendi kedin, hızlı oyna, altta raf menü */
@@ -4469,35 +4479,38 @@ const SHOPUI=(()=>{
   const SUBIC={head:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v11H7z"/><rect x="2" y="15" width="20" height="4" rx="2"/></svg>',
     neck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q10 7 20 0v3q-10 7-20 0z"/><circle cx="12" cy="16" r="5"/></svg>'};
   const BOW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 4 6.5Q2 6 2 8v8q0 2 2 1.500zM12 12l8-5.500q2-.5 2 1.500v8q0 2-2 1.500z"/><circle cx="12" cy="12" r="3"/></svg>';
-  let tab='look',sel=null,ask=false,cur='prof',avKey='';
+  let tab='look',sel=null,ask=false,cur='prof',avKey='',rf='';
+  const RARS=[['','Hepsi'],['Yaygın','Yaygın'],['Nadir','Nadir']];
   const svg=eq=>catSVG(SHOP.look(eq),SHOP.acc(eq));
   const fmt=n=>n.toLocaleString('tr-TR');
   function avatar(){const a=document.getElementById('xpav');if(!a)return;const k=JSON.stringify(SHOP.inv.eq);if(k===avKey&&a.firstChild)return;avKey=k;a.innerHTML=svg(SHOP.inv.eq);const g=a.querySelector('svg');if(g)g.setAttribute('viewBox','14 0 92 100');
     const h=document.getElementById('hcat');if(h){h.innerHTML=svg(SHOP.inv.eq);const f=document.getElementById('hdface');f.innerHTML=a.innerHTML}}
   function equip(x){SHOP.inv.eq[tab]=x.id;SHOP.save();Object.assign(MELOOK,{patch2:undefined},SHOP.myLook());avKey='';avatar();try{partyRender()}catch(e){}}
   function render(scr){cur=scr;const shop=scr==='shop',el=document.getElementById('s-'+scr),list=SHOP.cat[tab],eq=SHOP.inv.eq;
-    const shown=shop?list.slice().sort((a,b)=>a.p-b.p).filter(x=>x.p>0):list.filter(x=>SHOP.owns(tab,x));
+    const shown=shop?list.slice().sort((a,b)=>a.p-b.p).filter(x=>x.p>0&&(!rf||x.r===rf)):list.filter(x=>SHOP.owns(tab,x));
     let s=shown.find(x=>x.id===sel);if(!s)s=shown.find(x=>x.id===eq[tab])||(shop?shown.find(x=>!SHOP.owns(tab,x)):null)||shown[0];sel=s&&s.id;
     const view=Object.assign({},eq);if(s)view[tab]=s.id;
     const old=el.querySelector('.sh-grid'),top=old&&old.dataset.tab===tab?old.scrollTop:0;
     let lv='';try{lv=' · Seviye '+xpInfo().L}catch(e){}
     let btn='';if(shop&&s){const have=SHOP.owns(tab,s),lack=s.p-CTS.bal;
       btn=have?`<button class="sh-buy" data-a="eq"${eq[tab]===s.id?' disabled':''}>${eq[tab]===s.id?'Takılı':'Şimdi tak'}</button>`
-        :lack>0?`<button class="sh-buy" disabled>${fmt(lack)} CT daha lazım</button>`
+        :lack>0?`<button class="sh-buy" disabled>Satın al · ${fmt(s.p)} CT</button>`
         :`<button class="sh-buy${ask?' ask':''}" data-a="buy">${ask?'Onayla: '+fmt(s.p)+' CT':'Satın al · '+fmt(s.p)+' CT'}</button>`}
     const grp=SHOP.tree.find(t=>t.leaf.some(l=>l.key===tab));
     el.innerHTML=`<div class="sh-top">${shop?`<div class="sh-sign">${PAW}<h2>MARKET</h2>${PAW}</div>`:`<div class="sh-plate"><h2>PROFİL</h2></div>`}</div>
       <div class="sh-stage"><i class="sh-floor"></i><i class="sh-prop"></i><i class="sh-rug"></i><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
       <div class="sh-tabs">${SHOP.tree.map(t=>`<button data-t="${t.leaf[0].key}" class="${t===grp?'on':''}">${t.node.key==='look'?PAW:BOW}${t.node.label}</button>`).join('')}</div>
+      ${shop?`<div class="sh-body"><div class="sh-rar">${RARS.map(([k,n])=>`<button data-r="${k}" data-k="${k||'all'}" class="${k===rf?'on':''}"><u></u>${n}</button>`).join('')}</div><div class="sh-page">`:''}
       ${grp.leaf.length>1?`<div class="sh-sub">${grp.leaf.map(l=>`<button data-t="${l.key}" class="${l.key===tab?'on':''}">${SUBIC[l.key]||''}${l.label}</button>`).join('')}</div>`:''}
       <div class="sh-grid" data-tab="${tab}">${shown.map(x=>{const have=SHOP.owns(tab,x),v=Object.assign({},eq,{[tab]:x.id});
-        return `<button class="sh-it${x.id===sel?' sel':''}${x.rare?' rare':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.rare?'r':''}">${x.r}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
+        return `<button class="sh-it${x.id===sel?' sel':''}${x.rare?' rare':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.rare?'r':''}">${x.r}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${shop?'</div></div>':''}${btn}`;
     const g=el.querySelector('.sh-grid');g.scrollTop=top}
   document.addEventListener('click',e=>{
     if(e.target.closest('#ctbtn')){const inLobby=!document.getElementById('lobby').hidden;if(inLobby)lobbyHide();if(document.getElementById('nm').dataset.scr!=='shop'){sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go('shop')}return}
     if(e.target.closest('#xpbar')){sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go('prof');return}
     const el=e.target.closest('.shp');if(!el)return;const b=e.target.closest('button');if(!b)return;
     if(b.dataset.t){tab=b.dataset.t;sel=null;ask=false;try{sfx('pop')}catch(_){}return render(cur)}
+    if(b.dataset.r!==undefined){rf=b.dataset.r;sel=null;ask=false;try{sfx('pop')}catch(_){}return render(cur)}
     if(b.dataset.i){sel=b.dataset.i;ask=false;try{sfx('pop')}catch(_){}if(cur==='prof')equip(SHOP.get(tab,sel));return render(cur)}
     const a=b.dataset.a,x=sel&&SHOP.get(tab,sel);
     if(a==='shop'){if(cur!=='shop'){sel=null;ask=false;NM.go('shop')}return}
