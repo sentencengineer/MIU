@@ -4425,19 +4425,22 @@ menu.dataset.scr='home';fitMenu();
 /* ana sekme (üst kategori) ve alt kategori */
 .shp .sh-tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
 .shp .sh-tabs svg{width:16px;height:16px;fill:currentColor}
-.shp .sh-sub{position:relative;z-index:1;flex:none;display:flex;gap:8px;width:min(100% - 20px,520px);padding:10px 12px 0;border-radius:18px 18px 0 0;background:#fff3e2}
-.shp .sh-sub button{min-height:32px;padding:0 18px;border-radius:99px;border:2px solid #d9a873;background:transparent;color:#7a4526;font:700 14px var(--disp)}
-.shp .sh-sub button.on{background:#7a4526;border-color:#7a4526;color:#ffe9b8}
-.shp .sh-sub+.sh-grid{border-radius:0 0 18px 18px}
+.shp .sh-sub{position:relative;z-index:1;flex:none;display:flex;align-items:flex-end;gap:3px;width:min(100% - 20px,520px);padding:12px 12px 0;border-radius:18px 18px 0 0;background:#fff3e2}
+.shp .sh-sub button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;border:2px solid #d9a873;border-bottom:0;border-radius:12px 12px 0 0;background:#f0d3ab;color:#7a4526;font:700 14px var(--disp)}
+.shp .sh-sub button.on{min-height:40px;background:#fbe6cc;color:#c93f74}
+.shp .sh-sub svg{width:18px;height:18px;fill:currentColor}
+.shp .sh-sub+.sh-grid{border:10px solid #fff3e2;border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(#d9a873,#d9a873) top/100% 2px no-repeat,#fbe6cc;padding:12px 6px}
 .shp .sh-it.rare{background:linear-gradient(180deg,#e3f0ff,#fff 55%)}
 .shp .sh-it.rare.sel{background:#ffe29a}
 @media (prefers-reduced-motion:reduce){.sh-sign{animation:none}}
 @media (max-height:520px){#nm .shp .sh-top{padding-top:6px}.shp .sh-stage{height:28dvh}#s-shop::before{height:44px}#s-prof .sh-grid{margin-bottom:8px}
-  .sh-sign{padding:5px 14px}.sh-sign h2,.sh-plate h2{font-size:18px}.sh-plate{margin-top:10px;padding:6px 30px}.shp .sh-tabs{padding-top:6px}.shp .sh-tabs button,.shp .sh-tabs button.on{min-height:30px}}
+  .sh-sign{padding:5px 14px}.sh-sign h2,.sh-plate h2{font-size:18px}.sh-plate{margin-top:10px;padding:6px 30px}.shp .sh-tabs{padding-top:6px}.shp .sh-tabs button,.shp .sh-tabs button.on{min-height:30px}.shp .sh-sub{padding-top:6px}.shp .sh-sub button,.shp .sh-sub button.on{min-height:28px}}
 </style>
 <script id="shopjs">
 const SHOPUI=(()=>{
   const PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="10" r="2.6"/><circle cx="9.5" cy="6" r="2.6"/><circle cx="14.5" cy="6" r="2.6"/><circle cx="19" cy="10" r="2.6"/></svg>';
+  const SUBIC={head:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v11H7z"/><rect x="2" y="15" width="20" height="4" rx="2"/></svg>',
+    neck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q10 7 20 0v3q-10 7-20 0z"/><circle cx="12" cy="16" r="5"/></svg>'};
   const BOW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 4 6.5Q2 6 2 8v8q0 2 2 1.500zM12 12l8-5.500q2-.5 2 1.500v8q0 2-2 1.500z"/><circle cx="12" cy="12" r="3"/></svg>';
   let tab='look',sel=null,ask=false,cur='prof',avKey='';
   const svg=eq=>catSVG(SHOP.look(eq),SHOP.acc(eq));
@@ -4459,7 +4462,7 @@ const SHOPUI=(()=>{
       <div class="sh-top">${shop?`<div class="sh-sign">${PAW}<h2>MARKET</h2>${PAW}</div>`:`<div class="sh-plate"><h2>PROFİL</h2></div>`}</div>
       <div class="sh-stage"><i class="sh-floor"></i><i class="sh-prop"></i><i class="sh-rug"></i><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
       <div class="sh-tabs">${SHOP.tree.map(t=>`<button data-t="${t.leaf[0].key}" class="${t===grp?'on':''}">${t.node.key==='look'?PAW:BOW}${t.node.label}</button>`).join('')}</div>
-      ${grp.leaf.length>1?`<div class="sh-sub">${grp.leaf.map(l=>`<button data-t="${l.key}" class="${l.key===tab?'on':''}">${l.label}</button>`).join('')}</div>`:''}
+      ${grp.leaf.length>1?`<div class="sh-sub">${grp.leaf.map(l=>`<button data-t="${l.key}" class="${l.key===tab?'on':''}">${SUBIC[l.key]||''}${l.label}</button>`).join('')}</div>`:''}
       <div class="sh-grid" data-tab="${tab}">${shown.map(x=>{const have=SHOP.owns(tab,x),v=Object.assign({},eq,{[tab]:x.id});
         return `<button class="sh-it${x.id===sel?' sel':''}${x.rare?' rare':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.rare?'r':''}">${x.r}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
     const g=el.querySelector('.sh-grid');g.scrollTop=top}
