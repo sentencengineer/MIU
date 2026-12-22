@@ -4601,7 +4601,7 @@ function xpGame(mode,o){try{
   if(!done){window.LASTGAME.series={g:s.g,w:s.w,l:s.l,pts:s.pts.slice(),total:mode==='ok'?5:mode==='bl'?2:3};xpToast('Seri: '+(mode==='ok'?s.g+'/5 el':mode==='bl'?s.g+'/2 oyun':s.w+' – '+s.l),null);return}
   const ct=ctAward(mode,won,o.h||1,o.n||2,rk);const base=xpCalc(won,o.h||1,o.n||2,rk),gain=base*XPS.mult;
   const before=xpInfo().L;XPS.total+=gain;xpSave();const a=xpInfo();
-  XPS.ser=null;window.LASTAWARD={xp:gain,ct:ct?ct.gain:0,bonus:ct?ct.bonus:0,t:Date.now()};try{STATS.add(mode,won)}catch(e){}xpPaint();xpToast('+'+gain+' XP'+(XPS.mult>1?' (×'+XPS.mult+')':''),a.L>before?a.L:null,ct);
+  const _sg=s.g;XPS.ser=null;window.LASTAWARD={won,serie:_sg>1,pts:mode==='ok'?s.pts.slice():null,xp:gain,ct:ct?ct.gain:0,bonus:ct?ct.bonus:0,t:Date.now()};try{STATS.add(mode,won)}catch(e){}xpPaint();xpToast('+'+gain+' XP'+(XPS.mult>1?' (×'+XPS.mult+')':''),a.L>before?a.L:null,ct);
 }catch(e){try{(window.__SE=window.__SE||[]).push('xp:'+e.message)}catch(_){}}}
 let CTU=0;const CTI=sz=>{const u='ct'+(++CTU);return '<svg class="cti" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="'+u+'f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc7a"/><stop offset="1" stop-color="#e9bd45"/></linearGradient><g id="'+u+'p"><path d="M12 11.2c-3.1 0-6.3 3.3-6.3 6.1 0 2.1 1.5 3.2 3.2 3.2 1.2 0 2-.6 3.1-.6s1.9.6 3.1.6c1.7 0 3.2-1.1 3.2-3.2 0-2.8-3.2-6.1-6.3-6.1z"/><ellipse cx="4.5" cy="10.6" rx="2" ry="2.8" transform="rotate(-22 4.5 10.6)"/><ellipse cx="8.9" cy="5.3" rx="2.2" ry="3" transform="rotate(-7 8.9 5.3)"/><ellipse cx="15.1" cy="5.3" rx="2.2" ry="3" transform="rotate(7 15.1 5.3)"/><ellipse cx="19.5" cy="10.6" rx="2" ry="2.8" transform="rotate(22 19.5 10.6)"/></g></defs><circle cx="20" cy="20" r="18" fill="url(#'+u+'f)" stroke="#b5851f" stroke-width="2.2"/><circle cx="20" cy="20" r="14.6" fill="none" stroke="#fff3b8" stroke-width="1" opacity=".7"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="#c9962a" stroke-width=".8" opacity=".55"/><g transform="translate(8.1,8.6) scale(.99)"><use href="#'+u+'p" x="1.15" y="1.25" fill="#fffbe2"/><use href="#'+u+'p" x="-1.15" y="-1.25" fill="#8a5a0c"/><use href="#'+u+'p" fill="#f1cc58"/></g></svg>'};
 /* arayüz */
@@ -4872,10 +4872,10 @@ function endScreen(o){
  const R=window['__'+mode+'Res']||{},ttl=o.title||'';
  const draw=ttl==='Berabere'||!!(g&&g.draw);
  let win=null;if(!draw){if(mode!=='kk'&&R.w)win=cats.find(c=>c.name===R.w);if(!win&&mode!=='kk')win=g&&g.won?me:cats[1]}
- const iWon=!draw&&(g?g.won:win===me);
+ const iWon=!draw&&(mode==='kk'?!!(g&&g.won):win===me);
  let kat=null;if(mode==='kk'){const k=tmp.querySelector('.roles .kat span');if(k)kat=cats.find(c=>k.textContent.startsWith(c.name+':'))}
  const ser=g&&g.series,handWon=ser&&mode==='ok'?g.wi===0:iWon;
- const catHTML=c=>`<div class="rcat${c===me&&!iWon&&!draw&&!ser?' sad':''}">${c.el.querySelector('.catbox').innerHTML}</div>`;
+ const catHTML=c=>`<div class="rcat${c===me&&!iWon&&!draw&&!ser&&!(a&&a.pts&&a.won)?' sad':''}">${c.el.querySelector('.catbox').innerHTML}</div>`;
  /* podyum */
  let pod='';
  const step=(c,cls,lab)=>c?`<div class="pd ${cls}">${catHTML(c)}<div class="stp">${lab}</div><span>${esc(c.name)}</span></div>`:'';
@@ -4886,6 +4886,10 @@ function endScreen(o){
    else{const l=rest.slice(0,win===me||rest.indexOf(me)<2?2:1);if(win!==me&&!l.includes(me))l.push(me);
     pod=(cats.length>2?step(l[0],'',`★ ${ses[l[0]&&l[0].name]||0}`):'')+step(win,'first','1')+step(cats.length>2?l[1]:l[0],'',`★ ${ses[(cats.length>2?l[1]:l[0])&&(cats.length>2?l[1]:l[0]).name]||0}`)}}
  }
+ /* okey serisinin sonu: podyum ve başlık serinin toplamına göre */
+ let final='';
+ if(!ser&&a&&a.pts){const r=cats.slice(0,4).map((c,i)=>[c,a.pts[i]||0]).sort((x,y)=>y[1]-x[1]||(x[0]===me?(a.won?-1:1):y[0]===me?(a.won?1:-1):0));
+  pod=step(r[1][0],'',`★ ${r[1][1]}`)+step(r[0][0],'first',`★ ${r[0][1]}`)+step(r[2][0],'',`★ ${r[2][1]}`);final=a.won?'Seriyi kazandın!':`${r[0][0].name} seriyi kazandı`}
  /* seri sıralaması */
  let serie='';
  if(ser){
@@ -4907,12 +4911,12 @@ function endScreen(o){
  /* ödül dökümü */
  let rw='';
  if(a&&!ser){const x=xpInfo(),ready=(window.STATS&&STATS.ready())||[],up=x.into<a.xp&&x.L>1;
-  rw=`<div class="rwd"><div><span>${iWon?'Galibiyet':draw?'Beraberlik':'Katılım'}</span><b>${CTI(16)} <em data-v="${a.ct-a.bonus}">+0</em></b></div>${a.bonus?`<div><span>Günün ilk zaferi</span><b>${CTI(16)} <em data-v="${a.bonus}">+0</em></b></div>`:''}${a.bonus?`<div class="tot"><span>Toplam</span><b>${CTI(18)} <em data-v="${a.ct}">+0</em></b></div>`:''}<div class="lv"><span>Seviye ${x.L}${up?' · Seviye atladın!':''}</span><b class="xp">XP <em data-v="${a.xp}">+0</em></b></div><div class="bar"><i style="width:${up?0:100*Math.max(0,x.into-a.xp)/x.need}%" data-to="${100*x.into/x.need}"></i></div>${ready.length?`<small>Başarım hazır: ${ready.slice(0,2).join(', ')} · Profil'den al</small>`:''}</div>`}
- const head=ser&&mode==='ok'?(g.wi<0?'El berabere':handWon?'Eli sen aldın!':ttl):ttl;
- sh.className='rsheet end '+(draw?'draw':(ser&&mode==='ok'?handWon:iWon)?'won':'lost');
+  rw=`<div class="rwd"><div><span>${a.serie?(a.won?'Seriyi kazandın':'Seri bitti'):iWon?'Galibiyet':draw?'Beraberlik':'Katılım'}</span><b>${CTI(16)} <em data-v="${a.ct-a.bonus}">+0</em></b></div>${a.bonus?`<div><span>Günün ilk zaferi</span><b>${CTI(16)} <em data-v="${a.bonus}">+0</em></b></div>`:''}${a.bonus?`<div class="tot"><span>Toplam</span><b>${CTI(18)} <em data-v="${a.ct}">+0</em></b></div>`:''}<div class="lv"><span>Seviye ${x.L}${up?' · Seviye atladın!':''}</span><b class="xp">XP <em data-v="${a.xp}">+0</em></b></div><div class="bar"><i style="width:${up?0:100*Math.max(0,x.into-a.xp)/x.need}%" data-to="${100*x.into/x.need}"></i></div>${ready.length?`<small>Başarım hazır: ${ready.slice(0,2).join(', ')} · Profil'den al</small>`:''}</div>`}
+ const head=final||(ser&&mode==='ok'?(g.wi<0?'El berabere':handWon?'Eli sen aldın!':ttl):ttl);
+ sh.className='rsheet end '+(final?(a.won?'won':'lost'):draw?'draw':(ser&&mode==='ok'?handWon:iWon)?'won':'lost');
  sh.innerHTML=`<h3>${esc(head)}</h3>${o.sub?`<div class="ssub">${esc(o.sub)}</div>`:''}${pod?`<div class="podium">${pod}</div>`:''}${ser?keep+serie:keep}${rw}${more?`<button type="button" class="morebtn" data-x="more">${mode==='kk'?'Roller':'Ayrıntılar'} ▾</button><div class="more" hidden>${more}</div>`:''}`;
  sh.appendChild(rb);
- rb.querySelectorAll('button').forEach(b=>{if(ser&&b.classList.contains('p'))b.textContent=mode==='ok'?'Sonraki el':'Sonraki oyun'});
+ rb.querySelectorAll('button').forEach(b=>{if(ser&&b.classList.contains('p'))b.textContent=mode==='ok'?'Sonraki el':'Sonraki oyun';else if(final&&b.classList.contains('p'))b.textContent='Yeni seri'});
  const peek=document.createElement('button');peek.type='button';peek.className='gbtn n';peek.textContent='Masayı gör';peek.dataset.x='peek';rb.appendChild(peek);
  sh.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;
   if(b.dataset.x==='more'){const m=sh.querySelector('.more');m.hidden=!m.hidden;b.textContent=(mode==='kk'?'Roller':'Ayrıntılar')+(m.hidden?' ▾':' ▴')}
