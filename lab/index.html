@@ -4119,10 +4119,10 @@ const S={scr:'home',sub:'main'};
 let toastT=0;
 function toast(t){const o=$('#ntoast');if(o)o.remove();const d=document.createElement('div');d.id='ntoast';d.textContent=t;nm.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1800)}
 const ORD={home:0,mode:1,set:1,ext:1,games:2};
-function slide(from,to,dir){const Wd=nm.clientWidth,o={duration:400,easing:'cubic-bezier(.3,.8,.25,1)'};
- try{to.animate([{transform:`translateX(${dir*Wd}px)`},{transform:'none'}],{...o,fill:'backwards'});
- const a=from.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*Wd*.45}px)`,opacity:.2}],{...o,fill:'forwards'});
- a.onfinish=()=>{from.classList.remove('on');a.cancel()}}catch(e){from.classList.remove('on')}
+function slide(from,to,dir){
+ /* hafif geçiş: eski ekran hemen kapanır, yenisi kısa bir solmayla gelir (kayma yok, telefonda akıcı) */
+ from.classList.remove('on');
+ try{to.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out',fill:'backwards'})}catch(e){}
  try{sfx('whoosh')}catch(e){}}
 function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;S.scr=scr;S.sub=sub||'main';nm.dataset.scr=scr;menu.dataset.scr=scr;
  const dir=same?(S.sub!=='main'?1:-1):(ORD[scr]>ORD[prev]?1:-1);
