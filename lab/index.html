@@ -933,6 +933,7 @@ body:has(#menu:not([hidden])){background:transparent}
    <div class="ns" id="s-games"><div class="hero nhero gtl"><div class="logo glogo" role="img" aria-label="MIU"></div></div><div id="gcols"></div></div>
    <div class="ns" id="s-set"><div class="npanel"><h2 class="ntitle">Ayarlar</h2><div id="setrows"></div></div></div>
    <div class="ns" id="s-ext"><div class="npanel" id="extp"></div></div>
+   <div class="ns shp" id="s-prof"></div><div class="ns shp" id="s-shop"></div>
    <div id="gsheet" hidden></div>
   </div>
  </section>
@@ -1259,6 +1260,26 @@ function accSVG(k){switch(k){
  case'crown':return '<g class="acc"><path d="M38 36L40 10L50 24L60 6L70 24L80 10L82 36Z" fill="#f2cf5b" stroke="#b3912c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="14" r="3" fill="#e0452f"/></g>';
  case'me':return '<g class="acc"><path d="M38 26L18 14Q13 27 18 40Z" fill="#ff7fa8"/><path d="M38 26L58 14Q63 27 58 40Z" fill="#ff7fa8"/><circle cx="38" cy="27" r="6.5" fill="#ffc2d6"/></g>';
  default:return ''}}
+/* ---- market: katalog + envanter ---- */
+const SHOP=(()=>{
+  const lk=i=>Object.assign({},LOOKS[i]);
+  const PINK={fur:'#f7c6dc',belly:'#fff4f9',stripe:'#ec93b7',eye:'#8a78e6',pat:'tabby'};
+  const it=(id,n,p,v)=>({id,n,p,v});
+  const cat={
+    look:[it('pamuk','Pamuk Şeker',0,PINK),it('sarman','Sarman',500,lk(0)),it('duman','Duman',500,lk(1)),it('cikolata','Çikolata',500,lk(6)),it('gece','Gece',500,lk(2)),
+      it('smokin','Smokin',1600,lk(4)),it('uc','Üç Renk',1600,lk(3)),it('siyam','Siyam',1600,lk(5)),it('leopar','Kar Leoparı',1600,lk(7))],
+    head:[it('yok','Başlıksız',0,''),it('fiyonk','Fiyonk',0,'me'),it('bant','Bant',500,'fut'),it('baret','Baret',500,'yuk'),it('tuylu','Tüylü Şapka',500,'salon'),it('safari','Safari Şapkası',500,'gozlem'),it('gozluklu','Gözlüklü Şapka',500,'loko'),
+      it('silindir','Silindir',1600,'kupe'),it('kulaklik','Kulaklık',1600,'hp'),it('anten','Anten',1600,'bot'),it('tac','Taç',1600,'crown')],
+    neck:[it('tasma','Çanlı Tasma',0,'#c0668f'),it('mavi','Mavi Tasma',500,'#3f7fe0'),it('yesil','Yeşil Tasma',500,'#2fa45e'),it('mor','Mor Tasma',500,'#7d4fd0')]};
+  const DEF={look:'pamuk',head:'fiyonk',neck:'tasma'};
+  const inv={own:{},eq:Object.assign({},DEF)};
+  try{const o=JSON.parse(localStorage.getItem('miu-inv')||'null');if(o){Object.assign(inv.own,o.own||{});Object.assign(inv.eq,o.eq||{})}}catch(e){}
+  const get=(sl,id)=>cat[sl].find(x=>x.id===id)||cat[sl].find(x=>x.id===DEF[sl]);
+  const owns=(sl,x)=>x.p===0||!!inv.own[sl+':'+x.id];
+  const save=()=>{try{localStorage.setItem('miu-inv',JSON.stringify(inv))}catch(e){}};
+  const look=eq=>Object.assign({},get('look',eq.look).v,{collar:get('neck',eq.neck).v});
+  const acc=eq=>get('head',eq.head).v;
+  return{cat,inv,get,owns,save,look,acc,myLook:()=>look(inv.eq),myAcc:()=>acc(inv.eq)}})();
 let CID=0;
 let catTok=0;function fillCats(render){const t=++catTok,ps=[...document.querySelectorAll('#modes .peek')];let i=0;const one=()=>{if(t!==catTok)return;const p=ps[i++];if(!p)return;try{render(p)}catch(e){}setTimeout(one,i<3?0:40)};one()}
 const CAT_TOUCH=matchMedia('(hover:none)').matches;let CAT_SEL=null;
@@ -1284,7 +1305,7 @@ function catSVG(L,acc){
   const earF=pat==='point'?S:F,pawF=(pat==='solid')?F:(pat==='point'?S:B);
   return `<svg class="catsvg" viewBox="0 0 120 150" style="--d:${dl}" aria-hidden="true"><defs><clipPath id="${id}b"><path d="M26 152C22 112 38 86 60 84C82 86 98 112 94 152Z"/></clipPath><clipPath id="${id}h"><ellipse cx="60" cy="62" rx="35" ry="31"/></clipPath></defs>
 <g class="tailg"><path class="tail" d="M88 142C126 140 132 98 106 80" fill="none" stroke="${F}" stroke-width="13" stroke-linecap="round"/>${tailS}</g>
-<g class="bodyg"><path d="M26 152C22 112 38 86 60 84C82 86 98 112 94 152Z" fill="${F}"/><g clip-path="url(#${id}b)"><ellipse cx="60" cy="124" rx="21" ry="34" fill="${B}"/>${bodyP}</g><path d="M42 91Q60 103 78 91" fill="none" stroke="#c0668f" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="101" r="4.2" fill="#f2cf5b" stroke="#b3912c" stroke-width="1.2"/></g>
+<g class="bodyg"><path d="M26 152C22 112 38 86 60 84C82 86 98 112 94 152Z" fill="${F}"/><g clip-path="url(#${id}b)"><ellipse cx="60" cy="124" rx="21" ry="34" fill="${B}"/>${bodyP}</g><path d="M42 91Q60 103 78 91" fill="none" stroke="${L.collar||'#c0668f'}" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="101" r="4.2" fill="#f2cf5b" stroke="#b3912c" stroke-width="1.2"/></g>
 <g class="armL"><path d="M38 100C26 110 25 132 33 143C40 148 47 142 45 131C44 121 45 109 46 103Z" fill="${F}"/><ellipse cx="38" cy="142" rx="8.5" ry="7" fill="${pawF}"/></g>
 <g class="armR"><path d="M82 100C94 110 95 132 87 143C80 148 73 142 75 131C76 121 75 109 74 103Z" fill="${F}"/><ellipse cx="82" cy="142" rx="8.5" ry="7" fill="${pawF}"/></g>
 <g class="headg"><g class="earL"><polygon points="29,52 24,10 56,34" fill="${earF}"/><polygon points="34,44 31,21 48,35" fill="#e8a0b4"/></g><g class="earR"><polygon points="91,52 96,10 64,34" fill="${earF}"/><polygon points="86,44 89,21 72,35" fill="#e8a0b4"/></g>
@@ -1569,7 +1590,8 @@ function layoutBots(m,mode){
   return[[82,FY,'tb']].concat(X.map(x=>[x,TY,'tb']),[[18,FY,'tb']])}
 function setupTable(names,o){
   window.HANDSC=1;const looks=shuffle(LOOKS);
-  CATS=names.map((n,i)=>makeCat({name:n,look:looks[i%looks.length],acc:o.acc,big:!!o.big&&i>0,bot:i>0&&!(o.humans&&o.humans.includes(i))}));
+  const ml=SHOP.myLook(),rest=looks.filter(l=>!(l.fur===ml.fur&&l.pat===ml.pat));
+  CATS=names.map((n,i)=>makeCat({name:n,look:i===0?ml:rest[(i-1)%rest.length],acc:i===0?SHOP.myAcc():o.acc,big:!!o.big&&i>0,bot:i>0&&!(o.humans&&o.humans.includes(i))}));
   ME=CATS[0];
   const S=$('#seats'),m=CATS.length-1;S.innerHTML='';
   const rg=$('#ring');rg.style.width='';rg.style.setProperty('--rh',(o.rh||800)+'px');rg.style.marginBottom=(o.mb||6)+'px';['ft','fb','fl'].forEach(k=>o[k]?rg.style.setProperty('--'+k,o[k]):rg.style.removeProperty('--'+k));
@@ -3347,7 +3369,7 @@ async function partyJoin(code){
     if(why){await netLeave();partyBusy=false;const m=why==='cancel'?'':why;partyMsg=m;partyRender();await partyAuto();partyMsg=m;partyRender();return''}
     if(peerT){await netLeave();partyBusy=false;const m='Kurucu 60 saniyede yanıt vermedi';partyMsg=m;partyRender();await partyAuto();partyMsg=m;partyRender();return''}}
   await netLeave();partyBusy=false;await partyAuto();return r==='unavail'?'Online oyun bu görünümde açık değil':(r==='nf'?'Bu kodla bir parti bulunamadı':'Bağlanılamadı, tekrar dene')}
-const MELOOK={fur:'#f7c6dc',belly:'#fff4f9',stripe:'#ec93b7',eye:'#8a78e6',pat:'tabby'};
+const MELOOK=SHOP.myLook();
 let joinCancel=0,reqSeen=new Set(),titleBase=document.title;
 const reqList=()=>{try{return NETL.host&&NETL.tr&&NETL.tr.requests?NETL.tr.requests():[]}catch(e){return[]}};
 function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML='Lobi'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
@@ -3374,7 +3396,7 @@ function crewRender(){
   let oi=0;
   el.className='on';el.style.setProperty('--n',ordered.length);
   el.innerHTML=ordered.map(p=>{const me=p.peer===sp,L=me?MELOOK:LOOKS[(oi++)%LOOKS.length];
-    return `<div class="cm${me?' me':''}"><div class="cc">${catSVG(L,me?'me':'')}</div><div class="cn">${hostP&&hostP.peer===p.peer?'<i class="crown">♛</i>':''}${esc(me?PROFILE.name:cleanName(p.presence.n))}</div></div>`}).join('')
+    return `<div class="cm${me?' me':''}"><div class="cc">${catSVG(L,me?SHOP.myAcc():'')}</div><div class="cn">${hostP&&hostP.peer===p.peer?'<i class="crown">♛</i>':''}${esc(me?PROFILE.name:cleanName(p.presence.n))}</div></div>`}).join('')
    +`<div class="chint">${NETL.host?'♛ Kurucu sensin · oyunu sen başlatırsın':'♛ '+esc(hostP?cleanName(hostP.presence.n):'?')+' kurucu · oyunu o başlatır'}</div>`;
   setTimeout(()=>window.fitMenu&&fitMenu(),20)}
 let kickArm='',kickT=0;
@@ -3384,7 +3406,7 @@ function partyRender(){
   const keep=el.querySelector('#lnm')?{v:el.querySelector('#lnm').value,f:document.activeElement&&document.activeElement.id}:null;
   const ps=netPlayers(),sp=netSelfPeer(),host=NETL.host,inParty=!!NETL.tr;
   const others=ps.filter(p=>p.peer!==sp);
-  const mem=[`<div class="pm me"><div class="pcat big"><div class="catwrap"><div class="catbox">${catSVG(MELOOK,'me')}</div></div></div><div class="pn">${host||!inParty?'<i class="crown">♛</i>':''}${esc(PROFILE.name||'Sen')}</div></div>`]
+  const mem=[`<div class="pm me"><div class="pcat big"><div class="catwrap"><div class="catbox">${catSVG(MELOOK,SHOP.myAcc())}</div></div></div><div class="pn">${host||!inParty?'<i class="crown">♛</i>':''}${esc(PROFILE.name||'Sen')}</div></div>`]
    .concat(others.map((p,i)=>`<div class="pm"><div class="pcat"><div class="catwrap"><div class="catbox">${catSVG(LOOKS[i%LOOKS.length],'')}</div></div></div><div class="pn">${p.presence.h?'<i class="crown">♛</i>':''}${esc(cleanName(p.presence.n))}</div>${host&&NETL.tr&&NETL.tr.kick&&!p.presence.h?`<button class="kkb${kickArm===p.peer?' arm':''}" data-kick="${esc(p.peer)}">${kickArm===p.peer?'Emin misin?':'Çıkar'}</button>`:''}</div>`)).join('');
   const own=ownCode().toUpperCase();
   const rq=reqList();
@@ -4118,7 +4140,7 @@ const nm=$('#nm'),menu=$('#menu');
 const S={scr:'home',sub:'main'};
 let toastT=0;
 function toast(t){const o=$('#ntoast');if(o)o.remove();const d=document.createElement('div');d.id='ntoast';d.textContent=t;nm.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1800)}
-const ORD={home:0,mode:1,set:1,ext:1,games:2};
+const ORD={home:0,mode:1,set:1,ext:1,prof:1,shop:1,games:2};
 function slide(from,to,dir){
  /* hafif geçiş: eski ekran hemen kapanır, yenisi kısa bir solmayla gelir (kayma yok, telefonda akıcı) */
  from.classList.remove('on');
@@ -4127,7 +4149,7 @@ function slide(from,to,dir){
 function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;S.scr=scr;S.sub=sub||'main';nm.dataset.scr=scr;menu.dataset.scr=scr;
  const dir=same?(S.sub!=='main'?1:-1):(ORD[scr]>ORD[prev]?1:-1);
  $('#nback').hidden=scr==='home';$('#xitb').hidden=scr!=='home';closeSheet();
- if(scr==='mode')buildStrips();if(scr==='games')showGames();if(scr==='set')setSync();if(scr==='ext')extRender();
+ if(scr==='mode')buildStrips();if(scr==='games')showGames();if(scr==='set')setSync();if(scr==='ext')extRender();if(scr==='prof'||scr==='shop')SHOPUI.render(scr);
  const from=$('#s-'+prev),to=$('#s-'+scr);
  if(same){const p=$('#extp');try{p.animate([{transform:`translateX(${dir*60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'})}catch(e){}}
  else{$$('#nm .ns').forEach(e=>{if(e!==from&&e!==to)e.classList.remove('on')});to.classList.add('on');
@@ -4306,6 +4328,74 @@ window.fitMenu=function(){const me=$('#menu'),app=$('#app');if(!me||me.hidden)re
 menu.dataset.scr='home';fitMenu();
 })();
 </script>
+<style id="shopcss">
+#nm .shp{justify-content:flex-start;padding:52px 10px 10px;gap:8px}
+.shp .sh-top{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,520px)}
+.shp .ntitle{margin:0}
+.shp .sh-ct{display:flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;background:#fffdf6;box-shadow:0 3px 0 rgba(90,60,140,.28);font:700 16px var(--disp);color:#8a5a0c;font-variant-numeric:tabular-nums;border:0}
+.shp .sh-stage{flex:0 0 auto;width:min(100%,520px);height:clamp(130px,24vh,230px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.shp .sh-big{flex:1;min-height:0;aspect-ratio:120/150}
+.shp .sh-big svg,.shp .sh-th svg{width:100%;height:100%;display:block;overflow:visible}
+.shp .sh-name{padding:2px 14px;border-radius:99px;background:#fffdf6;font:700 14px var(--disp);color:#4a2a68;white-space:nowrap}
+.shp .sh-tabs{display:flex;gap:6px;width:min(100%,520px)}
+.shp .sh-tabs button{flex:1;min-height:38px;border:3px solid #fff;border-radius:99px;background:#d9ccfb;color:#4a2a68;font:700 15px var(--disp);box-shadow:0 3px 0 rgba(90,60,140,.3)}
+.shp .sh-tabs button.on{background:linear-gradient(180deg,#ffa6c8,#ee5f9c);color:#fff}
+.shp .sh-grid{flex:1 1 0;min-height:0;overflow-y:auto;width:min(100%,520px);display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:8px;padding:2px 2px 8px}
+.shp .sh-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px 5px;border-radius:16px;border:3px solid #e6dcc4;background:#fffdf6;color:#2a1a45;font:700 12px var(--disp);line-height:1.2}
+.shp .sh-it.sel{border-color:#ee5f9c;box-shadow:0 0 0 3px rgba(238,95,156,.35)}
+.shp .sh-th{width:52px;height:65px}
+.shp .catsvg *{animation:none!important}
+.shp .sh-it small{display:flex;align-items:center;gap:3px;font:700 11px var(--disp);color:#8a5a0c}
+.shp .sh-it em{font:700 10px var(--disp);font-style:normal;color:#7a7590}
+.shp .sh-it em.r{color:#2a6fd0}
+.shp .sh-it i{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#2fa45e;color:#fff;font:700 12px/18px var(--disp);font-style:normal}
+.shp .sh-more{grid-column:1/-1;padding:10px;border-radius:14px;border:3px dashed #b9a8ea;background:rgba(255,253,246,.8);color:#5a3f98;font:700 14px var(--disp)}
+.shp .sh-buy{flex:0 0 auto;width:min(100% - 124px,360px);min-height:46px;border-radius:99px;border:3px solid #fff;background:linear-gradient(180deg,#5fdc9a,#16a36a);color:#fff;font:700 17px var(--disp);box-shadow:0 4px 0 rgba(20,100,60,.45)}
+.shp .sh-buy.ask{background:linear-gradient(180deg,#ffb347,#f07410)}
+.shp .sh-buy:disabled{background:#cfc8dc;color:#6b6480;box-shadow:none}
+#xpbar{cursor:pointer}
+#xpbar .av{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#e9e0ff;flex:none}
+#xpbar .av svg{width:100%;height:100%;display:block}
+#xpbar .av .catsvg *{animation:none!important}
+@media (max-width:560px){#xpbar .av{width:26px;height:26px}#xpbar .tr{width:30px!important}}
+</style>
+<script id="shopjs">
+const SHOPUI=(()=>{
+  const SLOTS=[['look','Görünüm'],['head','Baş'],['neck','Boyun']];
+  let tab='look',sel=null,ask=false,cur='prof',avKey='';
+  const svg=eq=>catSVG(SHOP.look(eq),SHOP.acc(eq));
+  const fmt=n=>n.toLocaleString('tr-TR');
+  function avatar(){const a=document.getElementById('xpav');if(!a)return;const k=JSON.stringify(SHOP.inv.eq);if(k===avKey&&a.firstChild)return;avKey=k;a.innerHTML=svg(SHOP.inv.eq);const g=a.querySelector('svg');if(g)g.setAttribute('viewBox','14 0 92 100')}
+  function equip(x){SHOP.inv.eq[tab]=x.id;SHOP.save();Object.assign(MELOOK,{patch2:undefined},SHOP.myLook());avKey='';avatar();try{partyRender()}catch(e){}}
+  function render(scr){cur=scr;const shop=scr==='shop',el=document.getElementById('s-'+scr),list=SHOP.cat[tab],eq=SHOP.inv.eq;
+    const shown=shop?list.slice().sort((a,b)=>a.p-b.p).filter(x=>x.p>0):list.filter(x=>SHOP.owns(tab,x));
+    let s=shown.find(x=>x.id===sel);if(!s)s=shown.find(x=>x.id===eq[tab])||(shop?shown.find(x=>!SHOP.owns(tab,x)):null)||shown[0];sel=s&&s.id;
+    const view=Object.assign({},eq);if(s)view[tab]=s.id;
+    const old=el.querySelector('.sh-grid'),top=old&&old.dataset.tab===tab?old.scrollTop:0;
+    let lv='';try{lv=' · Seviye '+xpInfo().L}catch(e){}
+    let btn='';if(shop&&s){const have=SHOP.owns(tab,s),lack=s.p-CTS.bal;
+      btn=have?`<button class="sh-buy" data-a="eq"${eq[tab]===s.id?' disabled':''}>${eq[tab]===s.id?'Takılı':'Şimdi tak'}</button>`
+        :lack>0?`<button class="sh-buy" disabled>${fmt(lack)} CT daha lazım</button>`
+        :`<button class="sh-buy${ask?' ask':''}" data-a="buy">${ask?'Onayla: '+fmt(s.p)+' CT':'Satın al · '+fmt(s.p)+' CT'}</button>`}
+    el.innerHTML=`<div class="sh-top"><h2 class="ntitle">${shop?'Market':'Profil'}</h2><button class="sh-ct" data-a="shop">${CTI(18)}${fmt(CTS.bal)}</button></div>
+      <div class="sh-stage"><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
+      <div class="sh-tabs">${SLOTS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
+      <div class="sh-grid" data-tab="${tab}">${shown.map(x=>{const have=SHOP.owns(tab,x),v=Object.assign({},eq,{[tab]:x.id});
+        return `<button class="sh-it${x.id===sel?' sel':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.p>=1600?'r':''}">${x.p>=1600?'Nadir':'Yaygın'}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
+    const g=el.querySelector('.sh-grid');g.scrollTop=top}
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#xpbar')){const to=e.target.closest('#ctw')?'shop':'prof';sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go(to);return}
+    const el=e.target.closest('.shp');if(!el)return;const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.t){tab=b.dataset.t;sel=null;ask=false;try{sfx('pop')}catch(_){}return render(cur)}
+    if(b.dataset.i){sel=b.dataset.i;ask=false;try{sfx('pop')}catch(_){}if(cur==='prof')equip(SHOP.get(tab,sel));return render(cur)}
+    const a=b.dataset.a,x=sel&&SHOP.get(tab,sel);
+    if(a==='shop'){if(cur!=='shop'){sel=null;ask=false;NM.go('shop')}return}
+    if(a==='eq'&&x&&SHOP.owns(tab,x)){equip(x);try{sfx('pop')}catch(_){}return render(cur)}
+    if(a==='buy'&&x&&!SHOP.owns(tab,x)&&CTS.bal>=x.p){if(!ask){ask=true;return render(cur)}
+      ask=false;CTS.bal-=x.p;ctSave();SHOP.inv.own[tab+':'+x.id]=1;SHOP.save();try{sfx('win')}catch(_){}try{xpPaint()}catch(_){}return render(cur)}
+  });
+  return{render,avatar}})();
+</script>
 <style id="labnc">.nc{overflow:visible}
 .nc *{transform-box:fill-box}
 .nc .tail{transform-origin:0% 100%;animation:tail 3.2s ease-in-out var(--d,0s) infinite alternate}
@@ -4411,10 +4501,10 @@ body:has(#menu:not([hidden])) #xpbar.on{display:flex}
 @media (prefers-reduced-motion:reduce){#xpt,#xpbar .tr i{transition:none}}`;
   document.head.appendChild(st);
   const bar=document.createElement('div');bar.id='xpbar';bar.className='on';bar.setAttribute('aria-label','Seviye');
-  bar.innerHTML='<span class="lv" id="xplv">1</span><span class="tr"><i id="xpfill"></i></span><small id="xptx"></small><span class="ct" id="ctw" aria-label="Cat Token">'+CTI(20)+'<b id="ctn">0</b></span>';
+  bar.innerHTML='<span class="av" id="xpav"></span><span class="lv" id="xplv">1</span><span class="tr"><i id="xpfill"></i></span><small id="xptx"></small><span class="ct" id="ctw" aria-label="Cat Token">'+CTI(20)+'<b id="ctn">0</b></span>';
   const tt=document.createElement('div');tt.id='xpt';tt.setAttribute('role','status');
   document.body.append(bar,tt);
-  window.xpPaint=function(){const a=xpInfo();bar.classList.toggle('on',XPS.on);document.getElementById('xplv').textContent=a.L;
+  window.xpPaint=function(){try{SHOPUI.avatar()}catch(e){}const a=xpInfo();bar.classList.toggle('on',XPS.on);document.getElementById('xplv').textContent=a.L;
     document.getElementById('xpfill').style.width=Math.round(100*a.into/a.need)+'%';document.getElementById('xptx').textContent=a.into+'/'+a.need;
     const cn=document.getElementById('ctn');if(cn){const nv=String(CTS.bal);if(cn.textContent!==nv){const was=cn.textContent!=='0';cn.textContent=nv;if(was){const w=document.getElementById('ctw');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}}}
   let tm=null;
