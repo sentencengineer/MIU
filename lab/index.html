@@ -1264,13 +1264,23 @@ function accSVG(k){switch(k){
 const SHOP=(()=>{
   const lk=i=>Object.assign({},LOOKS[i]);
   const PINK={fur:'#f7c6dc',belly:'#fff4f9',stripe:'#ec93b7',eye:'#8a78e6',pat:'tabby'};
-  const it=(id,n,p,v)=>({id,n,p,v});
+  /* kategori ağacı: her düğüm üstünden kalıtır (Ürün → Aksesuar → Baş → ürün) */
+  const node=(up,o)=>Object.assign(Object.create(up),o);
+  const URUN={wear:true,buy:true};
+  const GORUNUM=node(URUN,{key:'look',label:'Görünüm'});
+  const AKSESUAR=node(URUN,{key:'acc',label:'Aksesuar'});
+  const BAS=node(AKSESUAR,{key:'head',label:'Baş'});
+  const BOYUN=node(AKSESUAR,{key:'neck',label:'Boyun'});
+  const tree=[{node:GORUNUM,leaf:[GORUNUM]},{node:AKSESUAR,leaf:[BAS,BOYUN]}];
+  const RAR={0:{r:'Ücretsiz'},500:{r:'Yaygın'},1600:{r:'Nadir',rare:true}};
+  const of=up=>(id,n,p,v)=>node(up,Object.assign({id,n,p,v},RAR[p]));
+  const g=of(GORUNUM),h=of(BAS),y=of(BOYUN);
   const cat={
-    look:[it('pamuk','Pamuk Şeker',0,PINK),it('sarman','Sarman',500,lk(0)),it('duman','Duman',500,lk(1)),it('cikolata','Çikolata',500,lk(6)),it('gece','Gece',500,lk(2)),
-      it('smokin','Smokin',1600,lk(4)),it('uc','Üç Renk',1600,lk(3)),it('siyam','Siyam',1600,lk(5)),it('leopar','Kar Leoparı',1600,lk(7))],
-    head:[it('yok','Başlıksız',0,''),it('fiyonk','Fiyonk',0,'me'),it('bant','Bant',500,'fut'),it('baret','Baret',500,'yuk'),it('tuylu','Tüylü Şapka',500,'salon'),it('safari','Safari Şapkası',500,'gozlem'),it('gozluklu','Gözlüklü Şapka',500,'loko'),
-      it('silindir','Silindir',1600,'kupe'),it('kulaklik','Kulaklık',1600,'hp'),it('anten','Anten',1600,'bot'),it('tac','Taç',1600,'crown')],
-    neck:[it('tasma','Çanlı Tasma',0,'#c0668f'),it('mavi','Mavi Tasma',500,'#3f7fe0'),it('yesil','Yeşil Tasma',500,'#2fa45e'),it('mor','Mor Tasma',500,'#7d4fd0')]};
+    look:[g('pamuk','Pamuk Şeker',0,PINK),g('sarman','Sarman',500,lk(0)),g('duman','Duman',500,lk(1)),g('cikolata','Çikolata',500,lk(6)),g('gece','Gece',500,lk(2)),
+      g('smokin','Smokin',1600,lk(4)),g('uc','Üç Renk',1600,lk(3)),g('siyam','Siyam',1600,lk(5)),g('leopar','Kar Leoparı',1600,lk(7))],
+    head:[h('yok','Başlıksız',0,''),h('fiyonk','Fiyonk',0,'me'),h('bant','Bant',500,'fut'),h('baret','Baret',500,'yuk'),h('tuylu','Tüylü Şapka',500,'salon'),h('safari','Safari Şapkası',500,'gozlem'),h('gozluklu','Gözlüklü Şapka',500,'loko'),
+      h('silindir','Silindir',1600,'kupe'),h('kulaklik','Kulaklık',1600,'hp'),h('anten','Anten',1600,'bot'),h('tac','Taç',1600,'crown')],
+    neck:[y('tasma','Çanlı Tasma',0,'#c0668f'),y('mavi','Mavi Tasma',500,'#3f7fe0'),y('yesil','Yeşil Tasma',500,'#2fa45e'),y('mor','Mor Tasma',500,'#7d4fd0')]};
   const DEF={look:'pamuk',head:'fiyonk',neck:'tasma'};
   const inv={own:{},eq:Object.assign({},DEF)};
   try{const o=JSON.parse(localStorage.getItem('miu-inv')||'null');if(o){Object.assign(inv.own,o.own||{});Object.assign(inv.eq,o.eq||{})}}catch(e){}
@@ -1279,7 +1289,7 @@ const SHOP=(()=>{
   const save=()=>{try{localStorage.setItem('miu-inv',JSON.stringify(inv))}catch(e){}};
   const look=eq=>Object.assign({},get('look',eq.look).v,{collar:get('neck',eq.neck).v});
   const acc=eq=>get('head',eq.head).v;
-  return{cat,inv,get,owns,save,look,acc,myLook:()=>look(inv.eq),myAcc:()=>acc(inv.eq)}})();
+  return{tree,cat,inv,get,owns,save,look,acc,myLook:()=>look(inv.eq),myAcc:()=>acc(inv.eq)}})();
 let CID=0;
 let catTok=0;function fillCats(render){const t=++catTok,ps=[...document.querySelectorAll('#modes .peek')];let i=0;const one=()=>{if(t!==catTok)return;const p=ps[i++];if(!p)return;try{render(p)}catch(e){}setTimeout(one,i<3?0:40)};one()}
 const CAT_TOUCH=matchMedia('(hover:none)').matches;let CAT_SEL=null;
@@ -4362,8 +4372,8 @@ menu.dataset.scr='home';fitMenu();
 <style id="shopskin">
 /* Profil: kedinin odası · Market: kedi butiği · sayfa sekmeleri (ikisinde aynı düzen) */
 #nm .shp{position:fixed;inset:0;padding:0;gap:0;overflow:hidden}
-.shp .sh-top{position:relative;z-index:2;flex:none;padding:calc(52px + env(safe-area-inset-top)) 10px 4px}
-.shp .sh-stage{position:relative;z-index:1;height:clamp(140px,31dvh,260px);container-type:size;padding-bottom:4cqh;gap:0}
+.shp .sh-top{position:relative;z-index:2;flex:none;justify-content:center;padding:calc(58px + env(safe-area-inset-top)) 10px 2px}
+.shp .sh-stage{position:relative;z-index:1;height:clamp(128px,27dvh,250px);container-type:size;padding-bottom:4cqh;gap:0}
 .shp .sh-stage>i{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
 .shp .sh-floor{top:84cqh;width:300vmax;height:200vmax;z-index:-2}
 .shp .sh-big{flex:none;height:84cqh;position:relative;z-index:1}
@@ -4381,23 +4391,54 @@ menu.dataset.scr='home';fitMenu();
 #nm #s-shop{background:repeating-linear-gradient(90deg,#2f8f86 0 34px,#2a837b 34px 68px);justify-content:flex-start}
 #s-shop::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(128px + env(safe-area-inset-top));background:repeating-linear-gradient(90deg,#f0567f 0 39px,#fff3e2 39px 78px);
   -webkit-mask:radial-gradient(19.5px at 50% 0,#000 98%,#0000) 0 100%/39px 28px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 27px) no-repeat;mask:radial-gradient(19.5px at 50% 0,#000 98%,#0000) 0 100%/39px 28px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 27px) no-repeat}
-#s-shop .ntitle{padding:3px 18px;border-radius:12px;background:#7a4526;border:3px solid #ffd98a;color:#ffe9b8;-webkit-text-stroke:0;text-shadow:none;font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #s-shop .sh-floor{background:linear-gradient(180deg,#8a5232 0 12px,#6f3f26 12px)}
 #s-shop .sh-prop{bottom:0;width:130cqh;height:100cqh;z-index:-1;background:radial-gradient(ellipse at 50% 70%,rgba(255,236,170,.75),transparent 65%)}
 #s-shop .sh-rug{bottom:10cqh;width:82cqh;height:17cqh;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ff8fb8,#c93f74 70%);box-shadow:0 7px 0 #8f2450}
 #s-shop .sh-name{background:#fff3e2}
 /* profil */
 #nm #s-prof{background:radial-gradient(circle at 50% 50%,#f7c9b8 3px,#0000 4px) 0 0/34px 34px #ffe3d0;justify-content:flex-start}
-#s-prof .ntitle{color:#8a3f5c;-webkit-text-stroke:0;text-shadow:0 2px 0 #fff}
 #s-prof .sh-floor{top:76cqh;background:linear-gradient(180deg,#e9b27a 0 8px,#b9784a 8px)}
 #s-prof .sh-prop{bottom:14cqh;width:70cqh;height:80cqh;box-sizing:border-box;border-radius:50%;background:linear-gradient(135deg,#dff6ff 0 38%,#fff 46%,#c4e8fb 54%);border:max(6px,3.6cqh) solid #d99a3f;box-shadow:0 0 0 3px #8a5a1c,0 8px 16px rgba(90,40,20,.3);z-index:-1}
 #s-prof .sh-rug{bottom:6cqh;width:100cqh;height:18cqh;border-radius:50%;background:radial-gradient(ellipse,#fff 0 25%,#8fd0c4 26% 50%,#fff 51% 60%,#5fb3a6 61%)}
 #s-prof .sh-grid{margin-bottom:calc(66px + env(safe-area-inset-bottom))}
-@media (max-height:520px){#nm .shp .sh-top{padding-top:8px}.shp .sh-stage{height:32dvh}#s-shop::before{height:56px}#s-prof .sh-grid{margin-bottom:8px}}
+
+/* para sağ üstte */
+.shp .sh-ct{position:absolute;z-index:5;right:10px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 14px 3px 8px;border-radius:99px;border:3px solid #ffd45e;background:#fffdf6;box-shadow:0 4px 0 rgba(90,50,20,.35);font:700 16px var(--disp);color:#8a5a0c}
+.shp .sh-ct b{font-weight:700;font-variant-numeric:tabular-nums}
+.shp .sh-top h2{margin:0;font-family:var(--disp);line-height:1;letter-spacing:3px}
+/* Market: iplerle asılı ahşap tabela */
+.sh-sign{position:relative;display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:14px;border:3px solid #5b321b;
+  background:repeating-linear-gradient(178deg,transparent 0 9px,rgba(80,40,15,.16) 9px 11px),linear-gradient(180deg,#d69a5e,#a96636);
+  box-shadow:inset 0 0 0 3px #e8b77e,0 7px 0 rgba(50,25,10,.35);transform-origin:50% -60px;animation:shswing 1.6s ease-out}
+.sh-sign::before,.sh-sign::after{content:'';position:absolute;bottom:100%;width:5px;height:calc(62px + env(safe-area-inset-top));border-radius:3px;background:repeating-linear-gradient(45deg,#f3d9a4 0 3px,#b98d55 3px 6px)}
+.sh-sign::before{left:22px}.sh-sign::after{right:22px}
+.sh-sign h2{font-size:27px;color:#fff3d6;text-shadow:0 2px 0 #5b321b,0 4px 0 rgba(60,30,10,.35)}
+.sh-sign svg{width:22px;height:22px;fill:#fff3d6;filter:drop-shadow(0 2px 0 #5b321b)}
+@keyframes shswing{0%{transform:rotate(-6deg)}30%{transform:rotate(3.5deg)}55%{transform:rotate(-2deg)}78%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+/* Profil: kedi başı biçiminde kapı isimliği */
+.sh-plate{position:relative;margin-top:14px;padding:12px 34px 11px;border-radius:26px;border:4px solid #8a3f5c;background:#fff7ea;box-shadow:0 6px 0 rgba(138,63,92,.3)}
+.sh-plate::before,.sh-plate::after{content:'';position:absolute;top:-17px;width:30px;height:20px;background:linear-gradient(#ff9fc0,#ff9fc0) 50% 100%/44% 52% no-repeat,#8a3f5c;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sh-plate::before{left:14px}.sh-plate::after{right:14px}
+.sh-plate h2{position:relative;font-size:24px;color:#8a3f5c}
+.sh-plate h2::before,.sh-plate h2::after{content:'';position:absolute;top:4px;width:18px;height:14px;background:linear-gradient(#d9789b,#d9789b) 0 0/100% 2px,linear-gradient(#d9789b,#d9789b) 0 50%/100% 2px,linear-gradient(#d9789b,#d9789b) 0 100%/100% 2px;background-repeat:no-repeat}
+.sh-plate h2::before{right:calc(100% + 6px);transform:skewY(7deg)}.sh-plate h2::after{left:calc(100% + 4px);transform:skewY(-7deg)}
+/* ana sekme (üst kategori) ve alt kategori */
+.shp .sh-tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
+.shp .sh-tabs svg{width:16px;height:16px;fill:currentColor}
+.shp .sh-sub{position:relative;z-index:1;flex:none;display:flex;gap:8px;width:min(100% - 20px,520px);padding:10px 12px 0;border-radius:18px 18px 0 0;background:#fff3e2}
+.shp .sh-sub button{min-height:32px;padding:0 18px;border-radius:99px;border:2px solid #d9a873;background:transparent;color:#7a4526;font:700 14px var(--disp)}
+.shp .sh-sub button.on{background:#7a4526;border-color:#7a4526;color:#ffe9b8}
+.shp .sh-sub+.sh-grid{border-radius:0 0 18px 18px}
+.shp .sh-it.rare{background:linear-gradient(180deg,#e3f0ff,#fff 55%)}
+.shp .sh-it.rare.sel{background:#ffe29a}
+@media (prefers-reduced-motion:reduce){.sh-sign{animation:none}}
+@media (max-height:520px){#nm .shp .sh-top{padding-top:6px}.shp .sh-stage{height:28dvh}#s-shop::before{height:44px}#s-prof .sh-grid{margin-bottom:8px}
+  .sh-sign{padding:5px 14px}.sh-sign h2,.sh-plate h2{font-size:18px}.sh-plate{margin-top:10px;padding:6px 30px}.shp .sh-tabs{padding-top:6px}.shp .sh-tabs button,.shp .sh-tabs button.on{min-height:30px}}
 </style>
 <script id="shopjs">
 const SHOPUI=(()=>{
-  const SLOTS=[['look','Görünüm'],['head','Baş'],['neck','Boyun']];
+  const PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="10" r="2.6"/><circle cx="9.5" cy="6" r="2.6"/><circle cx="14.5" cy="6" r="2.6"/><circle cx="19" cy="10" r="2.6"/></svg>';
+  const BOW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 4 6.5Q2 6 2 8v8q0 2 2 1.500zM12 12l8-5.500q2-.5 2 1.500v8q0 2-2 1.500z"/><circle cx="12" cy="12" r="3"/></svg>';
   let tab='look',sel=null,ask=false,cur='prof',avKey='';
   const svg=eq=>catSVG(SHOP.look(eq),SHOP.acc(eq));
   const fmt=n=>n.toLocaleString('tr-TR');
@@ -4413,11 +4454,14 @@ const SHOPUI=(()=>{
       btn=have?`<button class="sh-buy" data-a="eq"${eq[tab]===s.id?' disabled':''}>${eq[tab]===s.id?'Takılı':'Şimdi tak'}</button>`
         :lack>0?`<button class="sh-buy" disabled>${fmt(lack)} CT daha lazım</button>`
         :`<button class="sh-buy${ask?' ask':''}" data-a="buy">${ask?'Onayla: '+fmt(s.p)+' CT':'Satın al · '+fmt(s.p)+' CT'}</button>`}
-    el.innerHTML=`<div class="sh-top"><h2 class="ntitle">${shop?'Market':'Profil'}</h2><button class="sh-ct" data-a="shop">${CTI(18)}${fmt(CTS.bal)}</button></div>
+    const grp=SHOP.tree.find(t=>t.leaf.some(l=>l.key===tab));
+    el.innerHTML=`<button class="sh-ct" data-a="shop">${CTI(18)}<b>${fmt(CTS.bal)}</b></button>
+      <div class="sh-top">${shop?`<div class="sh-sign">${PAW}<h2>MARKET</h2>${PAW}</div>`:`<div class="sh-plate"><h2>PROFİL</h2></div>`}</div>
       <div class="sh-stage"><i class="sh-floor"></i><i class="sh-prop"></i><i class="sh-rug"></i><div class="sh-big">${svg(view)}</div><div class="sh-name">${shop?(s?s.n:''):esc(myName())+lv}</div></div>
-      <div class="sh-tabs">${SLOTS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
+      <div class="sh-tabs">${SHOP.tree.map(t=>`<button data-t="${t.leaf[0].key}" class="${t===grp?'on':''}">${t.node.key==='look'?PAW:BOW}${t.node.label}</button>`).join('')}</div>
+      ${grp.leaf.length>1?`<div class="sh-sub">${grp.leaf.map(l=>`<button data-t="${l.key}" class="${l.key===tab?'on':''}">${l.label}</button>`).join('')}</div>`:''}
       <div class="sh-grid" data-tab="${tab}">${shown.map(x=>{const have=SHOP.owns(tab,x),v=Object.assign({},eq,{[tab]:x.id});
-        return `<button class="sh-it${x.id===sel?' sel':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.p>=1600?'r':''}">${x.p>=1600?'Nadir':'Yaygın'}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
+        return `<button class="sh-it${x.id===sel?' sel':''}${x.rare?' rare':''}" data-i="${x.id}"><div class="sh-th">${svg(v)}</div><span>${x.n}</span>${shop?`<em class="${x.rare?'r':''}">${x.r}</em><small>${have?'Sende var':CTI(12)+fmt(x.p)}</small>`:''}${eq[tab]===x.id?'<i>✓</i>':''}</button>`}).join('')}${shop?'':'<button class="sh-more" data-a="shop">Daha fazlası markette ›</button>'}</div>${btn}`;
     const g=el.querySelector('.sh-grid');g.scrollTop=top}
   document.addEventListener('click',e=>{
     if(e.target.closest('#xpbar')){const to=e.target.closest('#ctw')?'shop':'prof';sel=null;ask=false;try{sfx('pop')}catch(_){}NM.go(to);return}
