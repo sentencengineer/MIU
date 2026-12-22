@@ -921,12 +921,17 @@ body:has(#menu:not([hidden])){background:transparent}
    <button class="ibtn txt" id="nback" hidden>‹ Geri</button>
    <div class="ns on" id="s-home">
     <div class="hero nhero"><div class="nlogo logo" role="img" aria-label="MIU"></div></div>
+    <div class="hscene"><div class="hsay" id="hsay"></div><i class="hcush"></i><button type="button" id="hcat" aria-label="Kedin"></button></div>
     <div class="hqw">
      <button class="hq" id="hq" data-m="bot" aria-label="Hızlı Oyna"><div class="hqtrack" id="hqtrack"></div></button>
     </div>
-    <button class="gbtn p nb" id="nplay">Oyun Seç</button>
-    <button class="gbtn nb nbs" id="nset">Ayarlar</button>
-    <button class="gbtn nb nbs" id="next">Ekstra</button>
+    <nav class="hdock">
+     <button class="hd" id="nshop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 20h34v21H7z" fill="#fff3e2"/><path d="M19 28h10v13H19z" fill="#8a5232"/><path d="M6 8h36l3 11H3z" fill="#f0567f"/><path d="M13 8h7l-1 11h-8zM28 8h7l2 11h-8z" fill="#fff3e2"/><path d="M3 19a5.2 5 0 0 0 10.500 0a5.2 5 0 0 0 10.500 0a5.2 5 0 0 0 10.500 0a5.2 5 0 0 0 10.500 0z" fill="#c93f74"/></svg><span>Market</span></button>
+     <button class="hd" id="nprof"><i id="hdface"></i><span>Profil</span></button>
+     <button class="hd main" id="nplay"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="11" width="19" height="28" rx="4" fill="#ffd45e" stroke="#fff" stroke-width="2.500" transform="rotate(-14 16 25)"/><rect x="22" y="11" width="19" height="28" rx="4" fill="#58b8f0" stroke="#fff" stroke-width="2.500" transform="rotate(14 32 25)"/><rect x="14" y="8" width="20" height="30" rx="4" fill="#fff" stroke="#c93f74" stroke-width="2"/><g fill="#ee5f9c"><ellipse cx="24" cy="27" rx="5.500" ry="4.500"/><circle cx="17.800" cy="21" r="2.300"/><circle cx="22" cy="17.500" r="2.300"/><circle cx="26.500" cy="17.500" r="2.300"/><circle cx="30.500" cy="21" r="2.300"/></g></svg><span>Oyun Seç</span></button>
+     <button class="hd" id="next"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 10q10-4 19 3q9-7 19-3v29q-10-4-19 3q-9-7-19-3z" fill="#5fb3a6"/><path d="M9 13q8-2 13 3v21q-6-4-13-3zM39 13q-8-2-13 3v21q6-4 13-3z" fill="#fff3e2"/></svg><span>Ekstra</span></button>
+     <button class="hd" id="nset"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#8f7bc4" fill-rule="evenodd" d="M20 4h8l1 6 4 2 5-3 6 6-4 5 2 4 4 1v8l-6 1-2 4 3 5-6 6-5-4-4 2-1 4h-8l-1-6-4-2-5 3-6-6 4-5-2-4-4-1v-8l6-1 2-4-3-5 6-6 5 4 4-2zM24 17a7.500 7.500 0 1 0 .1 0z"/></svg><span>Ayarlar</span></button>
+    </nav>
    </div>
    <div class="ns" id="s-mode"><div id="strips"></div><div id="nflash"></div></div>
    <div class="ns" id="s-games"><div class="hero nhero gtl"><div class="logo glogo" role="img" aria-label="MIU"></div></div><div id="gcols"></div></div>
@@ -3870,9 +3875,6 @@ body:has(#menu:not([data-scr="home"])) #xpbar{display:none!important}
 .hqsw button.lk{opacity:.62}
 .hqsw svg,.slk svg{width:13px;height:13px;fill:currentColor}
 .nb{justify-content:center}
-#nplay{width:min(70%,300px);height:clamp(48px,7vh,62px);font-size:clamp(20px,3vh,26px);border-radius:20px}
-.nbs{width:min(46%,190px);height:clamp(38px,5.4vh,46px);font-size:clamp(15px,2.2vh,19px);border-radius:16px;background:linear-gradient(#fffdf4,#f3e2c0)!important;color:#5a1f4a;box-shadow:0 4px 0 #b99a6a,0 8px 10px rgba(70,30,110,.22),inset 0 2px 0 #fff!important}
-.nbs:active{box-shadow:0 1px 0 #b99a6a!important}
 /* şimşek kesikli mod seçimi */
 #s-mode{padding:0}
 #strips{position:absolute;inset:0}
@@ -4166,7 +4168,10 @@ function back(){if(S.scr==='ext'&&S.sub!=='main')return go('ext','main');
  if(S.scr==='games')return go('mode');if(S.scr==='shop')return go(S.ret||'home');go('home')}
 /* ---- ana ekran ---- */
 $('#nback').onclick=back;
-$('#nplay').onclick=()=>go('mode');$('#nset').onclick=()=>go('set');$('#next').onclick=()=>go('ext');
+$('#nplay').onclick=()=>go('mode');$('#nset').onclick=()=>go('set');$('#next').onclick=()=>go('ext');$('#nshop').onclick=()=>go('shop');$('#nprof').onclick=()=>go('prof');
+const SAY=['Bir el oynayalım mı?','Miyav!','Kartlar hazır.','Bugün şansın yerinde.','Markete bir bak!'];let sayI=0;
+$('#hcat').onclick=e=>{const c=e.currentTarget;c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');$('#hsay').textContent=SAY[sayI=(sayI+1)%SAY.length];try{sfx('pop')}catch(_){}};
+$('#hsay').textContent=SAY[0];
 function shake(e){e.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:260})}
 /* ---- şimşek kesikli mod seçimi ---- */
 const TT=[0,16,33,50,67,84,100];
@@ -4424,6 +4429,40 @@ menu.dataset.scr='home';fitMenu();
 @media (max-height:520px){#nm .shp .sh-top{padding-top:6px}.shp .sh-stage{height:28dvh}#s-shop::before{height:44px}#s-prof .sh-grid{margin-bottom:8px}
   .sh-sign{padding:5px 14px}.sh-sign h2,.sh-plate h2{font-size:18px}.sh-plate{margin-top:10px;padding:6px 30px}.shp .sh-tabs{padding-top:6px}.shp .sh-tabs button,.shp .sh-tabs button.on{min-height:30px}.shp .sh-sub{padding-top:6px}.shp .sh-sub button,.shp .sh-sub button.on{min-height:28px}}
 </style>
+<style id="homecss">
+/* ana ekran: logo, kendi kedin, hızlı oyna, altta raf menü */
+#s-home{justify-content:flex-start;gap:0;padding:calc(44px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))}
+#s-home .nlogo{width:min(56%,380px,calc(17dvh*2.1))!important}
+#s-home .hscene{position:relative;flex:1 1 0;min-height:96px;max-height:330px;width:min(100%,430px);container-type:size}
+#hcat{position:absolute;left:50%;bottom:9cqh;height:82cqh;aspect-ratio:120/150;max-width:100%;transform:translateX(-50%);z-index:1;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%}
+#hcat svg{width:100%;height:100%;display:block;overflow:visible}
+#hcat.hop{animation:hop .5s ease-out}
+@keyframes hop{0%{transform:translateX(-50%)}25%{transform:translateX(-50%) scale(1.08,.9)}60%{transform:translate(-50%,-12%) scale(.95,1.06)}100%{transform:translateX(-50%)}}
+.hcush{position:absolute;left:50%;bottom:3cqh;width:74cqh;height:16cqh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ff8fb8,#c93f74 70%);box-shadow:0 6px 0 #8f2450,0 12px 18px rgba(70,30,110,.3)}
+.hsay{position:absolute;z-index:2;left:calc(50% + 24cqh);top:10cqh;max-width:min(124px,calc(50% - 24cqh));padding:7px 11px;border-radius:16px 16px 16px 4px;background:#fffdf6;box-shadow:0 3px 0 rgba(90,60,140,.28);font:600 13px/1.2 var(--disp);color:#4a2a68}
+@media (max-width:420px){.hsay{left:auto;right:0;max-width:96px;font-size:12px}}
+#s-home .hqw{margin-top:12px;gap:6px;flex:none}
+#s-home .hq{height:clamp(70px,11dvh,108px);font-size:clamp(28px,4.8dvh,42px)}
+#s-home .hqa{top:calc(clamp(70px,11dvh,108px)/2 - 18px)}
+.hdock{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,520px);display:grid;grid-template-columns:repeat(5,1fr);align-items:end;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#fff3e2;box-shadow:0 -4px 0 #d9a873,0 -10px 22px rgba(70,30,110,.22)}
+.hd{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;height:62px;padding:2px 0;border:0;border-radius:16px;background:none;color:#7a4526;font:700 12px var(--disp);cursor:pointer;white-space:nowrap}
+.hd>svg{width:38px;height:38px}
+.hd #hdface{display:block;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#e9e0ff;border:2px solid #d9a873;box-sizing:border-box}
+.hd #hdface svg{width:100%;height:100%;display:block}
+.hd #hdface .catsvg *{animation:none!important}
+.hd:active{transform:scale(.93)}
+.hd.main{height:90px;margin-top:-40px;justify-content:center;border-radius:26px;background:linear-gradient(180deg,#ff9bc2,#ee5f9c);border:4px solid #fff;box-shadow:0 5px 0 #8a3a62,0 8px 14px rgba(120,30,80,.35);color:#fff;font-size:13px;text-shadow:0 1px 0 #8a3a62}
+.hd.main>svg{width:44px;height:44px}
+body:has(#menu[data-scr="home"]) #labfab{bottom:auto;top:calc(56px + env(safe-area-inset-top))}
+@media (max-height:520px) and (orientation:landscape){
+ #s-home .hsay{max-width:none;white-space:nowrap}
+ #nm #s-home.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-template-areas:'cat logo' 'cat hq';column-gap:16px;padding-top:8px;padding-bottom:68px;align-items:center;justify-items:center}
+ #s-home .nhero{grid-area:logo}#s-home .nlogo{width:min(60%,calc(22dvh*2.1))!important}
+ #s-home .hscene{grid-area:cat;align-self:center;max-height:none;height:calc(100dvh - 130px);margin-top:24px}
+ #s-home .hqw{grid-area:hq;margin-top:0;width:min(90%,340px)}
+ .hdock{padding:4px 8px}.hd{height:48px;font-size:11px}.hd>svg,.hd #hdface{width:28px;height:28px}.hd.main{height:62px;margin-top:-18px}.hd.main>svg{width:34px;height:34px}
+}
+</style>
 <script id="shopjs">
 const SHOPUI=(()=>{
   const PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="10" r="2.6"/><circle cx="9.5" cy="6" r="2.6"/><circle cx="14.5" cy="6" r="2.6"/><circle cx="19" cy="10" r="2.6"/></svg>';
@@ -4433,7 +4472,8 @@ const SHOPUI=(()=>{
   let tab='look',sel=null,ask=false,cur='prof',avKey='';
   const svg=eq=>catSVG(SHOP.look(eq),SHOP.acc(eq));
   const fmt=n=>n.toLocaleString('tr-TR');
-  function avatar(){const a=document.getElementById('xpav');if(!a)return;const k=JSON.stringify(SHOP.inv.eq);if(k===avKey&&a.firstChild)return;avKey=k;a.innerHTML=svg(SHOP.inv.eq);const g=a.querySelector('svg');if(g)g.setAttribute('viewBox','14 0 92 100')}
+  function avatar(){const a=document.getElementById('xpav');if(!a)return;const k=JSON.stringify(SHOP.inv.eq);if(k===avKey&&a.firstChild)return;avKey=k;a.innerHTML=svg(SHOP.inv.eq);const g=a.querySelector('svg');if(g)g.setAttribute('viewBox','14 0 92 100');
+    const h=document.getElementById('hcat');if(h){h.innerHTML=svg(SHOP.inv.eq);const f=document.getElementById('hdface');f.innerHTML=a.innerHTML}}
   function equip(x){SHOP.inv.eq[tab]=x.id;SHOP.save();Object.assign(MELOOK,{patch2:undefined},SHOP.myLook());avKey='';avatar();try{partyRender()}catch(e){}}
   function render(scr){cur=scr;const shop=scr==='shop',el=document.getElementById('s-'+scr),list=SHOP.cat[tab],eq=SHOP.inv.eq;
     const shown=shop?list.slice().sort((a,b)=>a.p-b.p).filter(x=>x.p>0):list.filter(x=>SHOP.owns(tab,x));
