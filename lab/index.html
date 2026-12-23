@@ -745,8 +745,6 @@ body:has(#menu:not([hidden])){background:transparent}
 .bigcode{flex:1;font:700 32px var(--disp);letter-spacing:.3em;text-align:center;background:var(--sari);color:#3a1a2a;border-radius:12px;padding:2px 0}
 .lhint{font:600 13px var(--body);opacity:.8;margin-top:6px;text-align:center}
 #lobby .lerr{color:#b3261e;min-height:16px}#lobby .lerr.big{text-align:center;font-size:14px}
-#lobbyb{position:relative;background:#ff7fa8;color:#fff;font:700 14px var(--disp);padding:0 14px;width:auto}
-#lobbyb.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ffd23f;border:2px solid #fff}
 .lbn{font-style:normal;background:#ffd23f;color:#3a1a2a;border-radius:9px;padding:0 6px;margin-left:5px;font-size:12px}
 .crown{color:var(--sari);font-style:normal;margin-right:3px}
 .kkb{margin-top:4px;font:inherit;font-size:12px;padding:3px 9px;border-radius:10px;border:0;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}.kkb.arm{background:#c0392b}
@@ -912,7 +910,7 @@ body:has(#menu:not([hidden])){background:transparent}
 <div id="app">
  <section id="menu">
   <div id="oldmenu" hidden>
-  <div class="mbtns"><button class="ibtn txt" id="lobbyb">Lobi</button><button class="ibtn" id="mus2" aria-label="Müzik"></button><button class="ibtn" id="snd2" aria-label="Ses"></button></div>
+  <div class="mbtns"><button class="ibtn" id="mus2" aria-label="Müzik"></button><button class="ibtn" id="snd2" aria-label="Ses"></button></div>
   <div class="hero"><div class="logo" role="img" aria-label="MIU"></div></div>
   <div id="crew"></div>
   <div class="modes" id="modes"></div>
@@ -929,13 +927,13 @@ body:has(#menu:not([hidden])){background:transparent}
      <button class="hd" id="nshop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 20h34v21H7z" fill="#fff3e2"/><path d="M19 28h10v13H19z" fill="#8a5232"/><path d="M6 8h36l3 11H3z" fill="#f0567f"/><path d="M13 8h7l-1 11h-8zM28 8h7l2 11h-8z" fill="#fff3e2"/><path d="M3 19a5.2 5 0 0 0 10.500 0a5.2 5 0 0 0 10.500 0a5.2 5 0 0 0 10.500 0a5.2 5 0 0 0 10.500 0z" fill="#c93f74"/></svg><span>Market</span></button>
      <button class="hd" id="nprof"><i id="hdface"></i><span>Profil</span></button>
      <button class="hd main" id="nplay"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="11" width="19" height="28" rx="4" fill="#ffd45e" stroke="#fff" stroke-width="2.500" transform="rotate(-14 16 25)"/><rect x="22" y="11" width="19" height="28" rx="4" fill="#58b8f0" stroke="#fff" stroke-width="2.500" transform="rotate(14 32 25)"/><rect x="14" y="8" width="20" height="30" rx="4" fill="#fff" stroke="#c93f74" stroke-width="2"/><g fill="#ee5f9c"><ellipse cx="24" cy="27" rx="5.500" ry="4.500"/><circle cx="17.800" cy="21" r="2.300"/><circle cx="22" cy="17.500" r="2.300"/><circle cx="26.500" cy="17.500" r="2.300"/><circle cx="30.500" cy="21" r="2.300"/></g></svg><span>Oyun Seç</span></button>
-     <button class="hd" id="next"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 10q10-4 19 3q9-7 19-3v29q-10-4-19 3q-9-7-19-3z" fill="#5fb3a6"/><path d="M9 13q8-2 13 3v21q-6-4-13-3zM39 13q-8-2-13 3v21q6-4 13-3z" fill="#fff3e2"/></svg><span>Ekstra</span></button>
+     <button class="hd" id="lobbyb" aria-label="Sosyal"><span>Sosyal</span></button>
      <button class="hd" id="nset"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#8f7bc4" fill-rule="evenodd" d="M20 4h8l1 6 4 2 5-3 6 6-4 5 2 4 4 1v8l-6 1-2 4 3 5-6 6-5-4-4 2-1 4h-8l-1-6-4-2-5 3-6-6 4-5-2-4-4-1v-8l6-1 2-4-3-5 6-6 5 4 4-2zM24 17a7.500 7.500 0 1 0 .1 0z"/></svg><span>Ayarlar</span></button>
     </nav>
    </div>
    <div class="ns" id="s-mode"><div id="strips"></div><div id="nflash"></div></div>
    <div class="ns" id="s-games"><div class="hero nhero gtl"><div class="logo glogo" role="img" aria-label="MIU"></div></div><div id="gcols"></div></div>
-   <div class="ns" id="s-set"><div class="npanel"><h2 class="ntitle">Ayarlar</h2><div id="setrows"></div></div></div>
+   <div class="ns" id="s-set"><div class="npanel"><h2 class="ntitle">Ayarlar</h2><div id="setrows"></div><div id="setmore"><button class="xbig" id="xr"><i>📖</i><span>Oyun Kuralları</span></button><button class="xbig" id="xa"><i>🐱</i><span>Hakkında</span></button></div></div></div>
    <div class="ns" id="s-ext"><div class="npanel" id="extp"></div></div>
    <div class="ns shp" id="s-prof"></div><div class="ns shp" id="s-shop"></div>
    <div id="gsheet" hidden></div>
@@ -3199,7 +3197,10 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
       isHost=!!host;hostId='miu-'+code;
       await new Promise((res,rej)=>{
         const t=setTimeout(()=>rej(err('net','zaman aşımı')),9000);
-        const cfg=window.__PEERCFG||undefined;pc=isHost?new PeerC(hostId,cfg):new PeerC(undefined,cfg);
+        let cfg=window.__PEERCFG||undefined;
+        /* kendi sabit kodumuzu aynı anahtarla açarız: sayfa yenilenince sunucu eski bağlantıyı bize geri verir */
+        if(isHost&&window.__CODELOCK&&code===ownCode()){let tk='';try{tk=localStorage.getItem('miu-ptk')||'';if(!tk){tk=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem('miu-ptk',tk)}}catch(e){}if(tk)cfg=Object.assign({},cfg,{token:tk})}
+        pc=isHost?new PeerC(hostId,cfg):new PeerC(undefined,cfg);
         pc.on('error',e=>{clearTimeout(t);const ty=e&&e.type;rej(err(ty==='peer-unavailable'?'nf':(ty==='unavailable-id'?'taken':'net'),ty))});
         pc.on('disconnected',()=>{try{pc.reconnect()}catch(e){}});pc.on('call',c=>{if(callFn)callFn(c)});
         if(isHost)pc.on('connection',c=>{c.on('open',()=>{if(banned.has(c.peer)||Object.keys(roster).length>=8){try{c.close()}catch(e){}return}pend(c)})});
@@ -3226,7 +3227,7 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
     onCall(f){callFn=f},setAuto(f){autoFn=f},peerObj(){return pc},tkOf(id){return tkMap[id]||''},
     dropConn(){conns.forEach(c=>{try{c.close()}catch(e){}try{c.peerConnection&&c.peerConnection.close()}catch(e){}})},
     async rejoin(){if(isHost||!hostId)throw err('net');
-      try{pc&&pc.destroy()}catch(e){}conns.clear();roster={};
+      try{pc&&(pc.removeAllListeners('disconnected'),pc.destroy())}catch(e){}conns.clear();roster={};
       await new Promise((res,rej)=>{const t=setTimeout(()=>rej(err('net','zaman aşımı')),8000);
         const cfg=window.__PEERCFG||undefined;pc=new PeerC(undefined,cfg);
         pc.on('error',e=>{clearTimeout(t);rej(err('net',e&&e.type))});
@@ -3234,7 +3235,7 @@ function mkPeerTransport(){const PeerC=(window.peerjs&&window.peerjs.Peer)||wind
         pc.on('open',id=>{myId=id;const c=pc.connect(hostId,{reliable:true});
           c.on('open',()=>{clearTimeout(t);wire(c,hostId);try{c.send({k:'p',p:myPres})}catch(e){}res()});
           c.on('error',()=>{clearTimeout(t);rej(err('net'))})})})},
-    async leave(){subs.length=0;psubs.length=0;ksubs.length=0;dsubs.length=0;rsubs.length=0;pending.forEach(v=>{try{v.c.close()}catch(e){}});pending.clear();conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&pc.destroy()}catch(e){}pc=null}}}
+    async leave(){subs.length=0;psubs.length=0;ksubs.length=0;dsubs.length=0;rsubs.length=0;pending.forEach(v=>{try{v.c.close()}catch(e){}});pending.clear();conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();roster={};try{pc&&(pc.removeAllListeners('disconnected'),pc.destroy())}catch(e){}pc=null}}}
 async function netTransports(){
   if(window.__MOCKROOM)return[mkRoomTransport(window.__MOCKROOM)];
   const out=[];
@@ -3253,7 +3254,7 @@ async function netOpen(code,host){
   let tr=null,last='fail';
   for(const t of list){
     try{await t.join(code,host);tr=t;break}
-    catch(e){try{await t.leave()}catch(x){}last=(e&&e.code==='nf')?'nf':'fail';if(last==='nf')break}}
+    catch(e){try{await t.leave()}catch(x){}last=(e&&e.code==='nf')?'nf':(e&&e.code==='taken'?'taken':'fail');if(last==='nf')break}}
   if(!tr)return last;
   NETL.sawHost=false;NETL.tr=tr;NETL.code=code;NETL.host=host;NETL.phase='party';NETL.log={};NETL.waiters=[];NETL.cur=null;
   NETL.kicked=0;if(tr.onKick)tr.onKick(()=>{NETL.kicked=1});
@@ -3262,7 +3263,7 @@ async function netOpen(code,host){
   if(!NETL.tk)NETL.tk=Math.random().toString(36).slice(2)+Date.now().toString(36);NETL.rc=null;
   if(tr.onCall)tr.onCall(c=>{if(typeof vxIncoming==='function')vxIncoming(c)});
   if(host&&tr.setAuto)tr.setAuto(tk=>{const cur=NETL.cur;return!!(cur&&cur.live&&cur.live.some(L=>L&&L.kind==='human'&&L.lost&&L.tkv&&L.tkv===tk))});
-  await tr.presence({n:myName(),h:host?1:0,t:Date.now(),g:NETL.game,tk:NETL.tk});
+  await tr.presence({n:myName(),h:host?1:0,t:Date.now(),g:NETL.game,tk:NETL.tk,pc:ownCode()});
   if(host)NETL.hostCache=netSelfPeer();
   return'ok'}
 async function netLeave(){
@@ -3359,11 +3360,25 @@ function netNext(){
 const CODEABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:4},()=>CODEABC[Math.floor(Math.random()*CODEABC.length)]).join('');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function ownCode(){let c='';try{c=sessionStorage.getItem('miu-pcode')||''}catch(e){}if(!/^[a-z0-9]{4}$/.test(c)){c=newCode().toLowerCase();try{sessionStorage.setItem('miu-pcode',c)}catch(e){}}return c}
+let tmpCode='',codeLock=null;
+/* sabit kodu aynı tarayıcıda tek sekme kullanır */
+function codeFree(){if(!codeLock)codeLock=new Promise(res=>{if(!navigator.locks){res(true);return}
+  navigator.locks.request('miu-code',{ifAvailable:true},l=>{window.__CODELOCK=!!l;res(!!l);return l?new Promise(()=>{}):undefined}).catch(()=>res(true))});return codeLock}
+function ownCode(){if(tmpCode)return tmpCode;let c='';try{c=localStorage.getItem('miu-pcode')||''}catch(e){}if(!/^[a-z0-9]{4}$/.test(c)){c=newCode().toLowerCase();try{localStorage.setItem('miu-pcode',c)}catch(e){}}return c}
+const FRK='miu-friends';
+const friends=()=>{try{const l=JSON.parse(localStorage.getItem(FRK)||'[]');return Array.isArray(l)?l.filter(f=>f&&/^[a-z0-9]{4}$/.test(f.c)).slice(0,8):[]}catch(e){return[]}};
+const friendsSave=l=>{try{localStorage.setItem(FRK,JSON.stringify(l.slice(0,8)))}catch(e){}};
+function friendsNote(){if(!NETL.tr)return;const sp=netSelfPeer();let l=friends(),ch=0;
+  netPlayers().forEach(p=>{const c=String(p.presence.pc||''),n=cleanName(p.presence.n);if(p.peer===sp||!/^[a-z0-9]{4}$/.test(c)||c===ownCode()||!n)return;
+    NETL.noted=NETL.noted||new Set();const k=p.peer+c+n;if(NETL.noted.has(k))return;NETL.noted.add(k);l=[{c,n}].concat(l.filter(f=>f.c!==c));ch=1});
+  if(ch)friendsSave(l)}
 let partyMsg='',partyBusy=false,lobbyOpen=false;
 async function partyAuto(){
-  if(!PROFILE.name||partyBusy||NETL.tr)return;partyBusy=true;partyRender();
-  const code=ownCode();let r=await netOpen(code,true);for(let i=0;i<3&&r==='fail';i++){await new Promise(x=>setTimeout(x,2500));r=await netOpen(code,true)}partyBusy=false;
+  if(!PROFILE.name||partyBusy||NETL.tr)return;partyBusy=true;tmpCode='';partyRender();
+  if(!(await codeFree()))tmpCode=newCode().toLowerCase();
+  const code=ownCode();let r=await netOpen(code,true);for(let i=0;i<3&&(r==='fail'||r==='taken');i++){await new Promise(x=>setTimeout(x,2500));r=await netOpen(code,true)}
+  /* aynı tarayıcıda ikinci sekme: sabit kod dolu, bu sekme geçici kod alır */
+  if(r==='taken'){tmpCode=newCode().toLowerCase();r=await netOpen(tmpCode,true)}partyBusy=false;
   if(r!=='ok'){NETL.code='';partyMsg=r==='unavail'?'off':'err'}else partyMsg='';
   partyRender()}
 async function partyFallback(msg){await netLeave();partyMsg=msg||'';partyRender();await partyAuto();if(msg){partyMsg=msg;partyRender()}}
@@ -3386,8 +3401,8 @@ async function partyJoin(code){
 const MELOOK=SHOP.myLook();
 let joinCancel=0,reqSeen=new Set(),titleBase=document.title;
 const reqList=()=>{try{return NETL.host&&NETL.tr&&NETL.tr.requests?NETL.tr.requests():[]}catch(e){return[]}};
-var ARKIC='<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 24c0-6 3-9 8-9s8 3 8 9zM4 4l4 3h6l4-3v8a7 6 0 0 1-14 0z"/><path opacity=".75" d="M20 24c0-4-1-7-3-9 1-1 3-1 5-1 5 0 8 3 8 10zM17 5l3 2h4l4-2v6a5.500 5 0 0 1-9 3z"/></svg>';
-function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML=ARKIC+'<small>Arkadaş</small>'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
+var ARKIC='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 6h24a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H17l-9 8v-8H5a3 3 0 0 1-3-3V11a5 5 0 0 1 3-5z" fill="#8f7bc4"/><path d="M22 17h20a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-2v7l-8-7H22a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4z" fill="#ffc24a" stroke="#fff3e2" stroke-width="2.500"/><g fill="#7a4526"><circle cx="25" cy="26.500" r="2.200"/><circle cx="32" cy="26.500" r="2.200"/><circle cx="39" cy="26.500" r="2.200"/></g></svg>';
+function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML=ARKIC+'<span>Sosyal</span>'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
 function reqToast(){const el=$('#rqt');if(!el)return;const l=reqList().filter(x=>x.name);
   if(!l.length||lobbyOpen){el.innerHTML='';return}
   el.innerHTML=l.map(q=>`<div class="rqi"><span><b>${esc(cleanName(q.name))}</b> katılmak istiyor</span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></div>`).join('');
@@ -3416,7 +3431,7 @@ function crewRender(){
   setTimeout(()=>window.fitMenu&&fitMenu(),20)}
 let kickArm='',kickT=0;
 function partyRender(){
-  partyBadge();crewRender();
+  friendsNote();partyBadge();crewRender();
   if(!lobbyOpen)return;const el=$('#lobby');if(!el)return;
   const keep=el.querySelector('#lnm')?{v:el.querySelector('#lnm').value,f:document.activeElement&&document.activeElement.id}:null;
   const ps=netPlayers(),sp=netSelfPeer(),host=NETL.host,inParty=!!NETL.tr;
@@ -3433,12 +3448,13 @@ function partyRender(){
   else if(partyMsg==='wait')status='Kurucunun onayı bekleniyor…';
   else if(partyBusy&&!partyMsg)status='Bağlanıyor…';
   else if(partyMsg)status=partyMsg;
-  el.innerHTML=`<div class="lbx"><div class="lbtop"><button class="ibtn txt" id="lback">‹ Menü</button><h2>Lobi</h2><span></span></div>
+  el.innerHTML=`<div class="lbx"><div class="lbtop"><button class="ibtn txt" id="lback">‹ Menü</button><h2>Sosyal</h2><span></span></div>
    <div class="lbcat">${mem}</div>${reqHtml}
    <div class="lbcard"><div class="lbl">Adın</div><div class="lrow"><input id="lnm" class="tin" maxlength="12" autocomplete="off" value="${esc(PROFILE.name)}" placeholder="Takma adın"><button class="gbtn p s" id="lsv">Kaydet</button></div><div class="lerr" id="lne"></div></div>
    <div class="lbcard"><div class="lbl">Senin kodun</div><div class="lrow"><b class="bigcode" id="pcd">${PROFILE.name?own:'····'}</b><button class="gbtn n s" id="lcp">Kopyala</button></div>
      <div class="lhint">${PROFILE.name?(inParty&&host?(others.length?'Arkadaşın partinde':'Arkadaşına bu kodu ver'):'Kendi partine dönmek için "Partiden çık"'):''}</div></div>
    <div class="lbcard"><div class="lbl">Başka birinin kodu</div><div class="lrow"><input id="lcd" class="tin code" maxlength="4" autocomplete="off" placeholder="KOD"><button class="gbtn g s" id="ljn">Katıl</button></div><div class="lerr" id="ljerr"></div></div>
+   ${(()=>{const fl=friends(),here=new Set(others.map(p=>p.presence.pc));return fl.length?`<div class="lbcard"><div class="lbl">Son oynadıkların</div>${fl.map(f=>`<div class="frow"><b>${esc(cleanName(f.n))}</b><code>${f.c.toUpperCase()}</code>${here.has(f.c)?'<span class="lhint">partide</span>':`<button class="gbtn g s" data-fj="${f.c}">Katıl</button>`}<button class="fx" data-fx="${f.c}" aria-label="Listeden sil">×</button></div>`).join('')}<div class="lerr" id="lferr"></div></div>`:''})()}
    ${inParty&&!host?'<div class="lbcard"><div class="lhint">'+(ps.find(p=>p.presence.h)?'Kurucu: <b>'+esc(cleanName(ps.find(p=>p.presence.h).presence.n))+'</b> · oyunu o başlatır':'')+'</div><button class="gbtn d s" id="lleave">Partiden çık</button></div>':''}
    ${status?`<div class="lerr big">${esc(status)}</div>`:''}${partyMsg==='wait'?'<button class="gbtn d s" id="lcancel">İptal</button>':''}</div>`;
   const nm=el.querySelector('#lnm');if(keep&&keep.f==='lnm'){nm.focus();nm.setSelectionRange(nm.value.length,nm.value.length)}
@@ -3453,6 +3469,10 @@ function partyRender(){
   const cd=el.querySelector('#lcd'),je=el.querySelector('#ljerr');
   const go=async()=>{if(!PROFILE.name){je.textContent='Önce adını yaz';return}const b=el.querySelector('#ljn');b.disabled=true;const er=await partyJoin(cd.value);if(er){partyRender();const j=$('#ljerr');if(j)j.textContent=er}};
   el.querySelector('#ljn').onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()};
+  el.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{friendsSave(friends().filter(f=>f.c!==b.dataset.fx));partyRender()});
+  el.querySelectorAll('[data-fj]').forEach(b=>b.onclick=async()=>{const fe=el.querySelector('#lferr');if(!PROFILE.name){fe.textContent='Önce adını yaz';return}
+    const f=friends().find(x=>x.c===b.dataset.fj);if(!f)return;b.disabled=true;b.textContent='…';const er=await partyJoin(f.c);
+    if(er){partyRender();const x=$('#lferr');if(x)x.textContent=er==='Zaten bu partidesin'?er:cleanName(f.n)+' şu an çevrimiçi görünmüyor'}});
   const lv=el.querySelector('#lleave');if(lv)lv.onclick=()=>partyFallback('')}
 function initOnline(){
   NETL.gone=why=>{showMenu();partyFallback(NETL.kicked?'Kurucu seni partiden çıkardı, kendi partine döndün':'Kurucu oyundan ayrıldı, kendi partine döndün')};
@@ -4177,11 +4197,11 @@ function go(scr,sub){const prev=S.scr,same=prev===scr,psub=S.sub;S.scr=scr;S.sub
  else{$$('#nm .ns').forEach(e=>{if(e!==from&&e!==to)e.classList.remove('on')});to.classList.add('on');
   if(scr==='mode'&&prev==='home'){from.classList.remove('on');lightning()}else slide(from,to,dir)}
  if(window.xpAlign)xpAlign()}
-function back(){if(S.scr==='ext'&&S.sub!=='main')return go('ext','main');
+function back(){if(S.scr==='ext')return S.sub==='rules'||S.sub==='about'?go('set'):go('ext','rules');
  if(S.scr==='games')return go('mode');if(S.scr==='shop')return go(S.ret||'home');go('home')}
 /* ---- ana ekran ---- */
 $('#nback').onclick=back;
-$('#nplay').onclick=()=>go('mode');$('#nset').onclick=()=>go('set');$('#next').onclick=()=>go('ext');$('#nshop').onclick=()=>go('shop');$('#nprof').onclick=()=>go('prof');
+$('#nplay').onclick=()=>go('mode');$('#nset').onclick=()=>go('set');$('#nshop').onclick=()=>go('shop');$('#nprof').onclick=()=>go('prof');
 const SAY=['Bir el oynayalım mı?','Miyav!','Kartlar hazır.','Bugün şansın yerinde.','Markete bir bak!'];let sayI=0;
 $('#hcat').onclick=e=>{const c=e.currentTarget;c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');$('#hsay').textContent=SAY[sayI=(sayI+1)%SAY.length];try{sfx('pop')}catch(_){}};
 $('#hsay').textContent=SAY[0];
@@ -4323,6 +4343,7 @@ function setRows(){return [
  ['cld','Bulutlar','Oyun açılırken bulut geçişi',()=>CLOUDS.on,()=>{CLOUDS.set(!CLOUDS.on)}],
  ['fps','FPS göster','Ekranda kare hızını gösterir',()=>FPSM.on,()=>{FPSM.set(!FPSM.on)}],
  ['pace','Oyun hızı','Botların ve animasyonların hızı',null,()=>{const i=PACES.findIndex(p=>p[0]===PACE);PACE=PACES[(i+1)%PACES.length][0];try{localStorage.setItem('miu-pace',String(PACE))}catch(e){}syncHud()},'p']]}
+$('#xr').onclick=()=>go('ext','rules');$('#xa').onclick=()=>go('ext','about');
 let setBuilt=0;
 function setSync(){const box=$('#setrows');
  if(!setBuilt){setBuilt=1;box.innerHTML=setRows().map(r=>{const[id,l,s,get,tg,kind]=r;
@@ -4338,9 +4359,7 @@ function setSync(){const box=$('#setrows');
   else{const on=!!get();e.textContent=on?'Açık':'Kapalı';e.classList.toggle('on',on)}})}
 /* ---- ekstra ---- */
 function extRender(){const p=$('#extp'),sub=S.sub;
- if(sub==='main'){p.innerHTML='<h2 class="ntitle">Ekstra</h2><button class="xbig" id="xr"><i>📖</i><span>Oyun Kuralları</span></button><button class="xbig" id="xa"><i>🐱</i><span>Hakkında</span></button>';
-  $('#xr').onclick=()=>go('ext','rules');$('#xa').onclick=()=>go('ext','about')}
- else if(sub==='rules'){p.innerHTML='<h2 class="ntitle">Oyun Kuralları</h2>'+CATS.map(c=>`<div class="rcat">${c.name}</div><div class="rgrid">${c.ks.map(k=>`<button data-k="${k}">${W(k).title}</button>`).join('')}</div>`).join('');
+ if(sub==='rules'){p.innerHTML='<h2 class="ntitle">Oyun Kuralları</h2>'+CATS.map(c=>`<div class="rcat">${c.name}</div><div class="rgrid">${c.ks.map(k=>`<button data-k="${k}">${W(k).title}</button>`).join('')}</div>`).join('');
   $$('#extp .rgrid button').forEach(b=>b.onclick=()=>showRules(b.dataset.k))}
  else{p.innerHTML='<h2 class="ntitle">Hakkında</h2><div class="about"><h3>MIU</h3>Kediler, renkli kartlar ve bir tutam şans. Dokuz oyun: blöf, strateji ve hızlı kart oyunları; hepsi botlara karşı oynanır.<br><br>Online ve Rekabetçi modlar yolda; şimdilik kilitli.<br><br><small>Sürüm: Lab (deneme)</small></div>'}}
 /* ---- dışarıya ---- */
@@ -5279,15 +5298,13 @@ function cxPeers(){vxCalls();
 (()=>{const vv=window.visualViewport;if(!vv)return;const f=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--cxkb',kb+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 </script>
 <style id="arkadascss">
-#lobbyb{position:fixed!important;z-index:59!important;left:max(10px,env(safe-area-inset-left,0px))!important;top:calc(58px + env(safe-area-inset-top,0px))!important;width:58px!important;min-width:0!important;height:56px!important;padding:2px 0 3px!important;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:18px!important;border:3px solid #fff!important;background:linear-gradient(180deg,#a99bff,#7a5fe0)!important;color:#fff!important;box-shadow:0 4px 0 #4a34a8,0 8px 12px rgba(70,30,110,.3)!important;cursor:pointer}
-#lobbyb svg{width:28px;height:24px;fill:#fff}
-#lobbyb small{font:700 10px/1 Fredoka,system-ui,sans-serif}
-#lobbyb .lbn{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:#3cc46a;color:#fff;border:2px solid #fff;font:700 11px/19px system-ui;font-style:normal;text-align:center}
-#lobbyb .lbn.rq{background:#e0443a;top:auto;bottom:-7px}
-body:has(#menu:not([hidden])[data-scr="home"]) #lobbyb{display:flex}
-body:has(#lobby:not([hidden])) :is(#lobbyb,#gift,#xpbar){display:none!important}
-body:has(#menu[data-scr="home"]) #labfab{top:calc(172px + env(safe-area-inset-top,0px))!important}
-body:has(#lobby:not([hidden])) #labfab{display:none!important}
+#lobbyb{position:relative}
+#lobbyb .lbn{position:absolute;top:0;left:calc(50% + 10px);min-width:19px;height:19px;border-radius:10px;background:#3cc46a;color:#fff;border:2px solid #fff;font:700 11px/19px system-ui;font-style:normal;text-align:center}
+#lobbyb .lbn.rq{background:#e0443a;left:auto;right:calc(50% + 10px)}
+#lobbyb.dot::after{content:"";position:absolute;top:2px;left:calc(50% + 12px);width:11px;height:11px;border-radius:50%;background:#e0443a;border:2px solid #fff}
+body:has(#lobby:not([hidden])) :is(#gift,#xpbar,#labfab){display:none!important}
+.frow{display:flex;align-items:center;gap:8px;margin-top:6px}.frow b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow code{opacity:.65;font:700 12px var(--disp);letter-spacing:.08em}.frow .fx{border:0;background:none;color:inherit;opacity:.55;font:700 18px/1 system-ui;cursor:pointer;padding:4px 6px}
+#setmore{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 body:has(#menu:not([hidden])) #cxfab{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
 body:has(#menu:not([hidden])[data-scr="home"]) #cxfab{top:calc(110px + env(safe-area-inset-top,0px))!important}
 body:has(#menu:not([hidden])) #cxp{top:calc(100px + env(safe-area-inset-top,0px))!important;bottom:auto!important;max-height:min(62vh,calc(100dvh - 190px))}
@@ -5301,12 +5318,12 @@ body:has(#lobby:not([hidden])) #cxp{top:auto!important;bottom:70px!important}
 #menu.inparty #s-home #crew .cm.me{width:min(150px,calc((100% - 10px*(var(--n) - 1))/var(--n)*1.15))!important}
 #menu.inparty #s-home #crew .cn{font-size:14px}
 #s-home #crew .chint{flex:0 0 100%;text-align:center;font:700 13px Fredoka,system-ui,sans-serif;color:#4a2a68;background:rgba(255,253,246,.9);border-radius:12px;padding:5px 10px;margin-top:6px}
-@media (max-height:520px) and (orientation:landscape){#nm #s-home #crew.on{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(104px + env(safe-area-inset-top,0px));width:220px;min-height:0;max-height:none;gap:4px 8px;align-content:flex-start}#menu.inparty #s-home #crew .cm,#menu.inparty #s-home #crew .cm.me{width:92px!important}#menu #s-home #crew .chint{font-size:11px;padding:3px 8px;margin-top:2px}#menu #s-home #crew .cn{font-size:12px}#lobbyb{top:calc(46px + env(safe-area-inset-top,0px))!important;height:48px!important}}
+@media (max-height:520px) and (orientation:landscape){#nm #s-home #crew.on{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(104px + env(safe-area-inset-top,0px));width:220px;min-height:0;max-height:none;gap:4px 8px;align-content:flex-start}#menu.inparty #s-home #crew .cm,#menu.inparty #s-home #crew .cm.me{width:92px!important}#menu #s-home #crew .chint{font-size:11px;padding:3px 8px;margin-top:2px}#menu #s-home #crew .cn{font-size:12px}}
 </style>
 <script id="arkadas">
 /* ====== Arkadaş sistemi: yeni menüdeki girişler ====== */
-(()=>{const b=document.getElementById('lobbyb'),crew=document.getElementById('crew'),hq=document.querySelector('#s-home .hqw');
-  if(b){document.body.appendChild(b);b.setAttribute('aria-label','Arkadaşlarınla oyna');try{partyBadge()}catch(e){}}
+(()=>{const crew=document.getElementById('crew'),hq=document.querySelector('#s-home .hqw');
+  try{partyBadge()}catch(e){}
   if(crew&&hq){hq.parentNode.insertBefore(crew,hq);try{crewRender()}catch(e){}}})();
 </script>
 </body></html>
