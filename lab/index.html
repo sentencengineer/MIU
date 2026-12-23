@@ -4765,6 +4765,11 @@ body:has(#menu:not([hidden])[data-scr="home"]) #gift{display:grid}
 .ac.got{opacity:.65}
 @media (prefers-reduced-motion:reduce){#seats .seat.act::before,#gift.ready{animation:none}}
 </style>
+<style id="housecard">
+/* evler: mod kartının kendi deseni ve rengi (ayrı tonlama yok) */
+#gcols .gcol .gt[data-k] .gb{background:var(--cp,#e9dcf5) 50% 0/96px auto repeat!important}
+#gcols .gcol .gt[data-k] .gb::after{display:none!important}
+</style>
 <script id="ingamejs">
 (()=>{
 const $q=x=>document.querySelector(x),LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
