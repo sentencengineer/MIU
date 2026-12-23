@@ -2613,10 +2613,10 @@ async function amiral(){
   const RW=($('#ring').clientWidth||388);
   let FT=150,cw,cwm,RH,feltH;
   if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(36,Math.min(66,(feltH-150-5*ABG)/ABN)));cwm=Math.max(22,Math.floor(cw*.66))}
-  else{cw=Math.floor(Math.min(50,(RW-28-5*ABG)/ABN));cwm=14;feltH=ABN*cw+5*ABG+ABN*cwm+5*2+150;RH=FT+feltH+118}
+  else if(window.innerHeight<760){FT=74;cwm=11;cw=Math.floor(Math.max(30,Math.min(44,(RW-44-5*ABG)/ABN,(window.innerHeight*1.15-390)/ABN)));feltH=ABN*cw+5*ABG+ABN*cwm+5*2+124;RH=FT+feltH+52}else{cw=Math.floor(Math.min(50,(RW-28-5*ABG)/ABN));cwm=14;feltH=ABN*cw+5*ABG+ABN*cwm+5*2+150;RH=FT+feltH+118}
   const C=setupTable([seats[mi].name,seats[oi].name],{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:seats[oi].kind==='human'?[1]:[]});
-  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
-  window.HANDSC=WIDE?1:.8;
+  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';if(!WIDE&&window.innerHeight<760){C.forEach(c=>c.el.style.transformOrigin='0 0');C[1].el.style.top=(FT-14)+'px';C[1].el.style.scale='.52';C[0].el.style.top=(FT+feltH+20)+'px';C[0].el.style.scale='.66'}
+  window.HANDSC=WIDE?1:(window.innerHeight<760?.66:.8);
   const me=seats[mi],opp=seats[oi];me.cat=C[0];opp.cat=C[1];
   const CU=new Map(mkDeck().map(k=>[k.uid,k])),sd=cfg?cfg.seed:((Math.random()*4294967296)>>>0);
   window.__abMoves=[];window.__abRes=null;window.__abCheat=false;
@@ -2941,7 +2941,7 @@ async function yol(){
   const RW=($('#ring').clientWidth||388);
   let FT=WIDE?96:112,cw,RH,feltH;const TOPR=WIDE?74:70;
   if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(28,Math.min(54,(feltH-TOPR-14-(YN-1)*YG)/YN)))}
-  else{cw=Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+118}
+  else if(window.innerHeight<640){FT=70;cw=Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+52}else{cw=Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+118}
   const BWID=YN*cw+(YN-1)*YG;
   const humansRel=[1,2,3].filter(k=>seats[(mi+k)%4].kind==='human');
   const C=setupTable([0,1,2,3].map(k=>seats[(mi+k)%4].name),{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',acc:'fut',humans:humansRel});
@@ -2952,8 +2952,8 @@ async function yol(){
    C[2].el.style.left='50%';C[2].el.style.top=(WIDE?FT-34:56)+'px';
    if(WIDE){C[1].el.style.left=`calc(50% + ${sx}px)`;C[3].el.style.left=`calc(50% - ${sx}px)`;C[1].el.style.top=C[3].el.style.top=mid+'px'}
    else{C[1].el.style.left='91%';C[3].el.style.left='9%';C[1].el.style.top=C[3].el.style.top=mid+'px'}
-   C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px'}
-  window.HANDSC=WIDE?1:.8;
+   C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';if(!WIDE&&window.innerHeight<640){C.forEach(c=>{c.el.style.transformOrigin='0 0';c.el.style.scale='.78'});C[2].el.style.top='56px';C[0].el.style.top=(FT+feltH+20)+'px'}}
+  window.HANDSC=WIDE?1:(window.innerHeight<640?.66:.8);
   const CU=new Map(mkDeck().map(k=>[k.uid,k])),KC=[...CU.values()],sd=cfg?cfg.seed:((Math.random()*4294967296)>>>0);
   ySetLast(null);window.__yrMoves=[];window.__yrRes=null;window.__yrCheat=false;
   /* takım renkleri: dört oyuncuda farklı */
@@ -5741,6 +5741,7 @@ document.addEventListener('touchmove',e=>{if(!ing()||zoomed()||!e.cancelable)ret
   e.preventDefault()},{passive:false});
 })();</script>
 <style id="rdbig">@media(max-width:699px){#stage[data-m=rd] #ring{width:calc(100% - 20px);margin-left:auto;margin-right:auto}#stage[data-m=rd] #felt{padding-top:54px!important}#stage[data-m=rd] #hand{min-height:104px}#stage[data-m=rd] #prompt{min-height:0}#stage[data-m=rd]{min-height:calc(100dvh - 2px)}}</style>
+<style id="big2">@media(max-width:699px) and (max-height:759px){#stage[data-m=ab] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=ab] #hand{min-height:104px}#stage[data-m=ab] #prompt{min-height:0}#stage[data-m=ab]{min-height:calc(100dvh - 2px)}}@media(max-width:699px) and (max-height:639px){#stage[data-m=yr] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=yr] #hand{min-height:104px}#stage[data-m=yr] #prompt{min-height:0}#stage[data-m=yr]{min-height:calc(100dvh - 2px)}}</style>
 <script id="yrfix">
 /* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
 (()=>{const q=x=>document.querySelector(x);let w=0;
