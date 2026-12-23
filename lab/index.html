@@ -3430,6 +3430,11 @@ function crewRender(){
    +`<div class="chint">${NETL.host?'♛ Kurucu sensin · oyunu sen başlatırsın':'♛ '+esc(hostP?cleanName(hostP.presence.n):'?')+' kurucu · oyunu o başlatır'}</div>`;
   setTimeout(()=>window.fitMenu&&fitMenu(),20)}
 let kickArm='',kickT=0,lbTab='chat',lbWas=false,lbEdit=false;
+function note(t){let n=document.getElementById('patit');if(!n){n=document.createElement('div');n.id='patit';document.body.appendChild(n)}n.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>n.remove(),4000)}
+/* davet: telefonda paylaşım menüsü, yoksa kodu kopyala; her durumda ekranda geri bildirim */
+async function invite(){const own=ownCode().toUpperCase(),url=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?' '+location.origin:'',msg='MIU oynayalım! Kodum: '+own+url;
+  if(navigator.share)try{await navigator.share({text:msg});return}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(msg);note('Davet mesajı kopyalandı · kodun '+own)}catch(e){note('Arkadaşına bu kodu ver: '+own)}}
 const QUICK=['Selam! 👋','Hazır mısın?','Bir el daha?','İyi oyundu 👏'];
 function partyRender(){
   friendsNote();partyBadge();crewRender();
@@ -3482,7 +3487,7 @@ function partyRender(){
   all('[data-rej]',b=>b.onclick=()=>NETL.tr&&NETL.tr.reject&&NETL.tr.reject(b.dataset.rej));
   all('[data-mm]',b=>b.onclick=()=>{try{vxMemberMute(b.dataset.mm)}catch(e){}});
   all('[data-tab]',b=>{if(b.tagName==='BUTTON')b.onclick=()=>{lbTab=b.dataset.tab;partyRender()}});
-  all('[data-slot]',b=>b.onclick=()=>{lbTab='inv';partyRender();const c=$('#lobby .linv');c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  all('[data-slot]',b=>b.onclick=()=>{lbTab='inv';partyRender();invite()});
   const lcn=q('#lcancel');if(lcn)lcn.onclick=()=>{joinCancel=1};
   all('[data-kick]',b=>b.onclick=()=>{const id=b.dataset.kick;clearTimeout(kickT);if(kickArm===id){kickArm='';if(NETL.tr&&NETL.tr.kick)NETL.tr.kick(id);partyRender()}else{kickArm=id;kickT=setTimeout(()=>{kickArm='';partyRender()},3000);partyRender()}});
   const ed=q('#lnedit');if(ed)ed.onclick=()=>{if(ig)return;lbEdit=!lbEdit;partyRender();const i=$('#lnm');i&&i.focus()};
@@ -3490,8 +3495,7 @@ function partyRender(){
     q('#lsv').onclick=sv;nm.onkeydown=e=>{if(e.key==='Enter')sv()}}
   const copy=async b=>{try{await navigator.clipboard.writeText(own);b.textContent='Kopyalandı'}catch(e){b.textContent=own}};
   q('#lcp').onclick=()=>copy(q('#lcp'));
-  q('#lsh').onclick=async()=>{const url=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?' '+location.origin:'';
-    try{if(!navigator.share)throw 0;await navigator.share({text:'MIU oynayalım! Kodum: '+own+url})}catch(e){if(e&&e.name==='AbortError')return;copy(q('#lsh'))}};
+  q('#lsh').onclick=invite;
   const je=q('#ljerr'),go=async()=>{if(!PROFILE.name){je.textContent='Önce adını yaz';return}q('#ljn').disabled=true;const er=await partyJoin(cd.value);if(er){partyRender();const j=$('#ljerr');if(j)j.textContent=er}};
   q('#ljn').onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()};
   all('[data-fx]',b=>b.onclick=()=>{friendsSave(friends().filter(f=>f.c!==b.dataset.fx));partyRender()});
