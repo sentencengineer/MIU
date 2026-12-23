@@ -4664,22 +4664,31 @@ const SHOPUI=(()=>{
 .rm-teras .rw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(#8a5a34 0 9px,transparent 9px),repeating-linear-gradient(90deg,transparent 0 26px,#8a5a34 26px 33px)}
 .rm-teras .rf{background:linear-gradient(rgba(20,10,50,.3),transparent 40px),repeating-linear-gradient(180deg,#a96f48 0 26px,#6f4228 26px 29px)}
 .rm-klasik{background:linear-gradient(135deg,#ffc9e0,#cdbcff 55%,#a9d8ff)}
-/* ana ekran */
-#s-home .hroom{position:absolute;inset:0;z-index:0;pointer-events:none}
-@media (min-width:701px){#s-home .hroom{border-radius:24px;overflow:hidden;box-shadow:0 0 0 4px #fff}#s-home .hroom{inset:4px}}
-#s-home .hroom .rm{filter:saturate(.95)}
-#s-home.hasroom>:not(.hroom):not(.hdock){position:relative;z-index:1}
+/* ana ekran: oda tüm ekranı kaplar */
+#roombg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}
+body:has(#menu:not([hidden])[data-scr="home"]) #roombg{display:block}
+#roombg .rm{filter:saturate(.95)}
+#s-home.hasroom>:not(.hdock){position:relative;z-index:1}
 #s-home.hasroom .hcush{opacity:.95}
 /* ---- masa temaları ---- */
-#stage#stage[data-th=gece]{--wall:#1d1a52;--w1:#1d1a52;--w2:#1d1a52;--trim:#f2cf5b;--felt:#7a5ac8;--felt2:#3d2a7a;--wood:#2a1c56;--wood2:#f2cf5b;--fl1:#3a2f70;--fl2:#332963;--rug:#f2cf5b}
-#stage#stage[data-th=bahce]{--wall:#8fd4f4;--w1:#8fd4f4;--w2:#8fd4f4;--trim:#fff6e4;--felt:#f2c27a;--felt2:#c98e4a;--wood:#6f4228;--wood2:#8a5a34;--fl1:#62c055;--fl2:#57b24c;--rug:#ffd54a}
-#stage#stage[data-th=deniz]{--wall:#9be0f0;--w1:#9be0f0;--w2:#9be0f0;--trim:#ff8a65;--felt:#2fb9c4;--felt2:#14788c;--wood:#a85a32;--wood2:#e8a95c;--fl1:#f4dca6;--fl2:#ecd096;--rug:#ff8a65}
-#stage#stage[data-th=gece] #wall{background:radial-gradient(circle 20px at 86% 70px,#fff3c4 98%,transparent),radial-gradient(circle,#fff 1.500px,transparent 2.500px) 0 0/61px 67px,radial-gradient(circle,#ffe9a0 1px,transparent 2px) 29px 33px/89px 83px,linear-gradient(transparent 0 296px,#f2cf5b 296px 302px,transparent 302px),linear-gradient(#14113c,#4a3a94 300px,#1d1a52)}
-#stage#stage[data-th=bahce] #wall{background:radial-gradient(ellipse 44px 17px at 16% 82px,#fff 98%,transparent),radial-gradient(ellipse 50px 18px at 82% 120px,#fff 98%,transparent),linear-gradient(transparent 0 250px,#fff6e4 250px 260px,transparent 260px 278px,#fff6e4 278px 288px,transparent 288px),repeating-linear-gradient(90deg,transparent 0 18px,#fff6e4 18px 34px) 0 236px/100% 72px no-repeat,linear-gradient(#72c6f0,#d6f3ff 300px,#8fd4f4)}
-#stage#stage[data-th=deniz] #wall{background:radial-gradient(circle 26px at 82% 92px,#ffe066 98%,transparent),radial-gradient(circle at 50% 0,transparent 16px,#fff 17px 20px,transparent 21px) 0 236px/44px 22px repeat-x,linear-gradient(#bfeefc 0 210px,#35a8cc 210px,#1f86b0 300px,#f4dca6 300px)}
-#stage#stage[data-th=gece] #floor{background:radial-gradient(ellipse 56% 44% at 50% 44%,var(--rug) 0 66%,rgba(255,255,255,.4) 67% 70%,transparent 71%),repeating-linear-gradient(90deg,#3a2f70 0 48px,#2a2156 48px 50px)}
-#stage#stage[data-th=bahce] #floor{background:radial-gradient(ellipse 56% 44% at 50% 44%,var(--rug) 0 66%,rgba(255,255,255,.55) 67% 70%,transparent 71%),radial-gradient(circle,#fff 2.500px,transparent 3.500px) 0 0/54px 46px,linear-gradient(#62c055,#3f9a40)}
-#stage#stage[data-th=deniz] #floor{background:radial-gradient(ellipse 56% 44% at 50% 44%,var(--rug) 0 66%,rgba(255,255,255,.55) 67% 70%,transparent 71%),radial-gradient(circle,#d9b97c 1.500px,transparent 2.500px) 0 0/23px 19px,linear-gradient(#f4dca6,#e8c988)}
+#stage#stage[data-th=gece],#tablebg[data-th=gece]{--wall:#1d1a52;--w1:#1d1a52;--w2:#1d1a52;--trim:#f2cf5b;--felt:#7a5ac8;--felt2:#3d2a7a;--wood:#2a1c56;--wood2:#f2cf5b;--fl1:#3a2f70;--fl2:#332963;--rug:#f2cf5b}
+#stage#stage[data-th=bahce],#tablebg[data-th=bahce]{--wall:#8fd4f4;--w1:#8fd4f4;--w2:#8fd4f4;--trim:#fff6e4;--felt:#f2c27a;--felt2:#c98e4a;--wood:#6f4228;--wood2:#8a5a34;--fl1:#62c055;--fl2:#57b24c;--rug:#ffd54a}
+#stage#stage[data-th=deniz],#tablebg[data-th=deniz]{--wall:#9be0f0;--w1:#9be0f0;--w2:#9be0f0;--trim:#ff8a65;--felt:#2fb9c4;--felt2:#14788c;--wood:#a85a32;--wood2:#e8a95c;--fl1:#f4dca6;--fl2:#ecd096;--rug:#ff8a65}
+#tablebg[data-th=gece] .tbf{background:radial-gradient(ellipse 56% 44% at 50% 44%,var(--rug) 0 66%,rgba(255,255,255,.4) 67% 70%,transparent 71%),repeating-linear-gradient(90deg,#3a2f70 0 48px,#2a2156 48px 50px)}
+#tablebg[data-th=bahce] .tbf{background:radial-gradient(ellipse 56% 44% at 50% 44%,var(--rug) 0 66%,rgba(255,255,255,.55) 67% 70%,transparent 71%),radial-gradient(circle,#fff 2.500px,transparent 3.500px) 0 0/54px 46px,linear-gradient(#62c055,#3f9a40)}
+#tablebg[data-th=deniz] .tbf{background:radial-gradient(ellipse 56% 44% at 50% 44%,var(--rug) 0 66%,rgba(255,255,255,.55) 67% 70%,transparent 71%),radial-gradient(circle,#d9b97c 1.500px,transparent 2.500px) 0 0/23px 19px,linear-gradient(#f4dca6,#e8c988)}
+/* masa teması tüm ekranı kaplar: duvar ve zemin sahnenin arkasındaki sabit katmanda */
+#tablebg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}
+body:has(#menu[hidden]) #tablebg[data-th]{display:block}
+#tablebg i{position:absolute;left:0;right:0;display:block}
+#tablebg .tbw{top:0;height:var(--thy,300px)}
+#tablebg .tbf{top:var(--thy,300px);bottom:0}
+#tablebg[data-th=gece] .tbw{background:radial-gradient(circle 20px at 86% 70px,#fff3c4 98%,transparent),radial-gradient(circle,#fff 1.500px,transparent 2.500px) 0 0/61px 67px,radial-gradient(circle,#ffe9a0 1px,transparent 2px) 29px 33px/89px 83px,linear-gradient(transparent calc(100% - 6px),#f2cf5b calc(100% - 6px)),linear-gradient(#14113c,#4a3a94)}
+#tablebg[data-th=bahce] .tbw{background:radial-gradient(ellipse 44px 17px at 16% 82px,#fff 98%,transparent),radial-gradient(ellipse 50px 18px at 82% 120px,#fff 98%,transparent),linear-gradient(transparent 16px,#fff6e4 16px 26px,transparent 26px 44px,#fff6e4 44px 54px,transparent 54px) 0 100%/100% 68px no-repeat,repeating-linear-gradient(90deg,#fff6e4 0 16px,transparent 16px 34px) 0 100%/100% 68px no-repeat,linear-gradient(#72c6f0,#d6f3ff)}
+#tablebg[data-th=deniz] .tbw{background:radial-gradient(circle 26px at 82% 92px,#ffe066 98%,transparent),radial-gradient(circle at 50% 0,transparent 16px,#fff 17px 20px,transparent 21px) 0 calc(100% - 42px)/44px 22px repeat-x,linear-gradient(#35a8cc,#1f86b0) 0 100%/100% 64px no-repeat,linear-gradient(#bfeefc,#d9f6ff)}
+body:has(#menu[hidden]) #stage#stage[data-th]{background:transparent}
+body:has(#menu[hidden]):has(#stage[data-th]){background:transparent!important}
+#stage#stage[data-th] :is(#wall,#floor){visibility:hidden}
 #stage#stage[data-th] #winwrap,#stage#stage[data-th] #decor,#stage#stage[data-th] .lamp{display:none}
 .tb{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;font-style:normal}
 .tb span{position:absolute;display:block}
@@ -4743,20 +4752,29 @@ window.COSM=(()=>{
 
   /* ana ekran: zemin çizgisi kedinin minderine hizalanır */
   let box=null;
-  function floor(){if(!box||!box.firstChild)return;const s=document.getElementById('s-home'),sc=s.querySelector('.hscene'),cu=s.querySelector('.hcush'),cr=document.getElementById('crew');
-    let y=0;if(sc&&sc.offsetHeight&&cu)y=sc.offsetTop+cu.offsetTop+cu.offsetHeight*.45;else if(cr&&cr.offsetHeight)y=cr.offsetTop+cr.offsetHeight*.78;
-    if(y>0){const r=box.firstChild;r.style.setProperty('--fy',Math.round(y-box.offsetTop)+'px');
-      if(cu&&cu.offsetWidth){const a=cu.getBoundingClientRect(),h=box.getBoundingClientRect();r.style.setProperty('--cx',Math.round(a.left+a.width/2-h.left)+'px')}else r.style.removeProperty('--cx')}}
+  function floor(){if(!box||!box.firstChild)return;const s=document.getElementById('s-home'),cu=s.querySelector('.hcush'),cr=document.getElementById('crew'),r=box.firstChild;
+    const a=cu&&cu.getBoundingClientRect(),c=cr&&cr.getBoundingClientRect();
+    let y=0;if(a&&a.height)y=a.top+a.height*.45;else if(c&&c.height)y=c.top+c.height*.78;
+    if(y>0){r.style.setProperty('--fy',Math.round(y)+'px');
+      if(a&&a.width)r.style.setProperty('--cx',Math.round(a.left+a.width/2)+'px');else r.style.removeProperty('--cx')}}
+  const later=()=>{floor();setTimeout(floor,120);setTimeout(floor,500)};
   function apply(){
     const eq=SHOP.inv.eq,rid=SHOP.get('room',eq.room).id,tid=SHOP.get('table',eq.table).id;
     ART.back=backSrc(SHOP.get('back',eq.back).id);
-    const st=document.getElementById('stage');if(st){if(tid==='klasik')delete st.dataset.th;else st.dataset.th=tid}
+    const st=document.getElementById('stage');if(st){if(tid==='klasik'){delete st.dataset.th;delete tbg.dataset.th}else{st.dataset.th=tid;tbg.dataset.th=tid}}
     const s=document.getElementById('s-home');if(!s)return;
-    if(!box){box=document.createElement('div');box.className='hroom';s.prepend(box);
-      if(window.ResizeObserver){const ro=new ResizeObserver(floor);[s,s.querySelector('.hscene'),s.querySelector('.hqw')].forEach(e=>e&&ro.observe(e));const cr=document.getElementById('crew');if(cr)ro.observe(cr)}
-      addEventListener('resize',floor)}
+    if(!box){box=document.createElement('div');box.id='roombg';document.body.prepend(box);
+      if(window.ResizeObserver){const ro=new ResizeObserver(later);[s,s.querySelector('.hscene'),s.querySelector('.hqw')].forEach(e=>e&&ro.observe(e));const cr=document.getElementById('crew');if(cr)ro.observe(cr)}
+      const m=document.getElementById('menu');new MutationObserver(later).observe(m,{attributes:true,attributeFilter:['data-scr','hidden']});
+      addEventListener('resize',later)}
     if(box.dataset.r!==rid){box.dataset.r=rid;box.innerHTML=rid==='klasik'?'':room(rid)}
-    s.classList.toggle('hasroom',rid!=='klasik');floor();setTimeout(floor,400)}
+    s.classList.toggle('hasroom',rid!=='klasik');later()}
+  /* ufuk çizgisi sahnedeki zeminle aynı hizada */
+  const tbg=document.createElement('div');tbg.id='tablebg';tbg.innerHTML='<i class="tbw"></i><i class="tbf"></i>';document.body.prepend(tbg);
+  const horizon=()=>{const f=document.getElementById('floor'),r=f&&f.getBoundingClientRect();if(r&&r.height)tbg.style.setProperty('--thy',Math.round(r.top)+'px')};
+  const hz=()=>{horizon();setTimeout(horizon,300);setTimeout(horizon,900)};
+  if(window.ResizeObserver){const h=new ResizeObserver(hz);['stage','floor'].forEach(i=>{const e=document.getElementById(i);if(e)h.observe(e)})}
+  addEventListener('resize',hz);
   apply();document.addEventListener('DOMContentLoaded',apply);setTimeout(apply,1200);
   return{apply,room,table,backSrc,backFor}})();
 </script>
