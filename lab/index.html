@@ -1292,10 +1292,10 @@ const SHOP=(()=>{
     neck:[y('tasma','Çanlı Tasma',0,'#c0668f'),y('mavi','Mavi Tasma',500,'#3f7fe0'),y('yesil','Yeşil Tasma',500,'#2fa45e'),y('mor','Mor Tasma',500,'#7d4fd0')]};
   const DEF={look:'pamuk',head:'fiyonk',neck:'tasma',room:'klasik',back:'klasik',table:'klasik'};
   const inv={own:{},eq:Object.assign({},DEF)};
-  try{const o=JSON.parse(localStorage.getItem('miu-inv')||'null');if(o){Object.assign(inv.own,o.own||{});Object.assign(inv.eq,o.eq||{})}}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('miu-lab-inv')||'null');if(o){Object.assign(inv.own,o.own||{});Object.assign(inv.eq,o.eq||{})}}catch(e){}
   const get=(sl,id)=>cat[sl].find(x=>x.id===id)||cat[sl].find(x=>x.id===DEF[sl]);
   const owns=(sl,x)=>x.p===0||!!inv.own[sl+':'+x.id];
-  const save=()=>{try{localStorage.setItem('miu-inv',JSON.stringify(inv))}catch(e){}};
+  const save=()=>{try{localStorage.setItem('miu-lab-inv',JSON.stringify(inv))}catch(e){}};
   const look=eq=>Object.assign({},get('look',eq.look).v,{collar:get('neck',eq.neck).v});
   const acc=eq=>get('head',eq.head).v;
   return{tree,cat,inv,get,owns,save,look,acc,myLook:()=>look(inv.eq),myAcc:()=>acc(inv.eq)}})();
@@ -4784,10 +4784,10 @@ const CTB={kk:19,ab:24,bl:26,ok:19,yr:20,rd:18,es:16,vm:22,rz:12};
 const XPW={rz:.6,vm:1.15,bl:1.2,ab:1.1};
 const CTS={bal:0,d:'',n:0,fw:0};
 const ctDay=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
-(function(){try{const raw=localStorage.getItem('miu-ct');
-  if(raw===null){CTS.bal=300;localStorage.setItem('miu-ct','300')}else CTS.bal=Math.max(0,parseInt(raw)||0);
-  const j=JSON.parse(localStorage.getItem('miu-ct-day')||'null');if(j&&typeof j.d==='string'){CTS.d=j.d;CTS.n=j.n|0;CTS.fw=j.fw?1:0}}catch(e){}})();
-function ctSave(){try{localStorage.setItem('miu-ct',String(CTS.bal));localStorage.setItem('miu-ct-day',JSON.stringify({d:CTS.d,n:CTS.n,fw:CTS.fw}))}catch(e){}}
+(function(){try{const raw=localStorage.getItem('miu-lab-ct');
+  if(raw===null){CTS.bal=300;localStorage.setItem('miu-lab-ct','300')}else CTS.bal=Math.max(0,parseInt(raw)||0);
+  const j=JSON.parse(localStorage.getItem('miu-lab-ct-day')||'null');if(j&&typeof j.d==='string'){CTS.d=j.d;CTS.n=j.n|0;CTS.fw=j.fw?1:0}}catch(e){}})();
+function ctSave(){try{localStorage.setItem('miu-lab-ct',String(CTS.bal));localStorage.setItem('miu-lab-ct-day',JSON.stringify({d:CTS.d,n:CTS.n,fw:CTS.fw}))}catch(e){}}
 function ctRoll(){const d=ctDay();if(CTS.d!==d){CTS.d=d;CTS.n=0;CTS.fw=0}}
 const ctCap=i=>i<=10?1:(i<=20?.5:.2);
 function ctCalc(mode,won,h,n,rk,idx){
@@ -5288,6 +5288,8 @@ $('#lbXp2').onclick=()=>{XPS.total+=1000;xpSave();xpRefresh()};
 $('#lbXp3').onclick=()=>{XPS.total=0;xpSave();xpRefresh()};
 $('#lbXp4').onclick=()=>{const L=Math.max(1,Math.min(200,parseInt($('#lbXpl').value)||1));let t=0;for(let i=1;i<L;i++)t+=xpNeed(i);XPS.total=t;xpSave();xpRefresh()};
 const ctRefresh=()=>{ctRoll();$('#lbCti').textContent=CTS.bal+' CT · bugün '+CTS.n+'. maç'+(CTS.fw?' · ilk galibiyet alındı':'');xpPaint()};
+/* Lab her açılışta bol parayla başlar; cüzdan ve envanter MIU'dan ayrı */
+if(CTS.bal<100000){CTS.bal=100000;ctSave();try{xpPaint()}catch(e){}}
 $('#lbCt1').onclick=()=>{CTS.bal+=500;ctSave();ctRefresh()};
 $('#lbCt2').onclick=()=>{CTS.bal+=5000;ctSave();ctRefresh()};
 $('#lbCt3').onclick=()=>{CTS.bal=300;CTS.d=ctDay();CTS.n=0;CTS.fw=0;ctSave();ctRefresh()};
