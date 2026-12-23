@@ -2342,12 +2342,14 @@ async function esles(level){
     const ga=feltH-88;
     cw=Math.floor(Math.max(34,Math.min(130,(ga-(L.rows-1)*gp)/L.rows/2.03,(RW-40-(L.cols-1)*gx)/L.cols)));
     gridH=Math.round(L.rows*cw*2.03+(L.rows-1)*gp)}
+  else if(window.innerHeight<760&&window.innerHeight>500){gp=Math.min(gp,17);cw=Math.floor(Math.min(L.cw,(RW-44-(L.cols-1)*L.gp)/L.cols,(window.innerHeight*1.12-264-(L.rows-1)*gp)/L.rows/2.03));
+    gridH=Math.round(L.rows*cw*2.03+(L.rows-1)*gp);FT=74;feltH=gridH+112;RH=FT+feltH+78}
   else{
     cw=Math.floor(Math.min(L.cw,(RW-30-(L.cols-1)*L.gp)/L.cols));
     gridH=Math.round(L.rows*cw*2.03+(L.rows-1)*gp);FT=150;feltH=gridH+114;RH=FT+feltH+118}
   const TOT=L.rows*L.cols;
   const C=setupTable([seats[mi].name,seats[oi].name],{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:seats[oi].kind==='human'?[1]:[]});
-  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
+  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';if(!WIDE&&window.innerHeight<760&&window.innerHeight>500){C.forEach(c=>c.el.style.transformOrigin='0 0');C[1].el.style.top=(FT-14)+'px';C[1].el.style.scale='.52';C[0].el.style.top=(FT+feltH+20)+'px';C[0].el.style.scale='.66'}
   const me={name:seats[mi].name,cat:C[0],score:0,miss:0,sets:[],human:true},bot={name:C[1].name,cat:C[1],score:0,miss:0,sets:[],human:false};const pl=[];pl[mi]=me;pl[oi]=bot;const sd=cfg?cfg.seed:((Math.random()*4294967296)>>>0);const shf=(a,x)=>cfg?shuffleSeed(a,x):shuffle(a);window.__esMoves=[];window.__esRes=null;
   window.__es={me,bot};
   /* 28 farklı kimlikten (7 Saf + 21 Hibrit; Temsil hariç) gereken kadarı, her birinden N kopya */
@@ -5742,6 +5744,7 @@ document.addEventListener('touchmove',e=>{if(!ing()||zoomed()||!e.cancelable)ret
 })();</script>
 <style id="rdbig">@media(max-width:699px){#stage[data-m=rd] #ring{width:calc(100% - 20px);margin-left:auto;margin-right:auto}#stage[data-m=rd] #felt{padding-top:54px!important}#stage[data-m=rd] #hand{min-height:104px}#stage[data-m=rd] #prompt{min-height:0}#stage[data-m=rd]{min-height:calc(100dvh - 2px)}}</style>
 <style id="big2">@media(max-width:699px) and (max-height:759px){#stage[data-m=ab] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=ab] #hand{min-height:104px}#stage[data-m=ab] #prompt{min-height:0}#stage[data-m=ab]{min-height:calc(100dvh - 2px)}}@media(max-width:699px) and (max-height:639px){#stage[data-m=yr] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=yr] #hand{min-height:104px}#stage[data-m=yr] #prompt{min-height:0}#stage[data-m=yr]{min-height:calc(100dvh - 2px)}}</style>
+<style id="bigES">@media(max-width:699px) and (min-height:501px) and (max-height:759px){#stage[data-m=es] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=es] #prompt{min-height:0}#stage[data-m=es]{min-height:calc(100dvh - 2px)}}</style>
 <script id="yrfix">
 /* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
 (()=>{const q=x=>document.querySelector(x);let w=0;
