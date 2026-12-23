@@ -2454,11 +2454,11 @@ async function rdort(){
   const RW=($('#ring').clientWidth||388);
   let gx=WIDE?12:5,FT=150,cw,RH,feltH,bh;
   if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(34,Math.min(90,(feltH-88)/RDH/2.03,(RW-60-(RDW-1)*gx)/RDW)));bh=Math.round(RDH*cw*2.03)}
-  else{cw=Math.floor(Math.min(56,(RW-18-(RDW-1)*gx)/RDW));bh=Math.round(RDH*cw*2.03);feltH=bh+114;RH=FT+feltH+118}
+  else{gx=4;cw=Math.floor(Math.min(56,(RW-44-(RDW-1)*gx)/RDW));FT=74;bh=Math.round(RDH*cw*2.03);feltH=bh+84;RH=FT+feltH+52}/* telefon: tahta büyük, kediler küçük ve ortalı */
   const ch=cw*2.03;
   const C=setupTable([seats[mi].name,seats[oi].name],{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:seats[oi].kind==='human'?[1]:[]});
-  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
-  window.HANDSC=WIDE?1:.8;
+  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';if(!WIDE){C[1].el.style.top=(FT-14)+'px';C[1].el.style.transformOrigin=C[0].el.style.transformOrigin='0 0';C[1].el.style.scale='.52';C[0].el.style.top=(FT+feltH+20)+'px';C[0].el.style.scale='.66'}
+  window.HANDSC=WIDE?1:.66;
   const me=seats[mi],bot=seats[oi];me.cat=C[0];bot.cat=C[1];
   window.__rd={me,bot,seats};
   const deck=shuffleSeed(mkDeck(),cfg?cfg.seed:(Math.random()*4294967296)>>>0);
@@ -5816,4 +5816,5 @@ document.addEventListener('touchmove',e=>{if(!ing()||zoomed()||!e.cancelable)ret
   if(document.documentElement.scrollHeight>innerHeight+80)return;
   e.preventDefault()},{passive:false});
 })();</script>
+<style id="rdbig">@media(max-width:699px){#stage[data-m=rd] #ring{width:calc(100% - 20px);margin-left:auto;margin-right:auto}#stage[data-m=rd] #felt{padding-top:54px!important}#stage[data-m=rd] #hand{min-height:104px}#stage[data-m=rd] #prompt{min-height:0}#stage[data-m=rd]{min-height:calc(100dvh - 2px)}}</style>
 </body></html>
