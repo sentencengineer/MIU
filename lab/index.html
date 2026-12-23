@@ -5802,4 +5802,18 @@ window.MIUS=(()=>{
   try{partyBadge()}catch(e){}
   if(crew&&hq){hq.parentNode.insertBefore(crew,hq);try{crewRender()}catch(e){}}})();
 </script>
+<style id="touchfix">html,body{touch-action:manipulation}body.ingame{overscroll-behavior:none}</style>
+<script id="touchfixjs">/* oyun sırasında Safari sayfayı sürüklemesin, yakınlaştırmasın */
+(function(){const ing=()=>document.body.classList.contains('ingame');
+const zoomed=()=>window.visualViewport&&visualViewport.scale>1.02;
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>{if(ing()&&!zoomed())e.preventDefault()},{passive:false}));
+document.addEventListener('touchmove',e=>{if(!ing()||zoomed()||!e.cancelable)return;
+  let el=e.target;if(el&&el.nodeType!==1)el=el.parentElement;
+  if(el&&el.closest('input,textarea,select'))return;
+  for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+    const c=getComputedStyle(el);
+    if((/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth+1))return}
+  if(document.documentElement.scrollHeight>innerHeight+80)return;
+  e.preventDefault()},{passive:false});
+})();</script>
 </body></html>
