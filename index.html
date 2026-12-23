@@ -3720,3 +3720,16 @@ function cxPeers(){vxCalls();
 <script>/* klavye açılınca sohbet paneli klavyenin üstünde kalsın */
 (()=>{const vv=window.visualViewport;if(!vv)return;const f=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--cxkb',kb+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 </script>
+
+<script id="yrfix">
+/* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
+(()=>{const q=x=>document.querySelector(x);let w=0;
+function place(){w=0;const me=q('#seats .seat'),st=q('#stage');if(!me)return;
+ if(st.dataset.m!=='yr'){if(me.style.translate)me.style.translate='';return}
+ const k=st.getBoundingClientRect().width/(st.offsetWidth||1)||1,old=parseFloat(me.style.translate)||0,dx=Math.round(old+(st.getBoundingClientRect().left+8-me.getBoundingClientRect().left)/k);
+ if(Math.abs(dx-old)>1)me.style.translate=dx+'px 0'}
+const later=()=>{if(!w)w=requestAnimationFrame(place)};
+new MutationObserver(later).observe(q('#seats'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(later).observe(q('#hand'),{childList:true});
+addEventListener('resize',()=>setTimeout(later,150));})();
+</script>

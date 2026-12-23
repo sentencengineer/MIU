@@ -4830,10 +4830,17 @@ const HINTS={ok:'Desteden ya da açık karttan çek, sonra bir kart at. 5 aynı 
  bl:'Aktif renkten kaç karen olduğunu söyle ya da abart. İnanmıyorsan BLÖF! de.',
  rz:'Ortadaki kartla en az bir rengi tutan kartı at. Elini ilk bitiren kazanır.'};
 let hintFor='';
+/* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
+function yrPlace(me){const yr=$q('#stage').dataset.m==='yr',k=$q('#stage').getBoundingClientRect().width/($q('#stage').offsetWidth||1)||1;
+ if(!yr){if(me.style.translate)me.style.translate='';return}
+ const old=parseFloat(me.style.translate)||0,r=me.getBoundingClientRect(),dx=Math.round(old+($q('#stage').getBoundingClientRect().left+8-r.left)/k);
+ if(Math.abs(dx-old)>1)me.style.translate=dx+'px 0'}
+addEventListener('resize',()=>setTimeout(()=>later(),150));
 function tick(){qd=0;
  const g=inGame();
  if(!g){wasMine=false;hintFor='';{const r=$q('#result');if(!r.hidden){r.hidden=true;r.innerHTML=''}}['#hint','#emo','#myturn'].forEach(x=>{const e=$q(x);if(e)e.remove()});document.querySelectorAll('.ebub').forEach(e=>e.remove());if(!pm.hidden&&!$q('#menu').hidden)resume();return}
  const me=$q('#seats .seat');if(me&&!me.classList.contains('mine'))me.classList.add('mine');
+ if(me)yrPlace(me);
  const res=!$q('#result').hidden;
  if(res)['#hint','#emo','#myturn'].forEach(x=>{const e=$q(x);if(e)e.remove()});
  const mine=!res&&!!(me&&(me.classList.contains('act')||$q('#hand .hc.sel')));
