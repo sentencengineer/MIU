@@ -1047,7 +1047,7 @@ try{const v=parseFloat(localStorage.getItem('miu-pace'));if(PACES.some(p=>p[0]==
 class Cancel extends Error{}
 const AUTO=()=>window.__AUTO===true;
 function effPace(){try{return(NETL.tr&&NETL.phase==='game'&&!NETL.host&&NETL.paceH!=null)?NETL.paceH:PACE}catch(e){return PACE}}
-const T=ms=>ms*(AUTO()?.01:SPEED*effPace());
+const T=ms=>ms*(AUTO()?.01:SPEED*effPace()*.8/* genel hız: tüm seçenekler %25 hızlı */);
 const FLY=new Set();
 function cancelAll(){SID++;const p=pending;pending=[];p.forEach(r=>r(new Cancel()));FLY.forEach(e=>e.remove());FLY.clear();FX.clear()}
 function ask(setup){return new Promise((res,rej)=>{pending.push(rej);setup(v=>{pending=pending.filter(x=>x!==rej);TURN.fn=null;res(v)})})}
