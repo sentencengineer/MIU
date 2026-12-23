@@ -2117,7 +2117,7 @@ async function bluff(n){
 async function deathFx2(p){const c=p.cat;await banner(p.human?'Elendin!':'Ölümcül!',{icon:'skull',bg:'var(--murdum)',fg:'#fff',sub:p.human?'Elendin':`${p.name} elendi`,ms:1200,sfx:'boom'});shake();flash('rgba(106,47,87,.8)');
   burstAt(c.wrap,{n:34,colors:['#fbf1dc','#6a2f57','#e0704f'],speed:7,shapes:['circle','paw']});c.mood('shock',700);await sleep(700)}
 
-/* ---------- Renk Zinciri ---------- */
+/* ---------- Pati (eski adıyla Pati) ---------- */
 const rzPure=k=>k.kind==='pure',rzShare=(a,b)=>a.cols.some(c=>b.cols.includes(c)),rzSame=(a,b)=>vkey(a.cols)===vkey(b.cols);
 async function zincir(n){
   SPEED=1;n=Math.max(2,Math.min(6,(n|0)||4));
@@ -2160,7 +2160,7 @@ async function zincir(n){
     if(!p.hand.length){over=true;winner=p}
     return{skip}}
   paint();
-  await banner('Renk Zinciri',{icon:'bolt',bg:'var(--eflatun)',fg:'#fff',sub:`${n} oyuncu · herkesin 6 kartı var`,ms:1300});
+  await banner('Pati',{icon:'bolt',bg:'var(--eflatun)',fg:'#fff',sub:`${n} oyuncu · herkesin 6 kartı var`,ms:1300});
   for(let r=0;r<6;r++){await Promise.all(P.map(p=>{const c=deck.pop();p.hand.push(c);return fly(p.human?c.img:ART.back,$('#felt'),p.human?$('#hand'):p.cat.wrap,{w:34,dur:360,lift:0})}));
     showHand(me.hand,{fresh:new Set([me.hand[me.hand.length-1].uid])})}
   sfx('flip');paint();
@@ -3471,7 +3471,7 @@ es:['Eşleştirme','<ul><li>2 oyuncu. Ortada yüzü kapalı kartlar dizilir: Kol
 vm:['Var mı Yok mu','<ul><li>2 oyuncu. Kolay seviyede 2, orta seviyede 3, zor seviyede 4 kart alırsın. Sadece sen kendi elini görürsün.</li><li>Sırası gelen rakibine evet/hayır sorusu sorar: <b>Renk var mı?</b>, <b>Aynı kartta 2 renk</b> ya da <b>Saf (tek renk) kart</b>.</li><li>Cevap <b>evetse</b> sıra değişmez. Cevap <b>hayırsa</b> sıra rakibe geçer.</li><li>Kart sorusuna cevap <b>evetse</b> o kart hemen açılır, rakibin eli bir azalır ve sıra sende kalır.</li><li>"Renk var mı?" sorusu sadece bilgi verir.</li><li>Rakibin elini ilk bitiren kazanır.</li></ul>'],
 bl:['Renk Blöfü','<ul><li>3–6 oyuncu. Her tur kartlar baştan dağıtılır, herkese 4 kart. Sadece kendi elini görürsün.</li><li>Her tur bir Aktif Renk belirlenir. Teklif, kendi elindeki o rengin kare sayısı iddiasıdır (en fazla 8).</li><li>Sıra sende: teklifi yükselt, <b>BLÖF!</b> de ya da <b>Pas</b> de. Kendi teklifine blöf diyemezsin. Oyun boyunca 3 pas hakkın var; hakkın bitince artık pas diyemezsin (elenmezsin).</li><li>Blöf denince yalnızca bir önceki teklifi veren oyuncunun eli açılır. Elinde teklif kadar ya da daha fazla kare varsa teklif doğrudur ve blöf diyen kaybeder. Aksi halde teklifi veren kaybeder.</li><li>Kaybeden <b>Ölümcül Çekiliş</b> yapar: desteden bir kart çeker. Kartta aktif renk ya da Lanet Havuzu\'ndaki bir renk varsa elenir. Yoksa aktif renk havuzuna eklenir.</li><li><b>Lanet Havuzu:</b> Ölümcül Çekiliş\'ten sağ çıkan herkesin kendi havuzudur. O turun aktif rengi havuza kalıcı eklenir ve adının altında renk noktası olarak görünür. Havuz büyüdükçe çekilen kartın seni eleme ihtimali artar.</li><li>Ayakta kalan son oyuncu Renk Ustası olur.</li></ul>']
 };
-RULES.rz=['Renk Zinciri','<ul><li>2–6 oyuncu. Herkese 6 kart dağıtılır, rastgele biri başlar. Elini <b>ilk bitiren kazanır</b>.</li><li>Başlayan istediği kartı atar. Sonra sıradaki, ortadaki kartın <b>renklerinden en az birini</b> taşıyan bir kart atar. Atabilecek kartın yoksa desteden 1 kart çeker, sıra geçer.</li><li><b>Hibrit kart:</b> bir renk uyuyorsa yön aynı kalır. Birebir aynı hibrit atılırsa <b>yön ters döner</b> (2 kişide rakip atlanır, sıra sende kalır).</li><li><b>Saf kart</b> bir çekme zinciri başlatır: sıradaki oyuncu <b>saf kart atmak zorundadır</b> (rengi fark etmez). Her saf kart zinciri <b>+2</b> büyütür. Başka renkte saf yön aynı kalır, <b>aynı renkte saf yön çevirir</b>.</li><li>Saf kartın yoksa: o renkte bir hibritin varsa onu atar ve zincirden <b>1 eksik</b> çekersin (3 saf = 6 kart, savunursan 5). Hibritin de yoksa zincirin tamamını çekersin.</li><li><b>Zincir atışı:</b> kartını attıktan sonra elinde son karta bir renkten uyan kart varsa aynı turda <b>bir kart daha</b> atabilirsin (en fazla 1 ek kart). Sıradakini yalnızca son atılan kart etkiler.</li><li>Deste biterse atılan kartlar karıştırılıp yeni deste olur.</li></ul>'];
+RULES.rz=['Pati','<ul><li>2–6 oyuncu. Herkese 6 kart dağıtılır, rastgele biri başlar. Elini <b>ilk bitiren kazanır</b>.</li><li>Başlayan istediği kartı atar. Sonra sıradaki, ortadaki kartın <b>renklerinden en az birini</b> taşıyan bir kart atar. Atabilecek kartın yoksa desteden 1 kart çeker, sıra geçer.</li><li><b>Hibrit kart:</b> bir renk uyuyorsa yön aynı kalır. Birebir aynı hibrit atılırsa <b>yön ters döner</b> (2 kişide rakip atlanır, sıra sende kalır).</li><li><b>Saf kart</b> bir çekme zinciri başlatır: sıradaki oyuncu <b>saf kart atmak zorundadır</b> (rengi fark etmez). Her saf kart zinciri <b>+2</b> büyütür. Başka renkte saf yön aynı kalır, <b>aynı renkte saf yön çevirir</b>.</li><li>Saf kartın yoksa: o renkte bir hibritin varsa onu atar ve zincirden <b>1 eksik</b> çekersin (3 saf = 6 kart, savunursan 5). Hibritin de yoksa zincirin tamamını çekersin.</li><li><b>Zincir atışı:</b> kartını attıktan sonra elinde son karta bir renkten uyan kart varsa aynı turda <b>bir kart daha</b> atabilirsin (en fazla 1 ek kart). Sıradakini yalnızca son atılan kart etkiler.</li><li>Deste biterse atılan kartlar karıştırılıp yeni deste olur.</li></ul>'];
 function openModal(title,html){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="rsheet" role="dialog" aria-label="${title}"><h3>${title}</h3><div class="rules">${html}</div><div class="row"><button class="gbtn p" id="mok">Tamam</button></div></div>`;
   const close=()=>{m.hidden=true;m.innerHTML=''};m.querySelector('#mok').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
 /* adım adım, GIF'li kurallar (olmayan oyunlarda eski yazılı kural açılır) */
@@ -3552,7 +3552,7 @@ function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULE
 const WAGONS=[
  {k:'kk',id:'kupe',name:'Malikâne Odası',title:'Katil Kim',meta:'7 oyuncu · 6 bot',desc:'Bir Katil, altı Köylü. Gece Sandığı\'na kart koy, sorguya çek, infaz et.',acc:'kupe',look:2},
  {k:'yr',id:'yr',name:'Harita Odası',title:'Renk Yolu',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir ve sen puan kazanırsın. Son kalan kazanır.',acc:'fut',look:7},
- {k:'rz',id:'yuk',name:'Zincir Odası',title:'Renk Zinciri',meta:'2–6 oyuncu · botlar',desc:'Ortadaki kartın bir rengini taşıyan kartı at. Saf kartlar çekme zinciri kurar. Elini ilk bitiren kazanır.',seg:'seg4',acc:'fut',look:5},
+ {k:'rz',id:'yuk',name:'Pati Odası',title:'Pati',meta:'2–6 oyuncu · botlar',desc:'Ortadaki kartın bir rengini taşıyan kartı at. Saf kartlar çekme zinciri kurar. Elini ilk bitiren kazanır.',seg:'seg4',acc:'fut',look:5},
  {k:'ab',id:'ab',name:'Liman Odası',title:'Amiral Battı',meta:'2 oyuncu · 1 bot',desc:'Gemilerin birer kart. Onları 6×6\'lık alana gizle, kart atarak rakibin donanmasını batır.',acc:'fut',look:6},
  {k:'bl',id:'loko',name:'Oyun Odası',title:'Renk Blöfü',meta:'3–6 oyuncu',desc:'Aktif rengin kare sayısını iddia et, yükselt ya da blöf de.',seg:'seg',acc:'loko',look:1},
  {k:'rd',id:'rd',name:'Strateji Odası',title:'Renk Dörtlüsü',meta:'2 oyuncu · 1 bot',desc:'Kartları sütunlara diz; aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamla.',acc:'fut',look:4},
@@ -3629,7 +3629,7 @@ function trainSVG(){const cols=[CH.turuncu,CH.murdum,CH.yesil,CH.mavi,CH.eflatun
   cols.forEach((c,i)=>{const x=92+i*88;o+=`<g><rect x='${x-8}' y='30' width='10' height='2' fill='#cdb7c4'/><rect x='${x}' y='10' width='80' height='26' rx='3' fill='${c}'/><rect x='${x}' y='10' width='80' height='4' fill='rgba(255,255,255,.22)'/>`;for(let k=0;k<4;k++)o+=`<rect x='${x+8+k*18}' y='17' width='12' height='9' fill='${CH.sari}' opacity='.9'/>`;o+=`<circle cx='${x+16}' cy='40' r='5' fill='#170c15'/><circle cx='${x+64}' cy='40' r='5' fill='#170c15'/></g>`});
   return `<svg viewBox='-6 0 ${92+6*88} 48' xmlns='http://www.w3.org/2000/svg'>${o}</svg>`}
 let vmN=3,blN=4,esN=1,rzN=4,lastMode=null;const CPM={};
-const TITLES={yr:'Renk Yolu',ab:'Amiral Battı',kk:'Katil Kim',ok:'Renk Okeyi',bl:'Renk Blöfü',vm:'Var mı Yok mu',es:'Eşleştirme',rd:'Renk Dörtlüsü',rz:'Renk Zinciri'};
+const TITLES={yr:'Renk Yolu',ab:'Amiral Battı',kk:'Katil Kim',ok:'Renk Okeyi',bl:'Renk Blöfü',vm:'Var mı Yok mu',es:'Eşleştirme',rd:'Renk Dörtlüsü',rz:'Pati'};
 function mkTile(src,rc,cb){const im=new Image();im.onload=()=>{const mg=14,w=im.width-2*mg,h=im.height-2*mg,c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');
   [[0,0,1,1],[1,0,-1,1],[0,1,1,-1],[1,1,-1,-1]].forEach(([i,j,sx,sy])=>{x.save();x.translate(i*w+(sx<0?w:0),j*h+(sy<0?h:0));x.scale(sx,sy);x.drawImage(im,mg,mg,w,h,0,0,w,h);x.restore()});
   if(rc){const d=x.getImageData(0,0,c.width,c.height),a=d.data,[bg,fg]=rc;for(let i=0;i<a.length;i+=4){const l=a[i]/255;a[i]=fg[0]+(bg[0]-fg[0])*l;a[i+1]=fg[1]+(bg[1]-fg[1])*l;a[i+2]=fg[2]+(bg[2]-fg[2])*l}x.putImageData(d,0,0)}
@@ -4588,7 +4588,9 @@ function xpSeriesReset(mode,keep){const s=XPS.ser;if(!keep||!s||s.mode!==mode)XP
 /* ====== CT (Cat Token): yumuşak para, yerel kayıt ======
    CT = taban × sonuç oranı (%80..%160) × rakip oranı (bot %40, insan %100, karışıkta orantılı) × günlük eğri (1-10 maç %100, 11-20 %50, 21+ %20), yuvarlanır.
    Günün ilk galibiyeti (en az bir insan rakip) +30. İlk açılışta 300 CT hediye. "Maç" = XP'deki seri sonu. */
-const CTB={kk:25,ab:22,bl:22,ok:19,yr:19,rd:16,es:12,vm:12,rz:19};
+/* tabanlar maç süresine göre (yaklaşık dakika başı eşit): Pati ~1,5 dk, Blöf ~5 dk */
+const CTB={kk:19,ab:24,bl:26,ok:19,yr:20,rd:18,es:16,vm:22,rz:12};
+const XPW={rz:.6,vm:1.15,bl:1.2,ab:1.1};
 const CTS={bal:0,d:'',n:0,fw:0};
 const ctDay=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 (function(){try{const raw=localStorage.getItem('miu-ct');
@@ -4621,7 +4623,7 @@ function xpGame(mode,o){try{
     if(s.w>=2||s.l>=2||s.g>=5){done=true;won=s.w>s.l}}
   else done=true;
   if(!done){window.LASTGAME.series={g:s.g,w:s.w,l:s.l,pts:s.pts.slice(),total:mode==='ok'?5:mode==='bl'?2:3};xpToast('Seri: '+(mode==='ok'?s.g+'/5 el':mode==='bl'?s.g+'/2 oyun':s.w+' – '+s.l),null);return}
-  const ct=ctAward(mode,won,o.h||1,o.n||2,rk);const base=xpCalc(won,o.h||1,o.n||2,rk),gain=base*XPS.mult;
+  const ct=ctAward(mode,won,o.h||1,o.n||2,rk);const base=Math.round(xpCalc(won,o.h||1,o.n||2,rk)*(XPW[mode]||1)),gain=base*XPS.mult;
   const before=xpInfo().L;XPS.total+=gain;xpSave();const a=xpInfo();
   const _sg=s.g;XPS.ser=null;window.LASTAWARD={won,serie:_sg>1,pts:mode==='ok'?s.pts.slice():null,xp:gain,ct:ct?ct.gain:0,bonus:ct?ct.bonus:0,t:Date.now()};try{STATS.add(mode,won)}catch(e){}xpPaint();xpToast('+'+gain+' XP'+(XPS.mult>1?' (×'+XPS.mult+')':''),a.L>before?a.L:null,ct);
 }catch(e){try{(window.__SE=window.__SE||[]).push('xp:'+e.message)}catch(_){}}}
@@ -4861,7 +4863,7 @@ window.STATS={
  html(t){
   if(t==='stat'){const g=sum('g'),w=sum('w');
    return `<div class="st-top"><div><b>${g}</b>Maç</div><div><b>${w}</b>Galibiyet</div><div><b>%${g?Math.round(100*w/g):0}</b>Kazanma</div></div>`+
-    MD.map(k=>{const x=st.m[k]||{g:0,w:0};return `<div class="st-row"><span>${({kk:'Katil Kim',ab:'Amiral Battı',bl:'Renk Blöfü',yr:'Renk Yolu',rd:'Renk Dörtlüsü',ok:'Renk Okeyi',es:'Eşleştirme',vm:'Var mı Yok mu',rz:'Renk Zinciri'})[k]}</span><em>${x.g} maç · ${x.w} galibiyet</em></div>`}).join('')}
+    MD.map(k=>{const x=st.m[k]||{g:0,w:0};return `<div class="st-row"><span>${({kk:'Katil Kim',ab:'Amiral Battı',bl:'Renk Blöfü',yr:'Renk Yolu',rd:'Renk Dörtlüsü',ok:'Renk Okeyi',es:'Eşleştirme',vm:'Var mı Yok mu',rz:'Pati'})[k]}</span><em>${x.g} maç · ${x.w} galibiyet</em></div>`}).join('')}
   return ACH.map(([id,n,d,ct,need,f])=>{const v=Math.min(need,f()),got=st.got[id],ok=v>=need;
    return `<div class="ac${got?' got':''}"><div>${n}<small>${d} · ${v}/${need}</small><u><i style="width:${100*v/need}%"></i></u></div>${got?'<b>✓</b>':ok?`<button data-ach="${id}">Al +${ct}</button>`:`<em style="font-style:normal;color:#8a5a0c">${ct} CT</em>`}</div>`}).join('')}
 };
