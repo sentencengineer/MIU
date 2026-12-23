@@ -3402,7 +3402,7 @@ const MELOOK=SHOP.myLook();
 let joinCancel=0,reqSeen=new Set(),titleBase=document.title;
 const reqList=()=>{try{return NETL.host&&NETL.tr&&NETL.tr.requests?NETL.tr.requests():[]}catch(e){return[]}};
 var ARKIC='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 6h24a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H17l-9 8v-8H5a3 3 0 0 1-3-3V11a5 5 0 0 1 3-5z" fill="#8f7bc4"/><path d="M22 17h20a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-2v7l-8-7H22a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4z" fill="#ffc24a" stroke="#fff3e2" stroke-width="2.500"/><g fill="#7a4526"><circle cx="25" cy="26.500" r="2.200"/><circle cx="32" cy="26.500" r="2.200"/><circle cx="39" cy="26.500" r="2.200"/></g></svg>';
-function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML=ARKIC+'<span>Sosyal</span>'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
+function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML=ARKIC+'<span>Sosyal</span>'+(window.CXB&&CXB.unread?`<i class="lbn msg">${Math.min(99,CXB.unread)}</i>`:(n>1?`<i class="lbn">${n}</i>`:''))+(window.CXB&&CXB.mic?`<i class="lmic${CXB.muted?' off':''}">🎙</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
 function reqToast(){const el=$('#rqt');if(!el)return;const l=reqList().filter(x=>x.name);
   if(!l.length||lobbyOpen){el.innerHTML='';return}
   el.innerHTML=l.map(q=>`<div class="rqi"><span><b>${esc(cleanName(q.name))}</b> katılmak istiyor</span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></div>`).join('');
@@ -3416,8 +3416,8 @@ function reqChanged(){
   if(!l.length)document.title=titleBase;
   partyBadge();reqToast();partyRender()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reqList().length)document.title=titleBase});
-function lobbyShow(){lobbyOpen=true;$('#lobby').hidden=false;try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}reqToast();partyRender()}
-function lobbyHide(){lobbyOpen=false;$('#lobby').hidden=true;reqToast()}
+function lobbyShow(){lobbyOpen=true;try{CXS.unread=0}catch(e){}$('#lobby').hidden=false;try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}reqToast();partyRender()}
+function lobbyHide(){lobbyOpen=false;$('#lobby').hidden=true;reqToast();try{cxRender()}catch(e){}}
 function crewRender(){
   const el=$('#crew');if(!el)return;const ps=netPlayers(),sp=netSelfPeer();
   const mn=$('#menu');if(mn)mn.classList.toggle('inparty',!!(NETL.tr&&ps.length>=2));
@@ -3448,15 +3448,19 @@ function partyRender(){
   else if(partyMsg==='wait')status='Kurucunun onayı bekleniyor…';
   else if(partyBusy&&!partyMsg)status='Bağlanıyor…';
   else if(partyMsg)status=partyMsg;
-  el.innerHTML=`<div class="lbx"><div class="lbtop"><button class="ibtn txt" id="lback">‹ Menü</button><h2>Sosyal</h2><span></span></div>
-   <div class="lbcat">${mem}</div>${reqHtml}
+  const ig=$('#menu').hidden;el.classList.toggle('ingame',ig);el.classList.toggle('talk',ps.length>=2);
+  const cxh=document.getElementById('cxp'),cxf=cxh&&cxh.contains(document.activeElement);if(cxh)document.body.appendChild(cxh);
+  el.innerHTML=`<div class="lbx"><div class="lbtop"><button class="ibtn txt" id="lback">${ig?'‹ Oyuna dön':'‹ Menü'}</button><h2>Sosyal</h2><span></span></div>
+   <div class="lbcat">${mem}</div>${reqHtml}<div id="cxslot"></div>
+   <div class="lbset">
    <div class="lbcard"><div class="lbl">Adın</div><div class="lrow"><input id="lnm" class="tin" maxlength="12" autocomplete="off" value="${esc(PROFILE.name)}" placeholder="Takma adın"><button class="gbtn p s" id="lsv">Kaydet</button></div><div class="lerr" id="lne"></div></div>
    <div class="lbcard"><div class="lbl">Senin kodun</div><div class="lrow"><b class="bigcode" id="pcd">${PROFILE.name?own:'····'}</b><button class="gbtn n s" id="lcp">Kopyala</button></div>
      <div class="lhint">${PROFILE.name?(inParty&&host?(others.length?'Arkadaşın partinde':'Arkadaşına bu kodu ver'):'Kendi partine dönmek için "Partiden çık"'):''}</div></div>
    <div class="lbcard"><div class="lbl">Başka birinin kodu</div><div class="lrow"><input id="lcd" class="tin code" maxlength="4" autocomplete="off" placeholder="KOD"><button class="gbtn g s" id="ljn">Katıl</button></div><div class="lerr" id="ljerr"></div></div>
    ${(()=>{const fl=friends(),here=new Set(others.map(p=>p.presence.pc));return fl.length?`<div class="lbcard"><div class="lbl">Son oynadıkların</div>${fl.map(f=>`<div class="frow"><b>${esc(cleanName(f.n))}</b><code>${f.c.toUpperCase()}</code>${here.has(f.c)?'<span class="lhint">partide</span>':`<button class="gbtn g s" data-fj="${f.c}">Katıl</button>`}<button class="fx" data-fx="${f.c}" aria-label="Listeden sil">×</button></div>`).join('')}<div class="lerr" id="lferr"></div></div>`:''})()}
    ${inParty&&!host?'<div class="lbcard"><div class="lhint">'+(ps.find(p=>p.presence.h)?'Kurucu: <b>'+esc(cleanName(ps.find(p=>p.presence.h).presence.n))+'</b> · oyunu o başlatır':'')+'</div><button class="gbtn d s" id="lleave">Partiden çık</button></div>':''}
-   ${status?`<div class="lerr big">${esc(status)}</div>`:''}${partyMsg==='wait'?'<button class="gbtn d s" id="lcancel">İptal</button>':''}</div>`;
+   ${status?`<div class="lerr big">${esc(status)}</div>`:''}${partyMsg==='wait'?'<button class="gbtn d s" id="lcancel">İptal</button>':''}</div></div>`;
+  if(cxh){el.querySelector('#cxslot').appendChild(cxh);try{cxRender()}catch(e){}if(cxf){const i=document.getElementById('cxi');i&&i.focus({preventScroll:true})}}
   const nm=el.querySelector('#lnm');if(keep&&keep.f==='lnm'){nm.focus();nm.setSelectionRange(nm.value.length,nm.value.length)}
   el.querySelector('#lback').onclick=lobbyHide;
   el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.accept&&NETL.tr.accept(b.dataset.acc));
@@ -3873,7 +3877,6 @@ body.ingame::before{background:radial-gradient(ellipse 95% 38% at 50% -6%,rgba(2
 .logo{filter:none!important;background:linear-gradient(180deg,rgba(255,255,255,.50) 0,rgba(255,255,255,.28) 22%,rgba(255,255,255,.06) 40%,rgba(255,255,255,0) 52%),radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.30),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(150,40,70,.16) 100%),linear-gradient(100deg,#ffe35a,#ffab38 42%,#ff6a8f 100%)!important}
 /* Lab: sohbet düğmesi sağ altta (başparmak bölgesi), panel yukarı açılır */
 #cxfab{top:auto!important;left:auto!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--cxkb,0px))!important}
-#cxp{top:auto!important;right:8px!important;bottom:calc(64px + env(safe-area-inset-bottom,0px) + var(--cxkb,0px))!important;max-height:min(62vh,calc(100vh - 150px - var(--cxkb,0px)))!important}
 
 /* Lab: Var mı Yok mu odası ve kartı eflatun (menü rengi) */
 [data-w="gozlem"]{--bg:#5a4cc0;--wall:#8d7cdc;--w1:#8d7cdc;--w2:#7b6acb;--felt:#a89aff;--felt2:#6c5cd0;--glow:var(--eflatun);--acc:var(--eflatun);--sky:linear-gradient(#3a2f8a,#b3a6f5 70%,#9bc65a 150%)}
@@ -5166,7 +5169,7 @@ function chatIn(d,m){const peer=m.peer;if(CXS.hide.has(peer))return;
   const x=String(d.x==null?'':d.x).slice(0,200).trim();if(!x)return;
   const p=netPlayers().find(z=>z.peer===peer);cxAdd(p?p.presence.n:'?',x,false,peer)}
 function cxAdd(who,txt,me,peer){CXS.msgs.push({who,txt,me,peer});if(CXS.msgs.length>60)CXS.msgs.shift();
-  if(!CXS.open&&!me){CXS.unread++;try{sfx('tap')}catch(e){}}cxRender()}
+  if(!lobbyOpen&&!me){CXS.unread++;try{sfx('tap')}catch(e){}}cxRender()}
 function cxSys(txt){CXS.msgs.push({who:'',txt,me:false,peer:'',sys:true});if(CXS.msgs.length>60)CXS.msgs.shift();cxRender()}
 /* ---- ses ---- */
 async function vxStart(){if(VX.on)return;const tr=NETL.tr;if(!tr||!tr.peerObj){cxSys('Sesli sohbet bu bağlantıda kullanılamıyor');return}
@@ -5208,7 +5211,7 @@ function vxCalls(){if(!VX.on||!VX.stream)return;const tr=NETL.tr,pc=tr&&tr.peerO
 function vxIncoming(call){const tr=NETL.tr;if(!tr||!tr.peers().some(p=>p.peer===call.peer)){try{call.close()}catch(e){}return}
   try{call.answer()}catch(e){return}
   call.on('stream',s=>vxAttach(call.peer,s));call.on('close',()=>vxDetach(call.peer));call.on('error',()=>vxDetach(call.peer))}
-function vxAttach(peer,stream){vxDetach(peer,true);const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=stream;a.muted=VX.mut.has(peer);a.style.display='none';document.body.appendChild(a);VX.aud.set(peer,a);
+function vxAttach(peer,stream){vxDetach(peer,true);const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=stream;a.muted=VX.deaf||VX.mut.has(peer);a.style.display='none';document.body.appendChild(a);VX.aud.set(peer,a);
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{VX.blocked=true;cxRender()});vxMeter(peer,stream);cxRender()}
 function vxDetach(peer,keepUI){const a=VX.aud.get(peer);if(a){try{a.pause();a.srcObject=null;a.remove()}catch(e){}VX.aud.delete(peer)}
   const m=VX.an.get(peer);if(m){try{m.src.disconnect()}catch(e){}VX.an.delete(peer)}VX.speak.delete(peer);if(!keepUI)cxRender()}
@@ -5219,11 +5222,11 @@ function vxTick(){let ch=false;VX.an.forEach((m,k)=>{m.an.getByteTimeDomainData(
   let sp=mx>6;if(k==='__me'){sp=sp&&VX.on&&!VX.muted;k=cxMe()||'__me'}else if(VX.mut.has(k))sp=false;
   const had=VX.speak.has(k);if(sp&&!had){VX.speak.add(k);ch=true}else if(!sp&&had){VX.speak.delete(k);ch=true}});if(ch)cxRender()}
 function vxMuteSelf(){if(!VX.on)return;VX.muted=!VX.muted;VX.stream.getAudioTracks().forEach(t=>{t.enabled=!VX.muted});cxRender()}
-function vxLeave(){VX.calls.forEach(c=>{try{c.close()}catch(e){}});VX.calls.clear();if(VX.gtm){clearInterval(VX.gtm);VX.gtm=null}if(VX.g){try{VX.g.src.disconnect();VX.g.g.disconnect()}catch(e){}VX.g=null}if(VX.raw){VX.raw.getTracks().forEach(t=>{try{t.stop()}catch(e){}});VX.raw=null}vxAsBack();if(VX.stream){VX.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}VX.stream=null;VX.on=false;VX.muted=false;
+function vxLeave(){VX.calls.forEach(c=>{try{c.close()}catch(e){}});VX.calls.clear();if(VX.gtm){clearInterval(VX.gtm);VX.gtm=null}if(VX.g){try{VX.g.src.disconnect();VX.g.g.disconnect()}catch(e){}VX.g=null}if(VX.raw){VX.raw.getTracks().forEach(t=>{try{t.stop()}catch(e){}});VX.raw=null}vxAsBack();if(VX.stream){VX.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}VX.stream=null;VX.on=false;VX.muted=false;VX.deaf=false;
   const m=VX.an.get('__me');if(m){try{m.src.disconnect()}catch(e){}VX.an.delete('__me')}VX.speak.delete(cxMe());cxRender()}
 function vxStopAll(){vxLeave();[...VX.aud.keys()].forEach(k=>vxDetach(k,true));VX.an.clear();VX.speak.clear();VX.mut.clear();CXS.hide.clear();CXS.msgs=[];CXS.unread=0;CXS.open=false;VX.blocked=false;if(VX.timer){clearInterval(VX.timer);VX.timer=null}cxRender()}
 function vxMemberMute(peer){if(VX.mut.has(peer)){VX.mut.delete(peer);CXS.hide.delete(peer)}else{VX.mut.add(peer);CXS.hide.add(peer);VX.speak.delete(peer)}
-  const a=VX.aud.get(peer);if(a)a.muted=VX.mut.has(peer);cxRender()}
+  const a=VX.aud.get(peer);if(a)a.muted=VX.deaf||VX.mut.has(peer);cxRender()}
 function vxUnblock(){VX.aud.forEach(a=>{try{a.play()}catch(e){}});if(VX.ac&&VX.ac.state==='suspended')VX.ac.resume().catch(()=>{});VX.blocked=false;cxRender()}
 function cxPeers(){vxCalls();
   const here=new Set((NETL.tr?NETL.tr.peers():[]).map(p=>p.peer));
@@ -5263,16 +5266,15 @@ function cxPeers(){vxCalls();
   const fab=document.createElement('button');fab.id='cxfab';fab.hidden=true;fab.setAttribute('aria-label','Parti sohbeti');fab.innerHTML='💬<i></i>';
   const spk=document.createElement('div');spk.id='cxspk';spk.hidden=true;
   const pan=document.createElement('div');pan.id='cxp';pan.hidden=true;
-  pan.innerHTML='<div class="h"><span>Parti sohbeti</span><button id="cxx" aria-label="Kapat">✕</button></div><div class="vb" id="cxvb"></div><div class="mem" id="cxmem"></div><div class="ms" id="cxms"></div><form id="cxf"><input id="cxi" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button>Gönder</button></form>';
+  pan.innerHTML='<div class="vb" id="cxvb"></div><div class="mem" id="cxmem"></div><div class="ms" id="cxms"></div><form id="cxf"><input id="cxi" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button>Gönder</button></form>';
   document.body.append(fab,spk,pan);
-  fab.onclick=()=>{CXS.open=!CXS.open;if(CXS.open)CXS.unread=0;cxRender();if(CXS.open)setTimeout(()=>{const i=cxQ('#cxi');if(i&&!('ontouchstart' in window))i.focus()},50)};
-  cxQ('#cxx').onclick=()=>{CXS.open=false;cxRender()};
+  fab.onclick=()=>lobbyShow();
   cxQ('#cxf').onsubmit=e=>{e.preventDefault();const i=cxQ('#cxi');if(cxSend(i.value))i.value=''};
   pan.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
-    if(a==='mic')vxStart();else if(a==='self')vxMuteSelf();else if(a==='leave')vxLeave();else if(a==='unb')vxUnblock();else if(a==='mm')vxMemberMute(b.dataset.p)});
+    if(a==='mic')vxStart();else if(a==='self')vxMuteSelf();else if(a==='leave')vxLeave();else if(a==='all'){VX.deaf=!VX.deaf;VX.aud.forEach((au,k)=>{au.muted=VX.deaf||VX.mut.has(k)});cxRender()}else if(a==='unb')vxUnblock();else if(a==='mm')vxMemberMute(b.dataset.p)});
   window.cxRender=function(){
     const tr=NETL.tr,ps=tr?netPlayers():[],on=!!tr&&NETL.phase!=='off'&&ps.length>=2;
-    fab.hidden=!on;if(!on){pan.hidden=true;spk.hidden=true;return}
+    fab.hidden=!on;CXS.open=on&&lobbyOpen;window.CXB={unread:on?CXS.unread:0,mic:on&&VX.on,muted:VX.muted};try{partyBadge()}catch(e){}if(!on){pan.hidden=true;spk.hidden=true;return}
     fab.classList.toggle('mic',VX.on);fab.classList.toggle('off',VX.on&&VX.muted);
     const bd=fab.querySelector('i');bd.textContent=CXS.unread?String(Math.min(99,CXS.unread)):'';
     pan.hidden=!CXS.open;
@@ -5282,8 +5284,8 @@ function cxPeers(){vxCalls();
     const hasVoice=!!(tr&&tr.peerObj);
     let vb='';
     if(!hasVoice)vb='<span style="font-size:12px;color:#8a6aa8">Sesli sohbet bu bağlantıda yok</span>';
-    else if(!VX.on)vb='<button data-a="mic">🎤 Mikrofonu aç</button>';
-    else vb=`<button data-a="self" class="${VX.muted?'red':'on'}">${VX.muted?'🔇 Mikrofon kapalı':'🎙 Mikrofon açık'}</button><button data-a="leave">Sesten çık</button>`;
+    else if(!VX.on)vb='<button data-a="mic" class="on">🎤 Sese katıl</button>';
+    else vb=`<button data-a="self" class="${VX.muted?'red':'on'}">${VX.muted?'🔇 Mikrofon kapalı':'🎙 Mikrofon açık'}</button><button data-a="all" class="${VX.deaf?'red':''}">${VX.deaf?'🔇 Herkes susturuldu':'🔈 Herkesi sustur'}</button><button data-a="leave">Sesten çık</button>`;
     if(VX.blocked)vb+='<button data-a="unb" class="on">🔈 Sesi aç</button>';
     cxQ('#cxvb').innerHTML=vb;
     cxQ('#cxmem').innerHTML=ps.map(p=>{const mine=p.peer===me,mu=VX.mut.has(p.peer),sp=VX.speak.has(p.peer);
@@ -5305,12 +5307,18 @@ function cxPeers(){vxCalls();
 body:has(#lobby:not([hidden])) :is(#gift,#xpbar,#labfab){display:none!important}
 .frow{display:flex;align-items:center;gap:8px;margin-top:6px}.frow b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow code{opacity:.65;font:700 12px var(--disp);letter-spacing:.08em}.frow .fx{border:0;background:none;color:inherit;opacity:.55;font:700 18px/1 system-ui;cursor:pointer;padding:4px 6px}
 #setmore{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-body:has(#menu:not([hidden])) #cxfab{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
-body:has(#menu:not([hidden])[data-scr="home"]) #cxfab{top:calc(110px + env(safe-area-inset-top,0px))!important}
-body:has(#menu:not([hidden])) #cxp{top:calc(100px + env(safe-area-inset-top,0px))!important;bottom:auto!important;max-height:min(62vh,calc(100dvh - 190px))}
-body:has(#lobby:not([hidden])) #cxfab{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
-body:has(#lobby:not([hidden])) #cxp{top:auto!important;bottom:70px!important}
 #patit{position:fixed;z-index:200;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));width:max-content;max-width:88vw;text-align:center;background:#3a2350;color:#fff;font:700 13px Fredoka,system-ui,sans-serif;padding:9px 14px;border-radius:14px;pointer-events:none}
+#menu:not([hidden]) ~ #cxfab,body:has(#menu:not([hidden])) #cxfab,body:has(#lobby:not([hidden])) #cxfab{display:none!important}
+#lobby #cxp{position:static;width:100%;max-height:none;margin:10px 0;box-shadow:0 4px 0 rgba(120,60,140,.18);z-index:auto}
+#lobby #cxp[hidden]{display:none!important}
+#lobby #cxp .ms{flex:none;height:clamp(120px,26dvh,240px)}
+#lobby #cxp .vb{justify-content:center}
+#lobby.talk .lbcat{margin-top:14px;min-height:0}#lobby.talk .lbcat .pm.me,#lobby.talk .lbcat .pcat.big{width:104px}#lobby.talk .lbcat .pm,#lobby.talk .lbcat .pcat{width:84px}#lobby.talk .lbcat .pm.me,#lobby.talk .lbcat .pcat.big{width:104px}
+#lobby.ingame{z-index:120}
+#lobby.ingame .lbset,#lobby.ingame .kkb{display:none}
+#lobbyb .lbn.msg{background:#e0443a}
+#lobbyb .lmic{position:absolute;bottom:14px;right:calc(50% + 6px);width:17px;height:17px;border-radius:50%;background:#3cc46a;border:2px solid #fff;font:9px/17px system-ui;font-style:normal;text-align:center}
+#lobbyb .lmic.off{background:#aaa}
 /* partideyken ana ekranda tek kedi yerine parti kedileri */
 #s-home #crew.on{flex:1 1 0;min-height:96px;max-height:330px;width:min(100%,430px);align-content:center;align-items:flex-end;margin:0}
 #menu.inparty #s-home .hscene{display:none}
