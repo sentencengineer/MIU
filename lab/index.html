@@ -4191,10 +4191,13 @@ const OFS=[[-2.2,-.6,1.5,-1.3,1.2,-.4,2.2],[2.2,.6,-1.5,1.3,-1.2,.4,-2.2]];
 function seam(j,vert){const base=j*100/3,pts=[];TT.forEach((t,k)=>{const o=OFS[j-1][k];pts.push(vert?[base+o,t]:[t,base+o])});return pts}
 function flat(j,vert){return vert?(j===0?[[0,0],[0,100]]:[[100,0],[100,100]]):(j===0?[[0,0],[100,0]]:[[0,100],[100,100]])}
 function layoutStrips(){const el=$('#strips');if(!el||!el.children.length)return;const vert=innerWidth>700;
+ /* mod ekranı #nm kenar boşluklarını da kaplar */
+ const R=$('#nm').getBoundingClientRect();if(R.width)$('#s-mode').style.inset=[-R.top,R.right-document.documentElement.clientWidth,R.bottom-innerHeight,-R.left].map(v=>v+'px').join(' ');
  const B=[flat(0,vert),seam(1,vert),seam(2,vert),flat(1,vert)],str=p=>p.map(q=>q[0].toFixed(2)+'% '+q[1].toFixed(2)+'%').join(',');
  $$('#strips .strip').forEach((s,i)=>{const poly=B[i].concat(B[i+1].slice().reverse());s.style.setProperty('--clip','polygon('+str(poly)+')')});
- const sv=$('#seams');if(sv){let h='';[1,2].forEach(j=>{const P=B[j],pt=P.map(q=>q.join(',')).join(' ');
-  h+='<polyline class="gl" pathLength="1" points="'+pt+'"/><polyline class="co" pathLength="1" points="'+pt+'"/>'});sv.innerHTML=h}}
+ const sv=$('#seams');if(sv){let h='';const size=(vert?sv.clientWidth:sv.clientHeight)||(vert?innerWidth:innerHeight);
+  [1,2].forEach(j=>{const at=(cls,px,col)=>'<polyline class="'+cls+'" pathLength="1"'+(col?' style="stroke:'+col+'"':'')+' points="'+B[j].map(q=>(vert?[q[0]+px*100/size,q[1]]:[q[0],q[1]+px*100/size]).join(',')).join(' ')+'"/>';
+   h+=at('sd',13)+at('gl',0)+at('lt',14)+at('dp',6,MODES[j-1].b)+at('co',0)});sv.innerHTML=h}}
 /* özgün çizimler */
 const O='#3a1a2a';
 function fluff(F,B,ear,n){return `<svg class="fl" style="--n:${n}" viewBox="0 0 120 104" aria-hidden="true"><ellipse cx="60" cy="99" rx="42" ry="5" fill="rgba(40,20,70,.28)"/><g stroke="${O}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path class="ear" d="M20 46L16 8L48 28Z" fill="${F}"/><path class="ear" d="M100 46L104 8L72 28Z" fill="${F}"/><path d="M10 76C2 50 20 24 60 24C100 24 118 50 110 76C106 94 84 99 60 99C36 99 14 94 10 76Z" fill="${F}"/><ellipse cx="40" cy="97" rx="12" ry="6.5" fill="${B}"/><ellipse cx="80" cy="97" rx="12" ry="6.5" fill="${B}"/></g><ellipse cx="60" cy="86" rx="24" ry="9" fill="${B}" opacity=".85"/><path d="M22 38L21 19L37 29Z" fill="${ear}"/><path d="M98 38L99 19L83 29Z" fill="${ear}"/><g fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"><path d="M32 58Q39 50 46 58"/><path d="M74 58Q81 50 88 58"/><path d="M60 66Q56 72 51 69M60 66Q64 72 69 69"/></g><path d="M56 62h8l-4 5z" fill="#e0708f"/><ellipse cx="27" cy="68" rx="7" ry="4.5" fill="#ff8fb0" opacity=".65"/><ellipse cx="93" cy="68" rx="7" ry="4.5" fill="#ff8fb0" opacity=".65"/></svg>`}
@@ -4281,9 +4284,9 @@ window.quickPlay=quickPlay;
  hq.onclick=()=>{if(moved)return;const m=HQS[lg()];if(!m.open){shake(hq);toast(m.n+' şimdilik kilitli · yakında');return}quickPlay()};
  window.hqSet=(i,ins)=>setP(i+1,ins);window.hqReset=()=>setP(1,true)})();
 
-const MODES=[{id:'bot',name:'Bot',sub:'Botlara karşı oyna',a:'#ffa6d8',b:'#8d5fd0',glyph:'🐾',open:1},
- {id:'online',name:'Online',sub:'Arkadaşlarınla ve dünyayla',a:'#8fdcff',b:'#3a6fd8',glyph:'🌐'},
- {id:'rank',name:'Rekabetçi',sub:'Sıralamada yüksel',a:'#ffc15a',b:'#e0452f',glyph:'🏆'}];
+const MODES=[{id:'bot',name:'Bot',sub:'Botlara karşı oyna',a:'#3fd0b0',b:'#12806f',glyph:'🐾',open:1},
+ {id:'online',name:'Online',sub:'Arkadaşlarınla ve dünyayla',a:'#8f7bff',b:'#4a34b8',glyph:'🌐'},
+ {id:'rank',name:'Rekabetçi',sub:'Sıralamada yüksel',a:'#ff6b7a',b:'#b81f4a',glyph:'🏆'}];
 function buildStrips(){const el=$('#strips');if(el.dataset.done)return;el.dataset.done=1;
  el.innerHTML=MODES.map((m,i)=>`<div class="strip${m.open?'':' lock'} col" data-id="${m.id}" role="button" tabindex="0" aria-label="${m.name}${m.open?'':' (kilitli)'}" style="--i:${i};--a:${m.a};--b:${m.b}"><div class="sg">${m.glyph}</div><div class="sc"><div class="sart ${m.id}">${ARTS[m.id]()}</div><div class="stx"><b>${m.name}</b><span>${m.sub}</span>${m.open?'':'<i class="slk">'+LOCK+'Yakında</i>'}</div></div></div>`).join('')+'<svg id="seams" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>';
  $$('#strips .strip').forEach(s=>{const act=()=>{const m=MODES.find(x=>x.id===s.dataset.id);if(m.open)go('games');else{shake(s);toast(m.name+' şimdilik kilitli · yakında')}};s.onclick=act;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}});
@@ -4812,6 +4815,23 @@ body:has(#menu:not([hidden])[data-scr="home"]) #gift{display:grid}
 #gcols#gcols .gcol .gt[data-k] .sign{order:2;flex:none!important;width:100%!important;min-height:36px!important;height:36px;margin:0!important;padding:0 1px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1}
 #gcols#gcols .gcol .gt[data-k] .sign b{font:700 clamp(13px,2.1vh,17px)/1.05 var(--disp)!important;color:#3a1a45!important;text-shadow:none!important}
 #gcols#gcols .gcol .gt[data-k="vm"] .sign b{color:#fff!important;text-shadow:0 2px 0 rgba(42,26,69,.55)!important}
+</style>
+<style id="modekart">
+/* mod ekranı: tam sayfa, derinlikli şimşek geçişleri */
+#strips .strip{background:radial-gradient(ellipse 95% 50% at 50% var(--my,50%),color-mix(in srgb,var(--a) 78%,#fff),var(--a) 55%,var(--b))!important}
+#strips .strip:nth-of-type(1){--my:17%}#strips .strip:nth-of-type(2){--my:50%}#strips .strip:nth-of-type(3){--my:83%}
+@media (min-width:701px){#strips .strip{background:radial-gradient(ellipse 30% 80% at var(--mx,50%) 50%,color-mix(in srgb,var(--a) 78%,#fff),var(--a) 55%,var(--b))!important}
+ #strips .strip:nth-of-type(1){--mx:17%}#strips .strip:nth-of-type(2){--mx:50%}#strips .strip:nth-of-type(3){--mx:83%}}
+#strips .strip.lock::before{display:none}
+#strips .strip .sg{opacity:.16}
+#strips .strip .stx b{color:#fff;text-shadow:0 2px 0 rgba(30,10,45,.6),0 5px 0 rgba(30,10,45,.28)}
+#strips .strip:focus-visible .stx b{text-decoration:underline}
+#nm:has(>#s-mode.on){overflow:visible}
+#s-mode #strips,#s-mode .strip{border-radius:0!important}
+#seams .co{stroke-width:7}
+#seams .dp{stroke-width:10}
+#seams .lt{stroke:rgba(255,255,255,.55);stroke-width:5}
+#seams .sd{stroke:rgba(30,10,45,.24);stroke-width:8;filter:blur(3px)}
 </style>
 <script id="ingamejs">
 (()=>{
