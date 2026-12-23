@@ -3387,7 +3387,8 @@ async function partyJoin(code){
 const MELOOK=SHOP.myLook();
 let joinCancel=0,reqSeen=new Set(),titleBase=document.title;
 const reqList=()=>{try{return NETL.host&&NETL.tr&&NETL.tr.requests?NETL.tr.requests():[]}catch(e){return[]}};
-function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML='Lobi'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
+var ARKIC='<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 24c0-6 3-9 8-9s8 3 8 9zM4 4l4 3h6l4-3v8a7 6 0 0 1-14 0z"/><path opacity=".75" d="M20 24c0-4-1-7-3-9 1-1 3-1 5-1 5 0 8 3 8 10zM17 5l3 2h4l4-2v6a5.500 5 0 0 1-9 3z"/></svg>';
+function partyBadge(){const b=$('#lobbyb');if(!b)return;const n=netPlayers().length,q=reqList().filter(x=>x.name).length;b.classList.toggle('dot',!PROFILE.name);b.innerHTML=ARKIC+'<small>Arkadaş</small>'+(n>1?`<i class="lbn">${n}</i>`:'')+(q?`<i class="lbn rq">${q}</i>`:'')}
 function reqToast(){const el=$('#rqt');if(!el)return;const l=reqList().filter(x=>x.name);
   if(!l.length||lobbyOpen){el.innerHTML='';return}
   el.innerHTML=l.map(q=>`<div class="rqi"><span><b>${esc(cleanName(q.name))}</b> katılmak istiyor</span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></div>`).join('');
@@ -3666,7 +3667,7 @@ function enterWagon(mode){const w=WAGONS.find(x=>x.k===mode);lastRoom=w.id;MUSIC
   $('#plq').innerHTML=`<b>${TITLES[mode]}</b>${w.name}`}
 let lastRoom=null;
 function showMenu(){try{CLOUDS.reset()}catch(e){}holdFree();document.querySelectorAll('.espiles.out').forEach(e=>e.remove());if(NETL.phase==='game'){NETL.phase='party';NETL.cur=null;NETL.waiters.forEach(w=>clearInterval(w.timer));NETL.waiters=[]}partyRender();syncHud();document.body.classList.remove("ingame");FIT=1;{const t=$('#table'),s=$('#stage');s.style.transform='';t.style.height=''}MUSIC.play('menu');delete document.documentElement.dataset.w;cancelAll();$('#modal').hidden=true;$('#menu').hidden=false;try{NM.onShow()}catch(e){}setTimeout(fitMenu,30);$('#table').hidden=true;window.scrollTo(0,0)}
-async function launch(mode,opt,keep){window.QUICKON=!!window.QUICKP;window.QUICKP=0;document.querySelectorAll('.espiles.out').forEach(e=>e.remove());
+async function launch(mode,opt,keep){window.QUICKON=!!window.QUICKP;window.QUICKP=0;if(lobbyOpen)lobbyHide();if(mode==='rz'&&NETL.tr&&netPlayers().length>=2)setTimeout(()=>{const t=document.createElement('div');t.id='patit';t.textContent='Pati henüz arkadaşla oynanmıyor, botlarla açıldı';document.body.appendChild(t);setTimeout(()=>t.remove(),3500);},1800);document.querySelectorAll('.espiles.out').forEach(e=>e.remove());
   if(!keep&&(mode==='rd'||mode==='ab'||mode==='yr'||mode==='es'||mode==='vm'||mode==='ok'||mode==='bl'||mode==='kk')&&NETL.phase==='party'&&NETL.host&&netPlayers().length>=2){netStartHost(mode,mode==='es'?(opt||esN):mode==='vm'?(opt||vmN):mode==='bl'?(opt||blN):0);return}
   cancelAll();$('#modal').hidden=true;lastMode=mode;
   try{await CLOUDS.cover()}catch(e){}
@@ -4286,11 +4287,11 @@ window.quickPlay=quickPlay;
  window.hqSet=(i,ins)=>setP(i+1,ins);window.hqReset=()=>setP(1,true)})();
 
 const MODES=[{id:'bot',name:'Bot',sub:'Botlara karşı oyna',a:'#3fd0b0',b:'#12806f',glyph:'🐾',open:1},
- {id:'online',name:'Online',sub:'Arkadaşlarınla ve dünyayla',a:'#8f7bff',b:'#4a34b8',glyph:'🌐'},
+ {id:'online',name:'Online',sub:'Arkadaşlarınla oyna',a:'#8f7bff',b:'#4a34b8',glyph:'🌐',open:1},
  {id:'rank',name:'Rekabetçi',sub:'Sıralamada yüksel',a:'#ff6b7a',b:'#b81f4a',glyph:'🏆'}];
 function buildStrips(){const el=$('#strips');if(el.dataset.done)return;el.dataset.done=1;
  el.innerHTML=MODES.map((m,i)=>`<div class="strip${m.open?'':' lock'} col" data-id="${m.id}" role="button" tabindex="0" aria-label="${m.name}${m.open?'':' (kilitli)'}" style="--i:${i};--a:${m.a};--b:${m.b}"><div class="sg">${m.glyph}</div><div class="sc"><div class="sart ${m.id}">${ARTS[m.id]()}</div><div class="stx"><b>${m.name}</b><span>${m.sub}</span>${m.open?'':'<i class="slk">'+LOCK+'Yakında</i>'}</div></div></div>`).join('')+'<svg id="seams" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>';
- $$('#strips .strip').forEach(s=>{const act=()=>{const m=MODES.find(x=>x.id===s.dataset.id);if(m.open)go('games');else{shake(s);toast(m.name+' şimdilik kilitli · yakında')}};s.onclick=act;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}});
+ $$('#strips .strip').forEach(s=>{const act=()=>{const m=MODES.find(x=>x.id===s.dataset.id);if(m.id==='online')lobbyShow();else if(m.open)go('games');else{shake(s);toast(m.name+' şimdilik kilitli · yakında')}};s.onclick=act;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}});
  layoutStrips()}
 function lightning(){layoutStrips();const vert=innerWidth>700;
  try{$('#nflash').animate([{opacity:0},{opacity:.95,offset:.1},{opacity:.1,offset:.26},{opacity:.8,offset:.38},{opacity:0}],{duration:640})}catch(e){}
@@ -5201,6 +5202,37 @@ function cxPeers(){vxCalls();
 </script>
 <script>/* Lab: klavye açılınca sohbet paneli klavyenin üstünde kalsın */
 (()=>{const vv=window.visualViewport;if(!vv)return;const f=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--cxkb',kb+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
+</script>
+<style id="arkadascss">
+#lobbyb{position:fixed!important;z-index:59!important;left:max(10px,env(safe-area-inset-left,0px))!important;top:calc(58px + env(safe-area-inset-top,0px))!important;width:58px!important;min-width:0!important;height:56px!important;padding:2px 0 3px!important;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:18px!important;border:3px solid #fff!important;background:linear-gradient(180deg,#a99bff,#7a5fe0)!important;color:#fff!important;box-shadow:0 4px 0 #4a34a8,0 8px 12px rgba(70,30,110,.3)!important;cursor:pointer}
+#lobbyb svg{width:28px;height:24px;fill:#fff}
+#lobbyb small{font:700 10px/1 Fredoka,system-ui,sans-serif}
+#lobbyb .lbn{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:#3cc46a;color:#fff;border:2px solid #fff;font:700 11px/19px system-ui;font-style:normal;text-align:center}
+#lobbyb .lbn.rq{background:#e0443a;top:auto;bottom:-7px}
+body:has(#menu:not([hidden])[data-scr="home"]) #lobbyb{display:flex}
+body:has(#lobby:not([hidden])) :is(#lobbyb,#gift,#xpbar){display:none!important}
+body:has(#menu[data-scr="home"]) #labfab{top:calc(172px + env(safe-area-inset-top,0px))!important}
+body:has(#lobby:not([hidden])) #labfab{display:none!important}
+body:has(#menu:not([hidden])) #cxfab{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+body:has(#menu:not([hidden])[data-scr="home"]) #cxfab{top:calc(110px + env(safe-area-inset-top,0px))!important}
+body:has(#menu:not([hidden])) #cxp{top:calc(100px + env(safe-area-inset-top,0px))!important;bottom:auto!important;max-height:min(62vh,calc(100dvh - 190px))}
+body:has(#lobby:not([hidden])) #cxfab{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+body:has(#lobby:not([hidden])) #cxp{top:auto!important;bottom:70px!important}
+#patit{position:fixed;z-index:200;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));width:max-content;max-width:88vw;text-align:center;background:#3a2350;color:#fff;font:700 13px Fredoka,system-ui,sans-serif;padding:9px 14px;border-radius:14px;pointer-events:none}
+/* partideyken ana ekranda tek kedi yerine parti kedileri */
+#s-home #crew.on{flex:1 1 0;min-height:96px;max-height:330px;width:min(100%,430px);align-content:center;align-items:flex-end;margin:0}
+#menu.inparty #s-home .hscene{display:none}
+#menu.inparty #s-home #crew .cm{width:min(128px,calc((100% - 10px*(var(--n) - 1))/var(--n)))!important}
+#menu.inparty #s-home #crew .cm.me{width:min(150px,calc((100% - 10px*(var(--n) - 1))/var(--n)*1.15))!important}
+#menu.inparty #s-home #crew .cn{font-size:14px}
+#s-home #crew .chint{flex:0 0 100%;text-align:center;font:700 13px Fredoka,system-ui,sans-serif;color:#4a2a68;background:rgba(255,253,246,.9);border-radius:12px;padding:5px 10px;margin-top:6px}
+@media (max-height:520px) and (orientation:landscape){#nm #s-home #crew.on{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(104px + env(safe-area-inset-top,0px));width:220px;min-height:0;max-height:none;gap:4px 8px;align-content:flex-start}#menu.inparty #s-home #crew .cm,#menu.inparty #s-home #crew .cm.me{width:92px!important}#menu #s-home #crew .chint{font-size:11px;padding:3px 8px;margin-top:2px}#menu #s-home #crew .cn{font-size:12px}#lobbyb{top:calc(46px + env(safe-area-inset-top,0px))!important;height:48px!important}}
+</style>
+<script id="arkadas">
+/* ====== Arkadaş sistemi: yeni menüdeki girişler ====== */
+(()=>{const b=document.getElementById('lobbyb'),crew=document.getElementById('crew'),hq=document.querySelector('#s-home .hqw');
+  if(b){document.body.appendChild(b);b.setAttribute('aria-label','Arkadaşlarınla oyna');try{partyBadge()}catch(e){}}
+  if(crew&&hq){hq.parentNode.insertBefore(crew,hq);try{crewRender()}catch(e){}}})();
 </script>
 <script id="yrfix">
 /* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
