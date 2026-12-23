@@ -3429,55 +3429,76 @@ function crewRender(){
     return `<div class="cm${me?' me':''}"><div class="cc">${catSVG(L,me?SHOP.myAcc():'')}</div><div class="cn">${hostP&&hostP.peer===p.peer?'<i class="crown">♛</i>':''}${esc(me?PROFILE.name:cleanName(p.presence.n))}</div></div>`}).join('')
    +`<div class="chint">${NETL.host?'♛ Kurucu sensin · oyunu sen başlatırsın':'♛ '+esc(hostP?cleanName(hostP.presence.n):'?')+' kurucu · oyunu o başlatır'}</div>`;
   setTimeout(()=>window.fitMenu&&fitMenu(),20)}
-let kickArm='',kickT=0;
+let kickArm='',kickT=0,lbTab='chat',lbWas=false,lbEdit=false;
+const QUICK=['Selam! 👋','Hazır mısın?','Bir el daha?','İyi oyundu 👏'];
 function partyRender(){
   friendsNote();partyBadge();crewRender();
   if(!lobbyOpen)return;const el=$('#lobby');if(!el)return;
-  const keep=el.querySelector('#lnm')?{v:el.querySelector('#lnm').value,f:document.activeElement&&document.activeElement.id}:null;
+  const val=id=>{const i=el.querySelector(id);return i?i.value:null},kn=val('#lnm'),kc=val('#lcd'),foc=el.contains(document.activeElement)?document.activeElement.id:'',top=el.scrollTop;
   const ps=netPlayers(),sp=netSelfPeer(),host=NETL.host,inParty=!!NETL.tr;
-  const others=ps.filter(p=>p.peer!==sp);
-  const mem=[`<div class="pm me"><div class="pcat big"><div class="catwrap"><div class="catbox">${catSVG(MELOOK,SHOP.myAcc())}</div></div></div><div class="pn">${host||!inParty?'<i class="crown">♛</i>':''}${esc(PROFILE.name||'Sen')}</div></div>`]
-   .concat(others.map((p,i)=>`<div class="pm"><div class="pcat"><div class="catwrap"><div class="catbox">${catSVG(LOOKS[i%LOOKS.length],'')}</div></div></div><div class="pn">${p.presence.h?'<i class="crown">♛</i>':''}${esc(cleanName(p.presence.n))}</div>${host&&NETL.tr&&NETL.tr.kick&&!p.presence.h?`<button class="kkb${kickArm===p.peer?' arm':''}" data-kick="${esc(p.peer)}">${kickArm===p.peer?'Emin misin?':'Çıkar'}</button>`:''}</div>`)).join('');
-  const own=ownCode().toUpperCase();
-  const rq=reqList();
-  const reqHtml=rq.length?`<div class="lbcard rqc"><div class="lbl">Katılmak isteyenler</div>${rq.map(q=>`<div class="rqr"><b>${q.name?esc(cleanName(q.name)):'Biri'}</b><span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></span></div>`).join('')}</div>`:'';
+  const others=ps.filter(p=>p.peer!==sp),talk=inParty&&ps.length>=2,ig=$('#menu').hidden,named=!!PROFILE.name;
+  if(talk&&!lbWas)lbTab='chat';lbWas=talk;
+  const tab=ig?'chat':(talk?lbTab:'inv');
+  el.classList.toggle('ingame',ig);el.classList.toggle('talk',talk);el.dataset.tab=tab;
+  const cxh=document.getElementById('cxp'),cxf=cxh&&cxh.contains(document.activeElement);if(cxh)document.body.appendChild(cxh);
+  /* parti sahnesi: kediler; boş yerler davet düğmesi */
+  const me=`<div class="pm me" data-p="${esc(sp)}"><div class="pcat big"><div class="catwrap"><div class="catbox">${catSVG(MELOOK,SHOP.myAcc())}</div></div></div><button class="pn" id="lnedit" title="Adını değiştir">${talk&&host?'<i class="crown">♛</i>':''}${esc(PROFILE.name||'Sen')} <i class="pen">✎</i></button></div>`;
+  const oth=others.map((p,i)=>`<div class="pm" data-p="${esc(p.peer)}"><div class="pcat"><div class="catwrap"><div class="catbox">${catSVG(LOOKS[i%LOOKS.length],'')}</div></div></div><div class="pn">${p.presence.h?'<i class="crown">♛</i>':''}${esc(cleanName(p.presence.n))}</div><div class="pmb"><button class="mmb" data-mm="${esc(p.peer)}" aria-label="Sessize al">🔊</button>${host&&NETL.tr&&NETL.tr.kick&&!p.presence.h&&!ig?`<button class="kkb${kickArm===p.peer?' arm':''}" data-kick="${esc(p.peer)}" aria-label="Partiden çıkar">${kickArm===p.peer?'Çıkar?':'✕'}</button>`:''}</div></div>`).join('');
+  const free=ig?0:Math.max(0,(talk?3:2)-others.length-(talk?0:0));
+  const slots=named&&!ig?Array.from({length:others.length?Math.min(1,free):2},()=>'<button class="slot" data-slot="1"><i>+</i><span>Davet et</span></button>').join(''):'';
+  const own=ownCode().toUpperCase(),rq=reqList();
+  const reqHtml=rq.length?`<div class="lbcard rqc">${rq.map(q=>`<div class="rqr"><span><b>${q.name?esc(cleanName(q.name)):'Biri'}</b> katılmak istiyor</span><span><button class="gbtn g s" data-acc="${esc(q.id)}">Kabul</button><button class="gbtn d s" data-rej="${esc(q.id)}">Reddet</button></span></div>`).join('')}</div>`:'';
   let status='';
-  if(!PROFILE.name)status='Online oynamak için önce adını yaz';
+  if(!named)status='Arkadaşlarınla oynamak için önce adını yaz';
   else if(partyMsg==='off')status='Online oyun için Claude hesabınla giriş yapıp açman gerekiyor';
   else if(partyMsg==='err')status='Bağlanılamadı';
   else if(partyMsg==='wait')status='Kurucunun onayı bekleniyor…';
   else if(partyBusy&&!partyMsg)status='Bağlanıyor…';
   else if(partyMsg)status=partyMsg;
-  const ig=$('#menu').hidden;el.classList.toggle('ingame',ig);el.classList.toggle('talk',ps.length>=2);
-  const cxh=document.getElementById('cxp'),cxf=cxh&&cxh.contains(document.activeElement);if(cxh)document.body.appendChild(cxh);
+  const hp=ps.find(p=>p.presence.h);
+  const fl=friends(),here=new Set(others.map(p=>p.presence.pc));
+  const hue=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;
   el.innerHTML=`<div class="lbx"><div class="lbtop"><button class="ibtn txt" id="lback">${ig?'‹ Oyuna dön':'‹ Menü'}</button><h2>Sosyal</h2><span></span></div>
-   <div class="lbcat">${mem}</div>${reqHtml}<div id="cxslot"></div>
-   <div class="lbset">
-   <div class="lbcard"><div class="lbl">Adın</div><div class="lrow"><input id="lnm" class="tin" maxlength="12" autocomplete="off" value="${esc(PROFILE.name)}" placeholder="Takma adın"><button class="gbtn p s" id="lsv">Kaydet</button></div><div class="lerr" id="lne"></div></div>
-   <div class="lbcard"><div class="lbl">Senin kodun</div><div class="lrow"><b class="bigcode" id="pcd">${PROFILE.name?own:'····'}</b><button class="gbtn n s" id="lcp">Kopyala</button></div>
-     <div class="lhint">${PROFILE.name?(inParty&&host?(others.length?'Arkadaşın partinde':'Arkadaşına bu kodu ver'):'Kendi partine dönmek için "Partiden çık"'):''}</div></div>
-   <div class="lbcard"><div class="lbl">Başka birinin kodu</div><div class="lrow"><input id="lcd" class="tin code" maxlength="4" autocomplete="off" placeholder="KOD"><button class="gbtn g s" id="ljn">Katıl</button></div><div class="lerr" id="ljerr"></div></div>
-   ${(()=>{const fl=friends(),here=new Set(others.map(p=>p.presence.pc));return fl.length?`<div class="lbcard"><div class="lbl">Son oynadıkların</div>${fl.map(f=>`<div class="frow"><b>${esc(cleanName(f.n))}</b><code>${f.c.toUpperCase()}</code>${here.has(f.c)?'<span class="lhint">partide</span>':`<button class="gbtn g s" data-fj="${f.c}">Katıl</button>`}<button class="fx" data-fx="${f.c}" aria-label="Listeden sil">×</button></div>`).join('')}<div class="lerr" id="lferr"></div></div>`:''})()}
-   ${inParty&&!host?'<div class="lbcard"><div class="lhint">'+(ps.find(p=>p.presence.h)?'Kurucu: <b>'+esc(cleanName(ps.find(p=>p.presence.h).presence.n))+'</b> · oyunu o başlatır':'')+'</div><button class="gbtn d s" id="lleave">Partiden çık</button></div>':''}
-   ${status?`<div class="lerr big">${esc(status)}</div>`:''}${partyMsg==='wait'?'<button class="gbtn d s" id="lcancel">İptal</button>':''}</div></div>`;
-  if(cxh){el.querySelector('#cxslot').appendChild(cxh);try{cxRender()}catch(e){}if(cxf){const i=document.getElementById('cxi');i&&i.focus({preventScroll:true})}}
-  const nm=el.querySelector('#lnm');if(keep&&keep.f==='lnm'){nm.focus();nm.setSelectionRange(nm.value.length,nm.value.length)}
-  el.querySelector('#lback').onclick=lobbyHide;
-  el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.accept&&NETL.tr.accept(b.dataset.acc));
-  el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>NETL.tr&&NETL.tr.reject&&NETL.tr.reject(b.dataset.rej));
-  const lcn=el.querySelector('#lcancel');if(lcn)lcn.onclick=()=>{joinCancel=1};
-  el.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;clearTimeout(kickT);if(kickArm===id){kickArm='';if(NETL.tr&&NETL.tr.kick)NETL.tr.kick(id);partyRender()}else{kickArm=id;kickT=setTimeout(()=>{kickArm='';partyRender()},3000);partyRender()}});
-  const sv=()=>{const er=nameErr(nm.value);if(er){el.querySelector('#lne').textContent=er;return}setMyName(nm.value);if(NETL.tr)NETL.tr.presence({n:PROFILE.name});el.querySelector('#lne').textContent='';if(!NETL.tr)partyAuto();else partyRender()};
-  el.querySelector('#lsv').onclick=sv;nm.onkeydown=e=>{if(e.key==='Enter')sv()};
-  el.querySelector('#lcp').onclick=async()=>{try{await navigator.clipboard.writeText(own);el.querySelector('#lcp').textContent='Kopyalandı'}catch(e){el.querySelector('#lcp').textContent=own}};
-  const cd=el.querySelector('#lcd'),je=el.querySelector('#ljerr');
-  const go=async()=>{if(!PROFILE.name){je.textContent='Önce adını yaz';return}const b=el.querySelector('#ljn');b.disabled=true;const er=await partyJoin(cd.value);if(er){partyRender();const j=$('#ljerr');if(j)j.textContent=er}};
-  el.querySelector('#ljn').onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()};
-  el.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{friendsSave(friends().filter(f=>f.c!==b.dataset.fx));partyRender()});
-  el.querySelectorAll('[data-fj]').forEach(b=>b.onclick=async()=>{const fe=el.querySelector('#lferr');if(!PROFILE.name){fe.textContent='Önce adını yaz';return}
+   ${reqHtml}<div class="lbcat">${me}${oth}${slots}</div>
+   ${talk&&!ig?`<div class="lsub">${host?'Kurucu sensin · oyunu sen başlatırsın':esc(hp?cleanName(hp.presence.n):'?')+' kurucu · oyunu o başlatır'}${!host?' <button id="lleave" class="llink">Partiden çık</button>':''}</div>`:''}
+   ${lbEdit||!named?`<div class="lbcard"><div class="lrow"><input id="lnm" class="tin" maxlength="12" autocomplete="off" value="${esc(PROFILE.name)}" placeholder="Takma adın"><button class="gbtn p s" id="lsv">Kaydet</button></div><div class="lerr" id="lne"></div></div>`:''}
+   ${status?`<div class="lstat">${esc(status)}${partyMsg==='wait'?' <button class="llink" id="lcancel">İptal</button>':''}</div>`:''}
+   ${talk&&!ig?`<div class="ltabs"><button data-tab="chat" class="${tab==='chat'?'on':''}">Sohbet</button><button data-tab="inv" class="${tab==='inv'?'on':''}">Davet</button></div>`:''}
+   <div id="cxslot"${tab==='chat'?'':' hidden'}></div>
+   <div class="linv"${tab==='inv'&&named?'':' hidden'}>
+     <div class="lbcard"><div class="lbl">Senin kodun</div><div class="lcode"><b class="bigcode" id="pcd">${named?own:'····'}</b><button class="gbtn n s" id="lcp">Kopyala</button><button class="gbtn p s" id="lsh">Paylaş</button></div>
+       <div class="lsep"><span>ya da arkadaşının koduyla katıl</span></div>
+       <div class="lrow"><input id="lcd" class="tin code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KOD"><button class="gbtn g s" id="ljn">Katıl</button></div><div class="lerr" id="ljerr"></div></div>
+     <div class="lbcard"><div class="lbl">Son oynadıkların</div>${fl.length?fl.map(f=>`<div class="frow"><i class="fav" style="background:hsl(${hue(f.n)} 70% 62%)">${esc(cleanName(f.n).charAt(0).toLocaleUpperCase('tr'))}</i><b>${esc(cleanName(f.n))}</b>${here.has(f.c)?'<span class="fin">partide</span>':`<button class="gbtn g s" data-fj="${f.c}">Katıl</button>`}<button class="fx" data-fx="${f.c}" aria-label="Listeden sil">×</button></div>`).join(''):'<div class="lempty">Birlikte oynadığın kişiler burada görünür.</div>'}<div class="lerr" id="lferr"></div></div>
+   </div></div>`;
+  const nm=el.querySelector('#lnm'),cd=el.querySelector('#lcd');
+  if(nm&&kn!==null)nm.value=kn;if(cd&&kc!==null)cd.value=kc;
+  if(cxh){el.querySelector('#cxslot').appendChild(cxh);try{cxRender()}catch(e){}}
+  if(foc){const i=document.getElementById(foc);i&&el.contains(i)&&i.focus({preventScroll:true})}else if(cxf){const i=document.getElementById('cxi');i&&i.focus({preventScroll:true})}
+  el.scrollTop=top;
+  const q=x=>el.querySelector(x),all=(x,f)=>el.querySelectorAll(x).forEach(f);
+  q('#lback').onclick=lobbyHide;
+  all('[data-acc]',b=>b.onclick=()=>NETL.tr&&NETL.tr.accept&&NETL.tr.accept(b.dataset.acc));
+  all('[data-rej]',b=>b.onclick=()=>NETL.tr&&NETL.tr.reject&&NETL.tr.reject(b.dataset.rej));
+  all('[data-mm]',b=>b.onclick=()=>{try{vxMemberMute(b.dataset.mm)}catch(e){}});
+  all('[data-tab]',b=>{if(b.tagName==='BUTTON')b.onclick=()=>{lbTab=b.dataset.tab;partyRender()}});
+  all('[data-slot]',b=>b.onclick=()=>{lbTab='inv';partyRender();const c=$('#lobby .linv');c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  const lcn=q('#lcancel');if(lcn)lcn.onclick=()=>{joinCancel=1};
+  all('[data-kick]',b=>b.onclick=()=>{const id=b.dataset.kick;clearTimeout(kickT);if(kickArm===id){kickArm='';if(NETL.tr&&NETL.tr.kick)NETL.tr.kick(id);partyRender()}else{kickArm=id;kickT=setTimeout(()=>{kickArm='';partyRender()},3000);partyRender()}});
+  const ed=q('#lnedit');if(ed)ed.onclick=()=>{if(ig)return;lbEdit=!lbEdit;partyRender();const i=$('#lnm');i&&i.focus()};
+  if(nm){const sv=()=>{const er=nameErr(nm.value);if(er){q('#lne').textContent=er;return}setMyName(nm.value);lbEdit=false;if(NETL.tr)NETL.tr.presence({n:PROFILE.name});if(!NETL.tr)partyAuto();partyRender()};
+    q('#lsv').onclick=sv;nm.onkeydown=e=>{if(e.key==='Enter')sv()}}
+  const copy=async b=>{try{await navigator.clipboard.writeText(own);b.textContent='Kopyalandı'}catch(e){b.textContent=own}};
+  q('#lcp').onclick=()=>copy(q('#lcp'));
+  q('#lsh').onclick=async()=>{const url=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?' '+location.origin:'';
+    try{if(!navigator.share)throw 0;await navigator.share({text:'MIU oynayalım! Kodum: '+own+url})}catch(e){if(e&&e.name==='AbortError')return;copy(q('#lsh'))}};
+  const je=q('#ljerr'),go=async()=>{if(!PROFILE.name){je.textContent='Önce adını yaz';return}q('#ljn').disabled=true;const er=await partyJoin(cd.value);if(er){partyRender();const j=$('#ljerr');if(j)j.textContent=er}};
+  q('#ljn').onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()};
+  all('[data-fx]',b=>b.onclick=()=>{friendsSave(friends().filter(f=>f.c!==b.dataset.fx));partyRender()});
+  all('[data-fj]',b=>b.onclick=async()=>{const fe=q('#lferr');if(!PROFILE.name){fe.textContent='Önce adını yaz';return}
     const f=friends().find(x=>x.c===b.dataset.fj);if(!f)return;b.disabled=true;b.textContent='…';const er=await partyJoin(f.c);
     if(er){partyRender();const x=$('#lferr');if(x)x.textContent=er==='Zaten bu partidesin'?er:cleanName(f.n)+' şu an çevrimiçi görünmüyor'}});
-  const lv=el.querySelector('#lleave');if(lv)lv.onclick=()=>partyFallback('')}
+  const lv=q('#lleave');if(lv)lv.onclick=()=>partyFallback('')}
 function initOnline(){
   NETL.gone=why=>{showMenu();partyFallback(NETL.kicked?'Kurucu seni partiden çıkardı, kendi partine döndün':'Kurucu oyundan ayrıldı, kendi partine döndün')};
   const b=$('#lobbyb');if(b)b.onclick=lobbyShow;
@@ -5266,8 +5287,9 @@ function cxPeers(){vxCalls();
   const fab=document.createElement('button');fab.id='cxfab';fab.hidden=true;fab.setAttribute('aria-label','Parti sohbeti');fab.innerHTML='💬<i></i>';
   const spk=document.createElement('div');spk.id='cxspk';spk.hidden=true;
   const pan=document.createElement('div');pan.id='cxp';pan.hidden=true;
-  pan.innerHTML='<div class="vb" id="cxvb"></div><div class="mem" id="cxmem"></div><div class="ms" id="cxms"></div><form id="cxf"><input id="cxi" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button>Gönder</button></form>';
+  pan.innerHTML='<div class="vb" id="cxvb"></div><div class="mem" id="cxmem"></div><div class="ms" id="cxms"></div><div class="qk" id="cxq"></div><form id="cxf"><input id="cxi" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button>Gönder</button></form>';
   document.body.append(fab,spk,pan);
+  const qk=pan.querySelector('#cxq');QUICK.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>cxSend(t);qk.appendChild(b)});
   fab.onclick=()=>lobbyShow();
   cxQ('#cxf').onsubmit=e=>{e.preventDefault();const i=cxQ('#cxi');if(cxSend(i.value))i.value=''};
   pan.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
@@ -5280,6 +5302,7 @@ function cxPeers(){vxCalls();
     pan.hidden=!CXS.open;
     const me=cxMe(),names=[...VX.speak].map(k=>{const p=ps.find(z=>z.peer===k);return p?p.presence.n:''}).filter(Boolean);
     spk.hidden=!names.length;if(names.length)spk.textContent='🎙 '+names.join(', ');
+    document.querySelectorAll('#lobby .pm[data-p]').forEach(m=>{const k=m.dataset.p,mu=!!(VX.mut.has(k)||VX.deaf),b=m.querySelector('.mmb');m.classList.toggle('spk',VX.speak.has(k));if(b){b.textContent=mu?'🔇':'🔊';b.classList.toggle('off',mu);b.setAttribute('aria-label',mu?'Sesini aç':'Sessize al')}});
     if(!CXS.open)return;
     const hasVoice=!!(tr&&tr.peerObj);
     let vb='';
@@ -5291,7 +5314,7 @@ function cxPeers(){vxCalls();
     cxQ('#cxmem').innerHTML=ps.map(p=>{const mine=p.peer===me,mu=VX.mut.has(p.peer),sp=VX.speak.has(p.peer);
       return`<div><span class="dot${sp?' sp':''}"></span><b>${cxEsc(p.presence.n)}${mine?' (sen)':''}</b>${mine?'':`<button data-a="mm" data-p="${cxEsc(p.peer)}" title="${mu?'Sesini aç':'Sessize al'}">${mu?'🔇':'🔊'}</button>`}</div>`}).join('');
     const ms=cxQ('#cxms'),atEnd=ms.scrollTop+ms.clientHeight>=ms.scrollHeight-30;
-    ms.innerHTML='';CXS.msgs.forEach(m=>{const d=document.createElement('div');if(m.sys){d.className='sys';d.textContent=m.txt}else{if(m.me)d.className='me';const s=document.createElement('small');s.textContent=m.me?'Sen':m.who;d.appendChild(s);d.appendChild(document.createTextNode(m.txt))}ms.appendChild(d)});
+    ms.innerHTML=CXS.msgs.length?'':'<div class="sys">Henüz mesaj yok. İlk selamı sen ver.</div>';CXS.msgs.forEach(m=>{const d=document.createElement('div');if(m.sys){d.className='sys';d.textContent=m.txt}else{if(m.me)d.className='me';const s=document.createElement('small');s.textContent=m.me?'Sen':m.who;d.appendChild(s);d.appendChild(document.createTextNode(m.txt))}ms.appendChild(d)});
     if(atEnd||true)ms.scrollTop=ms.scrollHeight}
 })();
 
@@ -5305,20 +5328,67 @@ function cxPeers(){vxCalls();
 #lobbyb .lbn.rq{background:#e0443a;left:auto;right:calc(50% + 10px)}
 #lobbyb.dot::after{content:"";position:absolute;top:2px;left:calc(50% + 12px);width:11px;height:11px;border-radius:50%;background:#e0443a;border:2px solid #fff}
 body:has(#lobby:not([hidden])) :is(#gift,#xpbar,#labfab){display:none!important}
-.frow{display:flex;align-items:center;gap:8px;margin-top:6px}.frow b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow code{opacity:.65;font:700 12px var(--disp);letter-spacing:.08em}.frow .fx{border:0;background:none;color:inherit;opacity:.55;font:700 18px/1 system-ui;cursor:pointer;padding:4px 6px}
 #setmore{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 #patit{position:fixed;z-index:200;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));width:max-content;max-width:88vw;text-align:center;background:#3a2350;color:#fff;font:700 13px Fredoka,system-ui,sans-serif;padding:9px 14px;border-radius:14px;pointer-events:none}
 #menu:not([hidden]) ~ #cxfab,body:has(#menu:not([hidden])) #cxfab,body:has(#lobby:not([hidden])) #cxfab{display:none!important}
-#lobby #cxp{position:static;width:100%;max-height:none;margin:10px 0;box-shadow:0 4px 0 rgba(120,60,140,.18);z-index:auto}
-#lobby #cxp[hidden]{display:none!important}
-#lobby #cxp .ms{flex:none;height:clamp(120px,26dvh,240px)}
-#lobby #cxp .vb{justify-content:center}
-#lobby.talk .lbcat{margin-top:14px;min-height:0}#lobby.talk .lbcat .pm.me,#lobby.talk .lbcat .pcat.big{width:104px}#lobby.talk .lbcat .pm,#lobby.talk .lbcat .pcat{width:84px}#lobby.talk .lbcat .pm.me,#lobby.talk .lbcat .pcat.big{width:104px}
 #lobby.ingame{z-index:120}
-#lobby.ingame .lbset,#lobby.ingame .kkb{display:none}
 #lobbyb .lbn.msg{background:#e0443a}
 #lobbyb .lmic{position:absolute;bottom:14px;right:calc(50% + 6px);width:17px;height:17px;border-radius:50%;background:#3cc46a;border:2px solid #fff;font:9px/17px system-ui;font-style:normal;text-align:center}
 #lobbyb .lmic.off{background:#aaa}
+/* Sosyal sayfası */
+#lobby .lbx{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#lobby [hidden]{display:none!important}
+#lobby .lbcard{margin:8px 0 0}
+#lobby .lbcat{margin:12px 0 4px;min-height:0;gap:10px;align-items:flex-start;flex-wrap:wrap}
+#lobby .lbcat .pm,#lobby .lbcat .pm.me{width:min(104px,calc((100vw - 68px)/4));display:flex;flex-direction:column;align-items:center}
+#lobby .lbcat .pcat,#lobby .lbcat .pcat.big{width:100%}
+#lobby .lbcat .pn,#lobby .lbcat .pm.me .pn{max-width:100%;box-sizing:border-box;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lobby button.pn{cursor:pointer;font-family:inherit;font-weight:700;border-radius:999px;padding:2px 10px}
+#lobby .pen{font-style:normal;opacity:.55;font-size:11px}
+#lobby .pm.spk .pn{box-shadow:0 0 0 3px #3cc46a}
+#lobby .pmb{display:flex;gap:3px;margin-top:4px;justify-content:center}
+#lobby .mmb{border:0;border-radius:10px;padding:2px 8px;background:#fff;box-shadow:0 2px 0 #b8a4e8;cursor:pointer}
+#lobby .mmb.off{background:#ffd9d4}
+#lobby .pmb .kkb{margin:0;padding:2px 8px;border-radius:10px;font-size:12px}
+#lobby .mmb{padding:2px 6px}
+#lobby .slot{width:min(84px,20vw);aspect-ratio:1;align-self:center;border:3px dashed rgba(122,45,87,.35);border-radius:22px;background:rgba(255,255,255,.4);color:#7a2d57;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:700 11px var(--body)}
+#lobby .slot i{font:700 26px/1 var(--disp);font-style:normal}
+#lobby .lsub,#lobby .lstat{text-align:center;font:600 13px var(--body);margin:4px 0}
+#lobby .lstat{font-weight:700;color:#b3261e}
+#lobby .llink{border:0;background:none;text-decoration:underline;color:#a02a1e;font:700 13px var(--body);cursor:pointer;padding:2px 4px}
+#lobby .rqr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lobby .ltabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:6px;border-radius:16px;background:rgba(255,255,255,.55)}
+#lobby .ltabs button{border:0;border-radius:12px;background:none;padding:8px;font:700 15px var(--disp);color:#7a2d57;cursor:pointer}
+#lobby .ltabs button.on{background:#fff;box-shadow:0 3px 0 rgba(120,60,140,.2)}
+#lobby #cxslot{flex:1 1 0;min-height:270px;display:flex;flex-direction:column;margin-top:8px}
+#lobby:not(.talk) #cxslot{display:none}
+#lobby #cxp{position:static;width:100%;max-height:none;flex:1 1 0;min-height:0;margin:0;z-index:auto;box-shadow:0 4px 0 rgba(120,60,140,.18)}
+#lobby #cxmem{display:none}
+#lobby #cxp .vb{justify-content:center;flex-wrap:nowrap;padding:8px}
+#lobby #cxp .vb button{font-size:12px;padding:8px 9px;white-space:nowrap}
+#lobby #cxp .ms{flex:1 1 0;min-height:60px}
+#lobby #cxp .qk{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;flex:none;scrollbar-width:none}
+#lobby #cxp .qk button{flex:none;border:2px solid #e4d6ff;border-radius:999px;background:#fff;color:#5a2f9a;font:700 12px var(--body);padding:5px 10px;cursor:pointer}
+#lobby #cxp form{border-top:0}
+#lobby .lcode{display:flex;gap:8px;align-items:center;margin-top:4px}
+#lobby .lcode .bigcode{font-size:28px;letter-spacing:.2em;min-width:0}
+#lobby .lsep{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font:600 12px var(--body);opacity:.7;white-space:nowrap}
+#lobby .lsep::before,#lobby .lsep::after{content:"";flex:1;height:2px;background:rgba(122,45,87,.2);border-radius:2px}
+#lobby .frow{display:flex;align-items:center;gap:10px;margin-top:8px}
+#lobby .frow b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby .fav{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 16px var(--disp);font-style:normal;border:2px solid #fff}
+#lobby .fin{font:700 12px var(--body);color:#2c8a4a}
+#lobby .fx{border:0;background:none;color:inherit;opacity:.5;font:700 20px/1 system-ui;cursor:pointer;padding:4px 6px}
+#lobby .lempty{font:600 13px var(--body);opacity:.7;margin-top:6px}
+@media (max-height:520px) and (orientation:landscape){
+ #lobby .lbx{display:grid;max-width:820px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:14px;height:100%;min-height:0;padding:8px 14px}
+ #lobby .lbx>*{grid-column:1;min-width:0}
+ #lobby .lbx>.lbtop{grid-column:1/-1}
+ #lobby .lbx>.ltabs{grid-column:2;grid-row:2/-1;align-self:start;margin-top:6px}
+ #lobby .lbx>#cxslot,#lobby .lbx>.linv{grid-column:2;grid-row:2/-1;min-height:0;overflow:auto;margin-top:6px}
+ #lobby.talk:not(.ingame) .lbx>#cxslot,#lobby.talk:not(.ingame) .lbx>.linv{margin-top:56px}
+ #lobby #cxp .vb{padding:4px}#lobby #cxp .vb button{padding:5px 8px}#lobby #cxp .qk{padding:3px 8px 0}#lobby #cxp form{padding:5px 8px}
+}
 /* partideyken ana ekranda tek kedi yerine parti kedileri */
 #s-home #crew.on{flex:1 1 0;min-height:96px;max-height:330px;width:min(100%,430px);align-content:center;align-items:flex-end;margin:0}
 #menu.inparty #s-home .hscene{display:none}
