@@ -4782,6 +4782,37 @@ body:has(#menu:not([hidden])[data-scr="home"]) #gift{display:grid}
 #gcols .gcol .gt[data-k] .gb{background:var(--cp,#e9dcf5) 50% 0/96px auto repeat!important}
 #gcols .gcol .gt[data-k] .gb::after{display:none!important}
 </style>
+<style id="kutu">
+/* oyun seçimi: parlak buton kutular + sütun zeminli başlıklar */
+#gcols#gcols{flex:1 1 0!important;min-height:0!important;margin:0!important;width:min(100%,720px)!important;gap:10px!important;padding:12px 7px 12px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;align-content:stretch!important;max-height:740px}
+#gcols#gcols .gcol{display:flex!important;flex-direction:column!important;gap:11px!important;min-height:0;position:relative;isolation:isolate;--k:#8a3fa6}
+#gcols#gcols .gcol:nth-of-type(2){--k:#16857c}
+#gcols#gcols .gcol:nth-of-type(3){--k:#c8620f}
+#gcols#gcols .gcol::before{content:"";position:absolute;z-index:-1;left:-5px;right:-5px;top:-2px;bottom:-9px;border-radius:18px;background:color-mix(in srgb,var(--k) 22%,rgba(255,255,255,.88))}
+#gcols#gcols .gh{flex:none!important;height:44px!important;margin:0!important;padding:2px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important;color:var(--k)!important;font:700 clamp(12px,1.75vh,14px)/1.12 var(--disp)!important}
+#gcols#gcols .gcol .gt[data-k]{flex:1 1 0!important;min-height:0;margin:0!important;--nv:0px;filter:none!important;display:flex!important;flex-direction:column;color:#3a1a45;--c:#e9dcf5;transform:none}
+#gcols#gcols .gcol .gt[data-k="kk"]{--c:#ffafd4}
+#gcols#gcols .gcol .gt[data-k="bl"]{--c:#c69dff}
+#gcols#gcols .gcol .gt[data-k="vm"]{--c:#91526c}
+#gcols#gcols .gcol .gt[data-k="yr"]{--c:#97e8de}
+#gcols#gcols .gcol .gt[data-k="ab"]{--c:#9adbff}
+#gcols#gcols .gcol .gt[data-k="rd"]{--c:#d3ffa7}
+#gcols#gcols .gcol .gt[data-k="rz"]{--c:#fdecb7}
+#gcols#gcols .gcol .gt[data-k="ok"]{--c:#fbaea1}
+#gcols#gcols .gcol .gt[data-k="es"]{--c:#d3ffa7}
+#gcols#gcols .gcol .gt[data-k] .gb{flex:1 1 0!important;min-height:0;clip-path:none!important;background:var(--c)!important;border:3px solid #fff!important;border-radius:16px!important;padding:6px 3px 9px!important;gap:2px!important;justify-content:flex-end!important;overflow:hidden;position:relative;
+  box-shadow:0 6px 0 color-mix(in srgb,var(--c) 58%,#3a1440),0 10px 9px rgba(42,26,69,.3),inset 0 -6px 0 color-mix(in srgb,var(--c) 76%,#5a2a70),inset 0 0 14px color-mix(in srgb,var(--c) 70%,#5a2a70);transition:transform .08s,box-shadow .08s}
+#gcols#gcols .gcol .gt[data-k] .gb::before{content:"";position:absolute;inset:4px 6px auto;height:20px;border-radius:11px 11px 40% 40%/11px 11px 12px 12px;background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.12));pointer-events:none}
+#gcols#gcols .gcol .gt[data-k] .gb::after{content:""!important;display:block!important;position:absolute;inset:auto!important;left:12px!important;top:8px!important;width:17px;height:8px;border-radius:50%;background:#fff!important;opacity:.9!important;transform:rotate(-24deg);pointer-events:none}
+#gcols#gcols .gcol .gt[data-k]:active .gb{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 58%,#3a1440),0 3px 4px rgba(42,26,69,.3),inset 0 -3px 0 color-mix(in srgb,var(--c) 76%,#5a2a70),inset 0 0 14px color-mix(in srgb,var(--c) 70%,#5a2a70)}
+#gcols#gcols .gcol .gt[data-k]:focus-visible .gb{outline:3px solid #3a1a45;outline-offset:2px}
+#gcols#gcols .gcol .gt[data-k] .door{order:1;flex:1 1 0!important;width:100%!important;height:auto!important;min-height:0;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;position:relative}
+#gcols#gcols .gcol .gt[data-k] .door .peek{position:absolute;inset:0;container-type:size}
+#gcols#gcols .gcol .gt[data-k] .peek .catwrap{left:50%!important;bottom:0!important;height:min(92cqh,130cqw)!important;width:auto!important;max-width:none!important;aspect-ratio:120/150;transform:translateX(-50%)!important;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%)}
+#gcols#gcols .gcol .gt[data-k] .sign{order:2;flex:none!important;width:100%!important;min-height:36px!important;height:36px;margin:0!important;padding:0 1px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1}
+#gcols#gcols .gcol .gt[data-k] .sign b{font:700 clamp(13px,2.1vh,17px)/1.05 var(--disp)!important;color:#3a1a45!important;text-shadow:none!important}
+#gcols#gcols .gcol .gt[data-k="vm"] .sign b{color:#fff!important;text-shadow:0 2px 0 rgba(42,26,69,.55)!important}
+</style>
 <script id="ingamejs">
 (()=>{
 const $q=x=>document.querySelector(x),LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
