@@ -2341,6 +2341,14 @@ async function esles(level){
     const ga=feltH-88;
     cw=Math.floor(Math.max(34,Math.min(130,(ga-(L.rows-1)*gp)/L.rows/2.03,(RW-40-(L.cols-1)*gx)/L.cols)));
     gridH=Math.round(L.rows*cw*2.03+(L.rows-1)*gp)}
+  else if(level>1){/* telefon 24/36: masa boyu 12'liyle aynı, aralıklar dengeli */
+    const sh=window.innerHeight<760&&window.innerHeight>500;let H,c1;
+    if(sh){c1=Math.floor(Math.min(80,(RW-44-66)/4,(window.innerHeight*1.12-264-34)/3/2.03));H=Math.round(3*c1*2.03+34);FT=74;feltH=H+112;RH=FT+feltH+78}
+    else{c1=Math.floor(Math.min(80,(RW-30-66)/4));H=Math.round(3*c1*2.03+44);FT=150;feltH=H+114;RH=FT+feltH+118}
+    const W=RW-36,fit=(r,c)=>Math.floor(Math.min((W-(c-1)*6)/c,(H-(r-1)*6)/r/2.03));
+    const alt=level===2?[4,6]:[4,9];if(fit(alt[0],alt[1])>fit(L.rows,L.cols))Object.assign(L,{rows:alt[0],cols:alt[1]});
+    cw=fit(L.rows,L.cols);let ax=(W-L.cols*cw)/(L.cols-1),ay=(H-L.rows*cw*2.03)/(L.rows-1);const m=Math.min(ax,ay)*1.5;
+    gx=Math.floor(Math.min(ax,m));gp=Math.floor(Math.min(ay,m));gridH=H}
   else if(window.innerHeight<760&&window.innerHeight>500){gp=Math.min(gp,17);cw=Math.floor(Math.min(L.cw,(RW-44-(L.cols-1)*L.gp)/L.cols,(window.innerHeight*1.12-264-(L.rows-1)*gp)/L.rows/2.03));
     gridH=Math.round(L.rows*cw*2.03+(L.rows-1)*gp);FT=74;feltH=gridH+112;RH=FT+feltH+78}
   else{
@@ -2362,7 +2370,7 @@ async function esles(level){
   setCenter(`<div class="esgrid" id="esg"></div>`);
   [['espb',FT-34,'right'],['espm',FT+feltH+(WIDE?44:36),'left']].forEach(([id,top,side])=>{const d=document.createElement('div');d.className='espiles out';d.style.top=top+'px';d.style[side]='12px';d.innerHTML=mkPile(null,id);$('#ring').appendChild(d)});
   const g=$('#esg'),felt=$('#felt');
-  g.style.setProperty('--cols',L.cols);g.classList.toggle('tight',L.cols<=4&&!WIDE);if(L.cols<=4&&!WIDE)gx=Math.max(8,Math.min(gp*2.4,Math.floor((RW-30-L.cols*cw)/(L.cols-1))));g.style.setProperty('--cw',cw+'px');g.style.setProperty('--gp',gp+'px');g.style.setProperty('--gx',gx+'px');g.style.height=gridH+'px';
+  g.style.setProperty('--cols',L.cols);g.classList.toggle('tight',L.cols<=4&&!WIDE);if(L.cols<=4&&!WIDE)gx=Math.max(8,Math.min(gp*1.6,Math.floor((RW-30-L.cols*cw)/(L.cols-1))));g.style.setProperty('--cw',cw+'px');g.style.setProperty('--gp',gp+'px');g.style.setProperty('--gx',gx+'px');g.style.height=gridH+'px';if(!WIDE&&level>1){g.style.alignContent='center';g.style.justifyContent='center'}
   cells.forEach(c=>{const b=document.createElement('button');b.className='esc';b.setAttribute('aria-label','Kapalı kart');b.style.setProperty('--d',(c.i%L.cols+Math.floor(c.i/L.cols))*35+'ms');
     b.innerHTML=`<span class="in"><img class="bk" src="${ART.back}" alt=""><img class="fr" src="${c.k.img}" alt="${cardName(c.k)}"></span>`;c.el=b;g.appendChild(b)});
   function paint(){[me,bot].forEach(p=>{p.cat.sub(sesStar(p.name)+' · '+p.score+' set');p.cat.slot('')});
