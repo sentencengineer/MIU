@@ -4804,7 +4804,8 @@ const XPW={rz:.6,vm:1.15,bl:1.2,ab:1.1};
 const CTS={bal:0,d:'',n:0,fw:0};
 const ctDay=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 (function(){try{const raw=localStorage.getItem('miu-ct');
-  if(raw===null){CTS.bal=300;localStorage.setItem('miu-ct','300')}else CTS.bal=Math.max(0,parseInt(raw)||0);
+  if(raw===null){CTS.bal=10000}else CTS.bal=Math.max(0,parseInt(raw)||0);
+  if(!localStorage.getItem('miu-ct-10k')){CTS.bal=Math.max(CTS.bal,10000);localStorage.setItem('miu-ct',String(CTS.bal));localStorage.setItem('miu-ct-10k','1')}
   const j=JSON.parse(localStorage.getItem('miu-ct-day')||'null');if(j&&typeof j.d==='string'){CTS.d=j.d;CTS.n=j.n|0;CTS.fw=j.fw?1:0}}catch(e){}})();
 function ctSave(){try{localStorage.setItem('miu-ct',String(CTS.bal));localStorage.setItem('miu-ct-day',JSON.stringify({d:CTS.d,n:CTS.n,fw:CTS.fw}))}catch(e){}}
 function ctRoll(){const d=ctDay();if(CTS.d!==d){CTS.d=d;CTS.n=0;CTS.fw=0}}
