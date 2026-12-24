@@ -2575,18 +2575,19 @@ async function yrTut(){
 async function kkTut(){
   SPEED=1;tutSet('miu-hint-kk');
   const nm=[myName(),...sesNames(6,[myName()])];
-  const C=setupTable(nm,{shape:'round',mb:30,acc:'kupe',D:304,fit:440,over:62,rx:32,sw:64,humans:[]});
+  let C=setupTable(nm,{shape:'round',mb:30,acc:'kupe',D:304,fit:440,over:62,rx:32,sw:64,humans:[]});
   window.HANDSC=.78;
   /* sen Sarı köylüsün; Katil: 3. kedi */
-  const col=['sari','mavi','yesil','murdum','turuncu','pembe','eflatun'],KAT=3,alive=Array(7).fill(true),known=new Set([0]);let shield=0,round=1,masum=-1,hand,open=false;
+  let col=['sari','mavi','yesil','murdum','turuncu','pembe','eflatun'];const KAT=3,alive=Array(7).fill(true),known=new Set([0]);let shield=0,round=1,masum=-1,hand,open=false;
   const T2=tutCard;
-  const paint=()=>{C.forEach((c,i)=>{c.sub(!alive[i]||known.has(i)?dotc(col[i])+(i?CN[col[i]]:'Köylü'):'');
+  const paint=()=>{C.forEach((c,i)=>{c.sub(!alive[i]||known.has(i)?dotc(col[i])+(i?CN[col[i]]:col[0]==='murdum'?'Katil':'Köylü'):'');
       if(i===0)c.tc(ART.pure[col[0]],{me:true,label:'Kimliğin'});else c.tc(!alive[i]||known.has(i)?ART.pure[col[i]]:COSM.backFor({cat:c}),{dead:!alive[i]});
       c.slot(masum===i?'<span class="tagc">'+ic('check')+' Masum</span>':'')});
     setCenter(`<div class="cinfo">${chip('Tur <b>'+round+'</b>')}${chip('Hayatta <b>'+alive.filter(Boolean).length+'</b>/7')}</div><div class="shield" id="shd">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<shield?'on':''}">${SHIELD_P}</svg>`).join('')}</div>
       <div class="revealrow" style="gap:22px;flex-wrap:nowrap;align-items:flex-end"><div class="obj" id="deckobj"><div class="deck">${imgs(3)}</div><span>Deste</span></div><div class="obj chest${open?' open':''}" id="chest">${CHEST_SVG}<span>Gece Sandığı</span></div></div>`);
     showHand(hand)};
-  const ui=tutUI('kk',9);
+  let ui=tutUI('kk',9);
+  const say1=async(step,text,o)=>{await ui.show(Object.assign({step,text,pos:'low',next:'Devam'},o));ui.hide()};
   const give=async(k,o,to,hidden)=>{const tgt=()=>to===-1?$('#chest'):C[to].wrap;ui.show(Object.assign({pos:'top',target:()=>handEls.get(k.uid)},o));
     const r=await pick('',hand,x=>x===k,null,null,tgt());ui.hide();hand=hand.filter(x=>x!==k);showHand(hand);await fly(COSM.backFor({cat:C[0]}),r.rect||$('#hand'),tgt(),{w:42,dur:520,lift:-50,throw:true});sfx(to===-1?'thud':'put')};
   const night=async(cards,o)=>{ui.hide();setTod('night');sleepAll(C.filter((c,i)=>alive[i]));await banner('Gece',{icon:'moon',bg:'var(--ink3)',fg:'var(--cream)',sub:'Sandık açılıyor…',ms:1000,sfx:'night'});
@@ -2598,6 +2599,7 @@ async function kkTut(){
   try{
     ui.hide();await tutIntro('Katil Kim');hand=[T2('murdum','murdum'),T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe')];paint();await sleep(400);
     await ui.show({step:1,pos:'top',next:'Devam',target:()=>C[0].el,text:'7 kedi, biri gizli <b>Katil</b> (Mürdüm). Sen <b>Sarı köylüsün</b>; kimliğini yalnız sen bilirsin.'});
+    ui.hide();await say1(2,'<b>İlk turda</b> kartlar önce bir kez dolaşır: başlayan bir kart çeker, herkes aldığını alıp sağına bir kart verir. <b>Sandık</b> ikinci dolaşımda başlar.',{pos:'top'});
     actOnly(C[6]);ui.show({step:2,pos:'top',text:'Sıran gelince <b>solundaki</b> kedinin uzattığı kartı alır, desteden bir kart çekersin.'});
     const got=T2('mavi','eflatun'),drawn=T2('pembe','yesil');await fly(COSM.backFor({cat:C[6]}),C[6].wrap,$('#hand'),{w:46,dur:600});hand.push(got);showHand(hand,{fresh:new Set([got.uid])});await sleep(800);
     actOnly(C[0]);await fly(drawn.img,$('#deckobj'),$('#hand'),{w:46,dur:600});hand.push(drawn);showHand(hand,{fresh:new Set([drawn.uid])});await sleep(2200);
@@ -2605,23 +2607,58 @@ async function kkTut(){
     await give(hand[1],{step:4,text:'Sonra <b>sağındaki</b> kediye bir kart ver. Yine 4 kartın kalır.'},1);
     await night([T2('murdum','murdum'),T2('yesil','mavi'),T2('murdum','turuncu'),T2('pembe','eflatun')],{step:5,text:'Sandıkta <b>Saf Mürdüm</b> varsa Kızıl Kalkan çalışır: <b>kimse ölmez</b>. Üçüncü kalkanda Katil ölür.'});
     shield=1;round=2;paint();sfx('shield');await sleep(600);
+    await say1(5,'Gece bitince herkes elini <b>4 karta</b> tamamlar ve yeni turu sıradaki kedi başlatır. Sandıktaki kartı <b>kimin koyduğu görünmez</b>.',{target:()=>$('#shd')});
     await night([T2('murdum','yesil'),T2('murdum','mavi'),T2('murdum','mavi'),T2('turuncu','pembe')],{step:6,text:'Kalkan yoksa her <b>Mürdüm hibriti</b>, öbür rengin sahibini vurur. Aynı kişiye <b>2 kart</b> gelirse kurtulur.'});
     paint();await banner('Çifte saldırı: Mavi kurtuldu',{icon:'shield',bg:CH.mavi,fg:'#2a1226',ms:1200});
     await kill(2);known.add(2);paint();
     await ui.show({step:6,pos:'low',next:'Devam',target:()=>C[2].wrap,text:'Yeşil öldü ve rengi açıklandı. <b>Mürdüm+Sarı</b> sandığa girerse hedef sen olursun.'});
+    await say1(6,'Ölen kedinin rengi bellidir: o rengi taşıyan Mürdüm hibriti artık <b>zararsız</b>. Mürdüm’süz kartlar da kimseyi vurmaz. Sen ölürsen izlersin; takımın kazanırsa sen de kazanırsın.',{target:()=>C[2].wrap});
     /* sorgu */
     hand=[T2('murdum','sari'),T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe')];paint();
     await ui.show({step:7,pos:'top',next:'Devam',target:()=>$('#hand'),text:'2. turdan itibaren elinde <b>2 Mürdüm karesi + 2 kendi rengin</b> varsa sorgu açabilirsin. Sende var.'});
+    await say1(7,'Her turda <b>en fazla 1 sorgu</b> açılır. İstemezsen <b>Pas</b> dersin, hak sıradakine geçer. Daha önce <b>Masum</b> olan sorguya çekilemez.',{pos:'top'});
     {const p=tutBtn('y','Sorguya çek','p');ui.show({step:7,pos:'top',target:()=>$('#pbtns .gbtn'),text:'<b>Sorguya çek</b>’e bas. (Rengin herkese açıklanır, o yüzden Katil sorgu açamaz.)'});await p;ui.hide()}
     ui.show({step:7,pos:'low',target:()=>C[KAT].wrap,text:'Şüpheliye dokun.'});await chooseObj('',{[KAT]:C[KAT].wrap});ui.hide();
     const sh=[T2('murdum','turuncu'),T2('murdum','mavi'),T2('murdum','pembe'),T2('eflatun','yesil')];C[0].say('SORGU!',{kind:'big alert',ms:1200});sfx('ding');
     setCenter(`<div class="cinfo">${chip(nm[KAT]+' elini gösteriyor')}${chip(dotc('murdum')+' <b>'+cnt(sh,'murdum')+'</b> Mürdüm karesi')}</div><div class="revealrow lg">${sh.map((k,i)=>`<div class="rc ${k.cols.includes('murdum')?'gr':''}" style="--i:${i}">${cimg(k)}</div>`).join('')}</div><div class="board"><small>İnfaz</small><span class="num" id="vi">0</span><span>·</span><span class="num" id="vb">0</span><small>Beraat</small></div>`);sfx('flip');await sleep(1200);
     {const p=tutBtn('i','İnfaz','d');ui.show({step:8,pos:'top',dim:'soft',target:()=>$('#pbtns .gbtn'),text:'Sorgulanan dışında herkes oy verir. Eşitlikte beraat. Sen <b>İnfaz</b> de.'});await p;ui.hide()}
-    let inf=1,ber=0;$('#vi').textContent=1;for(const[i,y]of[[1,1],[4,1],[5,0],[6,1]]){C[i].say(y?'İnfaz!':'Beraat',{kind:y?'alert':'yes',ms:900});sfx(y?'bad':'pop');y?inf++:ber++;$('#vi').textContent=inf;$('#vb').textContent=ber;await sleep(450)}
+    let inf=1,ber=0;$('#vi').textContent=1;/* sen */for(const[i,y]of[[1,1],[4,1],[5,0],[6,1]]){C[i].say(y?'İnfaz!':'Beraat',{kind:y?'alert':'yes',ms:900});sfx(y?'bad':'pop');y?inf++:ber++;$('#vi').textContent=inf;$('#vb').textContent=ber;await sleep(450)}
     await sleep(500);alive[KAT]=false;known.add(KAT);C[KAT].die();sfx('boom');shake();paint();
     await tutWin(C[0],'Köy kazandı!','Sorguda Katil’in kimliği açıldı');
-    await tutInfo(ui,['Masum biri infaz edilirse ölür. Sorguyu açan <b>Masum</b> olur, sorguya çekilemez ve 4 yeni kart alır.','<b>Köy</b> kazanır: Katil infaz edilirse, 3. kalkanda ölürse ya da geri kalan herkesin rengi sorguda açılırsa.','<b>Katil</b> kazanır: hayatta yalnız <b>2 kişi</b> kalırsa.','Katil sensen: hedefinin rengini taşıyan <b>Mürdüm hibritini</b> sandığa at ve yakalanma.'],9,{last:'Oyuna başla',pos:'low'});
-    ui.hide();tutSet('miu-tut-kk');return'again'
+    await say1(8,'Masum biri infaz edilirse <b>ölür</b>. Beraat çıkarsa kimse ölmez. İki durumda da sorguyu açan <b>Masum</b> olur ve 4 yeni kart alır.');
+    await say1(9,'<b>Köy</b> üç yoldan kazanır: Katil infaz edilir, <b>3. Kızıl Kalkan</b> gelir ya da Katil dışında herkesin rengi sorguda açılır.',{next:'Katil’e geç'});
+    /* ================= KATİL BÖLÜMÜ ================= */
+    ui.end();ui=tutUI('kk',8);
+    await banner('Şimdi Katil sensin',{icon:'skull',bg:'var(--murdum)',fg:'#fff',sub:'Aynı oyun, öbür taraftan',ms:1500});
+    setTod('day');col=['murdum','mavi','yesil','sari','turuncu','pembe','eflatun'];alive.fill(true);known.clear();known.add(0);shield=0;round=1;masum=-1;open=false;
+    C=setupTable(nm,{shape:'round',mb:30,acc:'kupe',D:304,fit:440,over:62,rx:32,sw:64,humans:[]});window.HANDSC=.78;
+    hand=[T2('murdum','murdum'),T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe')];paint();actOnly(C[0]);await sleep(500);
+    await say1(1,'Rengin <b>Mürdüm</b>: Katil’sin. Hayatta <b>2 kişi</b> kalana kadar yakalanma, kazan.',{pos:'top',target:()=>C[0].el});
+    await say1(2,'<b>Saf Mürdüm’ü sandığa koyma</b>: kalkan çalışır, kimse ölmez; üçüncüsü seni öldürür. Başkasına da verme, o koyabilir. Elinde tut.',{pos:'top',target:()=>handEls.get(hand[0].uid)});
+    await give(hand[1],{step:3,text:'Öldürmek için <b>Mürdüm hibritini</b> sandığa koy. Öbür rengi hedeftir: Sarı. Kimin Sarı olduğunu bilmezsin.'},-1);
+    await give(hand[1],{step:4,text:'Sağındakine <b>Mürdüm’süz</b> kart ver: ona silah ya da sorgu malzemesi verme.'},1);
+    await night([T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe'),T2('eflatun','yesil'),T2('mavi','pembe')],{step:5,text:'Sandıkta Saf Mürdüm yok: <b>Sarı vuruldu</b>. Sandık karışık açılır, kartını kimse bilmez.'});
+    await kill(3);known.add(3);paint();
+    await say1(5,'Başka biri de Sarı’ya Mürdüm atsaydı <b>2 kart</b> olur, Sarı kurtulurdu. Gece kartları <b>Katil’i vuramaz</b>.',{target:()=>C[3].wrap});
+    round=2;hand=[T2('murdum','murdum'),T2('murdum','yesil'),T2('yesil','mavi'),T2('turuncu','eflatun')];paint();
+    C[1].say('SORGU!',{kind:'big alert',ms:1200});sfx('ding');known.add(1);paint();
+    const sh2=[T2('murdum','turuncu'),T2('yesil','mavi'),T2('turuncu','pembe'),T2('eflatun','yesil')];
+    setCenter(`<div class="cinfo">${chip(nm[5]+' elini gösteriyor')}${chip(dotc('murdum')+' <b>'+cnt(sh2,'murdum')+'</b> Mürdüm karesi')}</div><div class="revealrow lg">${sh2.map((x,i)=>`<div class="rc ${x.cols.includes('murdum')?'gr':''}" style="--i:${i}">${cimg(x)}</div>`).join('')}</div><div class="board"><small>İnfaz</small><span class="num" id="vi">0</span><span>·</span><span class="num" id="vb">0</span><small>Beraat</small></div>`);sfx('flip');await sleep(1100);
+    {const p=tutBtn('i','İnfaz','d');ui.show({step:6,pos:'top',dim:'soft',target:()=>$('#pbtns .gbtn'),text:'Sen sorgu <b>açamazsın</b> ama oy verirsin. Masum bir kedinin ölmesi işine gelir: <b>İnfaz</b>.'});await p;ui.hide()}
+    let y=1,n=0;$('#vi').textContent=1;for(const[i,v]of[[1,1],[2,1],[4,0],[6,1]]){C[i].say(v?'İnfaz!':'Beraat',{kind:v?'alert':'yes',ms:900});sfx(v?'bad':'pop');v?y++:n++;$('#vi').textContent=y;$('#vb').textContent=n;await sleep(450)}
+    await sleep(500);masum=1;paint();await kill(5);known.add(5);paint();
+    await say1(6,'Seni sorguya çekerlerse elin açılır. Oylama infaz derse kimliğin görünür ve <b>kaybedersin</b>; beraat edersen sürer. O yüzden şüphe çekme.',{target:()=>C[0].el});
+    await say1(6,'Dikkat: senden başka hayatta kalan <b>herkesin rengi açılırsa</b> geriye Katil’in sen olduğu anlaşılır, köy kazanır.',{target:()=>C[1].wrap});
+    ui.hide();await banner('Birkaç tur sonra',{icon:'clock',bg:'var(--eflatun)',fg:'#fff',sub:'Hayatta 3 kişi',ms:1100});
+    round=5;[4,6].forEach(i=>{alive[i]=false;known.add(i);C[i].die()});
+    hand=[T2('murdum','murdum'),T2('murdum','yesil'),T2('sari','mavi'),T2('turuncu','pembe')];paint();actOnly(C[0]);
+    await give(hand[1],{step:7,text:'Kalan iki rakipten biri Yeşil olabilir. <b>Mürdüm-Yeşil’i</b> sandığa koy.'},-1);
+    await night([T2('murdum','yesil'),T2('sari','mavi'),T2('turuncu','eflatun')],{step:7,text:'Kalkan yok: Yeşil vuruldu.'});
+    await kill(2);known.add(2);paint();
+    await tutWin(C[0],'Katil kazandı!','Hayatta yalnız 2 kişi kaldı');
+    await say1(8,'Köylüyken: Saf Mürdüm’ü sandığa at, Mürdüm hibritinden uzak dur, sorguyla Katil’i yakala. Katil’ken: tam tersini yap.',{next:'Oyuna başla'});
+    ui.hide();tutSet('miu-tut-kk');
+    return'again'
   }finally{ui.end()}}
 /*TUT-END*/
 /* ---------- Renk Blöfü ---------- */
