@@ -20,7 +20,7 @@
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="rulestxt">#modal .rsheet p{color:#4a2a18}#modal .rsdots i{background:rgba(74,42,24,.25)}#modal .rsdots i.on{background:#a8376f}</style>
 <style id="tutcss">/*TUT-BEGIN*/
 #tspot{position:fixed;z-index:44;border-radius:18px;pointer-events:none;box-shadow:0 0 0 3px var(--sari),0 0 18px 4px rgba(242,207,91,.45),0 0 0 200vmax rgba(18,7,17,.62);transition:left .35s cubic-bezier(.3,.8,.3,1),top .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1),height .35s cubic-bezier(.3,.8,.3,1),opacity .25s}
-#tspot.off{opacity:0;box-shadow:none}
+#tspot.off{opacity:0;box-shadow:none}#tspot.soft{box-shadow:0 0 0 3px var(--sari),0 0 18px 4px rgba(242,207,91,.55),0 0 0 200vmax rgba(18,7,17,.18)}
 #tbox{position:fixed;z-index:46;box-sizing:border-box;width:min(320px,calc(100vw - 20px));background:var(--cream);color:#3a1a2a;border-radius:18px;padding:12px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.35);text-align:left;animation:tin .28s cubic-bezier(.2,1.3,.4,1)}
 #tbox[hidden]{display:none}
 #tbox p{margin:0;font:700 16px/1.35 var(--disp)}
@@ -1697,6 +1697,7 @@ let chest=[];
 async function kk(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='kk')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'kk'))return kkTut();
   const seatsG=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):null;
   if(cfg)cfg.live=seatsG;
   const mi=cfg?Math.max(0,seatsG.findIndex(x=>x.local)):0,off=cfg?cfg.start:0;let lastStart=null;
@@ -2040,7 +2041,7 @@ function tutUI(mode='ok',n=7){
     const cov=['#pm','#modal'].some(q=>{const e=document.querySelector(q);return e&&!e.hidden});box.style.visibility=spot.style.visibility=cov?'hidden':'';
     const t=tgt&&tgt(),vw=document.documentElement.clientWidth,vh=window.visualViewport?visualViewport.height:innerHeight;
     let r=null;if(t){const a=t.getBoundingClientRect();if(a.width>4)r={l:a.left-10,t:a.top-10,w:a.width+20,h:a.height+20}}
-    if(r&&dim){spot.className='';spot.style.cssText=`left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`}else spot.className='off';
+    if(r&&dim){spot.className=dim==='soft'?'soft':'';spot.style.cssText=`left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`}else spot.className='off';
     if(box.hidden)return;
     const bw=box.offsetWidth,bh=box.offsetHeight;let x=(vw-bw)/2,y,tail='';
     if(pos){y=pos==='top'?8:vh-bh-10}
@@ -2053,7 +2054,7 @@ function tutUI(mode='ok',n=7){
   let last=-1;
   return{
     /* o: {text, step, target, dim, anchor, pips, next} */
-    show(o){tgt=o.target||null;dim=o.dim!==false;anchor=o.anchor||null;pos=o.pos||null;box.hidden=false;
+    show(o){tgt=o.target||null;dim=o.dim!==undefined?o.dim:(!o.next&&['rz','bl','ab','yr'].includes(mode)?'soft':true);anchor=o.anchor||null;pos=o.pos||null;box.hidden=false;
       const pips=o.pips==null?'':`<div class="tpips"><span>Sarı</span>${[0,1,2,3,4].map(i=>`<i class="${i<o.pips?'on':''}${i<o.pips&&i>=last&&last>=0?' pop':''}"></i>`).join('')}<b>${o.pips}/5</b></div>`;
       if(o.pips!=null)last=o.pips;
       const rb=o.rb?`<div class="tpips rb">${COLORS.map(c=>`<i class="${o.rb.includes(c)?'on':''}" style="--c:${CH[c]}" title="${CN[c]}"></i>`).join('')}<b>${o.rb.length}/7</b></div>`:'';
@@ -2135,7 +2136,7 @@ async function okTut(){
     ui.hide();return'again'
   }finally{ui.end()}}
 /* ---- ortak parçalar ---- */
-const TUT_MODES=['ok','es','rd','vm'];
+const TUT_MODES=['ok','es','rd','vm','rz','bl','ab','yr','kk'];
 const tutCard=(a,b)=>{const d=mkDeck();return d.find(k=>k.cols[0]===a&&k.cols[1]===b)||d.find(k=>k.cols[0]===b&&k.cols[1]===a)};
 async function tutIntro(title){await banner('Alıştırma',{icon:'paw',bg:'var(--yesil)',fg:'#1f3410',sub:title,ms:1100})}
 async function tutWin(P,title,sub){P.mood('happy',1600);sfx('win');burstAt(P.wrap,{n:36,speed:7,shapes:['star','circle','paw']});await banner(title,{icon:'crown',bg:'var(--sari)',fg:'#3a1a2a',sub,ms:1500});FX.confetti()}
@@ -2292,6 +2293,332 @@ async function vmTut(){
     await ui.show({step:6,anchor:'#pbtns',next:'Oyuna başla',text:'Maç <b>en iyi 3</b> oyundur. Kart sayısını menüden seçebilirsin.'});
     ui.hide();tutSet('miu-tut-vm');return'again'
   }finally{ui.end()}}
+/* ---- ortak ---- */
+const tutTap=el=>ask(done=>{el.classList.add('hot');const f=()=>{el.removeEventListener('click',f);el.classList.remove('hot');sfx('tap');done()};el.addEventListener('click',f)});
+const tutSeats=()=>({getBoundingClientRect(){return $('#felt').getBoundingClientRect()}});
+/* istenen tek düğme */
+function tutBtn(id,label,kind){return ask(done=>{btns([{id,label,kind:kind||'p',pulse:true}],()=>{$('#pbtns').innerHTML='';done()})})}
+async function tutInfo(ui,list,step,o){for(let i=0;i<list.length;i++)await ui.show(Object.assign({step,next:i===list.length-1?(o&&o.last)||'Devam':'Devam',text:list[i],anchor:'#hand'},o||{}))}
+
+/* ---- Pati ---- */
+async function rzTut(){
+  SPEED=1;tutSet('miu-hint-rz');
+  const nm=sesNames(2,[myName()]),names=[myName(),...nm];
+  const C=setupTable(names,{shape:'round',mb:30,acc:'fut',D:326,fit:470,over:60,rx:32,sw:64});
+  const T2=tutCard;
+  let hand=[T2('mavi','yesil'),T2('yesil','pembe'),T2('mavi','mavi'),T2('mavi','turuncu'),T2('yesil','sari'),T2('sari','eflatun')],top=T2('sari','mavi'),pend=0,dir=1;const n=[6,6,6];
+  const tz=()=>{const e=$('#ztop');if(e)e.innerHTML=cimg(top)};
+  const paint=()=>{C.forEach((c,i)=>{c.sub((i?n[i]:hand.length)+' kart');c.slot('')});
+    setCenter(`<div class="cinfo">${chip('Yön <b>'+(dir>0?'↻':'↺')+'</b>')}${pend?chip('Zincir <b>+'+pend+'</b>'):''}</div><div class="okrow rzrow"><div class="obj" id="zdeck"><div class="deck">${imgs(3)}</div></div><div class="obj" id="ztop"></div></div>`);tz();showHand(hand)};
+  const botPut=async(i,k,add)=>{actOnly(C[i]);C[i].mood('think',600);await sleep(650);await fly(k.img,C[i].wrap,$('#ztop'),{w:88,dur:480,throw:true});top=k;n[i]--;if(add){pend+=add;sfx('raise');C[i].say('Zincir +'+pend+'!',{kind:'alert',ms:1200})}else sfx('put');paint()};
+  const botDraw=async(i,k)=>{actOnly(C[i]);C[i].mood('sad',900);C[i].say(k+' kart çekiyor',{ms:1200});for(let j=0;j<Math.min(k,4);j++)await fly(COSM.backFor({cat:C[i]}),$('#zdeck'),C[i].wrap,{w:50,dur:300});n[i]+=k;pend=0;paint();await sleep(500)};
+  const me=async(k,o)=>{actOnly(C[0]);ui.show(Object.assign({pos:'top',target:()=>handEls.get(k.uid)},o));
+    const r=await pick('',hand,x=>x===k);ui.hide();hand=hand.filter(x=>x!==k);showHand(hand);await fly(k.img,r.rect||$('#hand'),$('#ztop'),{w:88,dur:480,throw:true});top=k;sfx('put');paint();await sleep(250)};
+  const drawMe=async cards=>{for(const k of cards){hand.push(k);await fly(k.img,$('#zdeck'),$('#hand'),{w:60,dur:340})}showHand(hand,{fresh:new Set(cards.map(k=>k.uid))})};
+  const ui=tutUI('rz',8);
+  try{
+    ui.hide();await tutIntro('Pati');actOnly(C[0]);paint();await sleep(400);
+    await ui.show({step:1,pos:'top',next:'Devam',target:()=>$('#hand'),text:'Elindeki kartları <b>ilk bitiren</b> kazanır. Herkes 6 kartla başlar, ilk kart serbesttir.'});
+    await me(hand[0],{step:2,text:'Ortadaki kartla <b>ortak renk</b> taşıyan kartı at: mavi.'});
+    await me(hand[0],{step:3,text:'Aynı turda <b>bir kart daha</b> atabilirsin (istemezsen Sırayı bitir). Yeşili at.'});
+    ui.show({step:4,pos:'low',text:'<b>Saf kart</b> (tek renk) zincir başlatır: +2. Sıradaki de saf atınca +4 olur.'});
+    await botPut(1,T2('yesil','yesil'),2);await sleep(900);await botPut(2,T2('pembe','pembe'),2);await sleep(1600);
+    await me(hand[0],{step:4,text:'Zincir +4 sende. <b>Her renk saf</b> kartı atabilirsin, zincir büyür.'});pend=6;paint();
+    ui.show({step:5,pos:'low',text:'Safı da o renkte hibriti de olmayan <b>zincirin tamamını</b> çeker.'});await botDraw(1,6);await sleep(1200);
+    await botPut(2,T2('mavi','turuncu'),0);await sleep(400);
+    await me(hand[0],{step:6,text:'<b>Aynı hibrit üstüne</b> (ya da aynı renk safı safa) atınca <b>yön döner</b>. 2 kişide yalnız aynı hibrit sırayı sana verir.'});dir=-1;paint();C[0].say('Yön değişti!',{ms:1100});sfx('pass');await sleep(900);
+    ui.show({step:6,pos:'low',text:'Yön döndü: sıra ters tarafa gidiyor.'});await botPut(2,T2('turuncu','turuncu'),2);await sleep(700);await botPut(1,T2('yesil','yesil'),2);await sleep(1000);
+    await me(hand[0],{step:7,text:'Zincir +4, safın yok. O rengi (yeşil) taşıyan hibritle <b>savun</b>: 1 eksik çekersin.'});
+    ui.show({step:7,pos:'low',text:'4 yerine <b>3 kart</b> çektin.'});pend=0;await drawMe([T2('pembe','mavi'),T2('murdum','turuncu'),T2('eflatun','mavi')]);paint();await sleep(1500);
+    /* birkaç tur sonrası */
+    ui.hide();await banner('Birkaç tur sonra',{icon:'clock',bg:'var(--eflatun)',fg:'#fff',ms:1000});
+    dir=1;hand=[T2('pembe','eflatun')];n[1]=3;n[2]=2;top=T2('sari','turuncu');pend=0;actOnly(C[0]);paint();
+    ui.show({step:8,pos:'top',target:()=>$('#zdeck'),text:'Uyan kartın yok: desteden <b>1 kart çek</b>, sıra geçer.'});
+    await tutTap($('#zdeck'));ui.hide();await drawMe([T2('sari','pembe')]);paint();await sleep(500);
+    await botPut(1,T2('turuncu','eflatun'),0);await sleep(400);
+    await me(hand[0],{step:8,text:'Şimdi uyuyor: eflatun.'});
+    await me(hand[0],{step:8,text:'Son kart! Pembe ortak, aynı turda at.'});
+    await tutWin(C[0],'İlk sen bitirdin!','Elinde kart kalmadı');
+    await tutInfo(ui,['2 ile 6 kişi oynanır. Elini <b>ilk bitiren</b> oyunu alır.'],8,{last:'Oyuna başla'});
+    ui.hide();tutSet('miu-tut-rz');return'again'
+  }finally{ui.end()}}
+
+/* ---- Renk Blöfü ---- */
+async function blTut(){
+  SPEED=1;tutSet('miu-hint-bl');
+  const nm=sesNames(2,[myName()]),names=[myName(),...nm];
+  const C=setupTable(names,{shape:'round',mb:30,acc:'loko',D:326,fit:470,over:60,rx:32,sw:64,humans:[]});
+  const curse=[[],[],[]],dead=[0,0,0],pas=[0,0,0];let active='sari',bid=0,who=-1,hand=[];
+  const paint=()=>{C.forEach((c,i)=>{c.sub(dead[i]?'Elendi':curse[i].length?'Lanet '+curse[i].map(dotc).join(''):'Güvende');c.slot(who===i&&bid?`<span class="tagc">Teklif ${bid}</span>`:'')});
+    setCenter(`<div class="obj"><div class="orb" id="orbc" style="--c:${CH[active]}"></div></div><div class="board" id="bd">${bid?`<small>${who?names[who]:'Teklifin'}</small><span class="num">${bid}</span><small>kare ${CN[active]}</small>`:'<small>Teklif bekleniyor</small>'}</div>`);
+    if(!dead[0])showHand(hand,{badge:k=>cnt([k],active)||''})};
+  const round=async(col,h)=>{ui.hide();active=col;bid=0;who=-1;hand=h;actOnly(null);$('#hand').innerHTML='';await colorReveal(active);paint();await sleep(500)};
+  const botBid=async(i,v)=>{actOnly(C[i]);C[i].mood('think',600);await sleep(700);bid=v;who=i;C[i].say(`${v} kare ${CN[active]}`,{ms:1300});sfx('raise');paint();await sleep(800)};
+  const myBid=async(v,o)=>{actOnly(C[0]);const min=bid+1;let x=min;say('');showP();
+    const p=ask(done=>{const b=$('#pbtns');b.innerHTML=`<span class="stepper"><button id="m" aria-label="Azalt">−</button><output id="v">${x}</output><button id="pl" aria-label="Artır">+</button></span><button class="gbtn p" id="go">Teklif ver</button>`;
+      const up=()=>{b.querySelector('#v').textContent=x;b.querySelector('#go').disabled=x!==v};
+      b.querySelector('#m').onclick=()=>{sfx('tap');x=Math.max(min,x-1);up()};b.querySelector('#pl').onclick=()=>{sfx('tap');x=Math.min(8,x+1);up()};
+      b.querySelector('#go').onclick=()=>{b.innerHTML='';done()};up()});
+    ui.show(Object.assign({pos:'top',target:()=>$('#pbtns')},o));await p;ui.hide();bid=v;who=0;C[0].say(`${v} kare ${CN[active]}`,{ms:1100});sfx('raise');paint();await sleep(700)};
+  const myBtn=async(id,label,kind,o)=>{actOnly(C[0]);const p=tutBtn(id,label,kind);ui.show(Object.assign({pos:'top',target:()=>$('#pbtns .gbtn')},o));await p;ui.hide()};
+  const reveal=async(i,h,caller,o)=>{const n=cnt(h,active);C[caller].say('BLÖF!',{kind:'big alert',ms:1300});shake();sfx('bluff');await sleep(900);
+    setCenter(`<div class="cinfo">${chip(i?names[i]+' elini açıyor':'Elini açıyorsun')}</div><div class="revealrow lg">${h.map((k,j)=>`<div class="rc ${k.cols.includes(active)?'gy':''}" style="--i:${j}">${cimg(k)}</div>`).join('')}</div><div class="cinfo">${chip(dotc(active)+' <b>'+n+'</b> / teklif <b>'+bid+'</b>')}</div>`);sfx('flip');await sleep(700);
+    await ui.show(Object.assign({pos:'low',next:'Devam'},o));ui.hide()};
+  const fate=async(i,card,lethal)=>{actOnly(C[i]);setCenter(`<div class="cinfo">${chip((i?names[i]+' · ':'')+'Ölümcül Çekiliş')}${chip('Aktif '+dotc(active)+CN[active])}</div><div class="revealrow"><div class="obj" id="dc"><div class="deck">${imgs(3)}</div></div></div>`);
+    await fly(ART.back,$('#dc'),$('#dc'),{w:70,dur:800,lift:-60,flip:card.img});$('#dc').innerHTML=`<div class="rc ${lethal?'gr':'gy'}">${cimg(card)}</div>`;sfx('flip');await sleep(900);
+    if(lethal){dead[i]=1;await deathFx2({cat:C[i],human:!i,name:names[i]});C[i].die()}else{curse[i].push(active);C[i].mood('happy',1200);sfx('good');await sleep(500)}
+    paint()};
+  const T2=tutCard;
+  const ui=tutUI('bl',7);
+  try{
+    ui.hide();await tutIntro('Renk Blöfü');paint();
+    await round('sari',[T2('sari','sari'),T2('sari','mavi'),T2('yesil','pembe'),T2('murdum','turuncu')]);
+    await ui.show({step:1,pos:'top',next:'Devam',target:()=>$('#orbc'),text:'Her tur 4 kart. Küre o turun <b>Aktif Rengini</b> gösterir: Sarı.'});
+    await myBid(3,{step:2,text:'Teklif, <b>kendi elindeki</b> Sarı kare sayısı: sende 3. Ayarla ve teklif ver.'});
+    await botBid(1,4);await botBid(2,6);
+    await myBtn('call','BLÖF!','d',{step:3,text:'Sıradaki teklifi yükseltir ya da inanmazsa <b>BLÖF!</b> der. 6 çok: bas.'});
+    await reveal(2,[T2('sari','yesil'),T2('sari','pembe'),T2('mavi','eflatun'),T2('mavi','mavi')],0,{step:3,text:'Elinde 2 var, 6 dedi: <b>blöf</b>. Kaybeden teklif sahibi.'});
+    await fate(2,T2('yesil','mavi'),false);
+    await ui.show({step:4,pos:'low',next:'Devam',text:'Kaybeden <b>Ölümcül Çekiliş</b> yapar. Güvende kalırsa o renk üzerinde <b>lanet</b> olur.'});
+    await round('mavi',[T2('mavi','yesil'),T2('pembe','pembe'),T2('turuncu','sari'),T2('murdum','eflatun')]);
+    await botBid(1,4);
+    await myBtn('pas','Pas (3 hak)','n',{step:5,text:'Yükseltmek istemiyorsan <b>Pas</b>. Oyun boyunca yalnız 3 hakkın var.'});pas[0]=1;C[0].say('Pas! (1/3)',{kind:'no',ms:1100});sfx('pass');await sleep(900);
+    await reveal(1,[T2('mavi','mavi'),T2('mavi','pembe'),T2('mavi','turuncu'),T2('yesil','sari')],2,{step:5,text:'Elinde 4 var: teklif <b>doğru</b>. Bu kez BLÖF! diyen kaybeder.'});
+    await fate(2,T2('sari','murdum'),true);
+    await ui.show({step:5,pos:'low',next:'Devam',text:'Kartta aktif renk <b>ya da lanetli rengin</b> (Sarı) çıkarsa elenirsin.'});
+    await round('yesil',[T2('yesil','yesil'),T2('sari','mavi'),T2('pembe','turuncu'),T2('murdum','mavi')]);
+    await botBid(1,3);
+    await myBtn('call','BLÖF!','d',{step:6,text:'Bir de tersini gör: <b>BLÖF!</b> de.'});
+    await reveal(1,[T2('yesil','yesil'),T2('yesil','sari'),T2('mavi','pembe'),T2('turuncu','eflatun')],0,{step:6,text:'3 Yeşil gerçekten var. Yanıldın: çekilişi <b>sen</b> yaparsın.'});
+    await myBtn('d','Kartı çek','d',{step:6,text:'Kartını çek.'});await fate(0,T2('pembe','mavi'),false);
+    await round('pembe',[T2('pembe','pembe'),T2('pembe','sari'),T2('mavi','turuncu'),T2('eflatun','yesil')]);
+    await myBid(5,{step:7,text:'Blöf de yapabilirsin: sende 3 Pembe var, <b>5</b> de.'});
+    await botBid(1,6);
+    await myBtn('call','BLÖF!','d',{step:7,text:'Rakip yükseltti. İnanmıyorsan BLÖF!'});
+    await reveal(1,[T2('pembe','yesil'),T2('pembe','mavi'),T2('sari','turuncu'),T2('murdum','murdum')],0,{step:7,text:'Onda 2 var, 6 dedi: <b>blöf</b>. Yine teklif sahibi kaybeder.'});
+    await fate(1,T2('pembe','turuncu'),true);
+    await tutWin(C[0],'Renk Ustası!','Son ayakta kalan sensin');
+    await tutInfo(ui,['<b>Son ayakta kalan</b> kazanır. Teklif en çok <b>8</b>; 8 denince yalnız BLÖF! ya da Pas.','3 ile 6 kişi oynanır. Maç <b>2 oyun</b> sürer.'],7,{last:'Oyuna başla'});
+    ui.hide();tutSet('miu-tut-bl');return'again'
+  }finally{ui.end()}}
+
+/* ---- tahta oyunlarında ortak: kartın hangi yarısı hangi kareye, kaç kez Çevir ---- */
+const tutRotOf=(N,a,b)=>b===a+N?0:b===a-1?1:b===a-N?2:3;
+/* seçilecek kart parlar; gerekiyorsa Çevir'e basılır; sonra yalnız hedef kare */
+async function tutPlace(ui,o){
+  const{hand,k,cellA,cellB,N,cellEl,ghost,capSel,capRot,capTap}=o;const need=tutRotOf(N,cellA,cellB);
+  showHand(hand,{ok:x=>x===k,onClick:()=>{}});
+  ui.show(Object.assign({target:()=>handEls.get(k.uid),pos:'top'},capSel));
+  await ask(done=>showHand(hand,{ok:x=>x===k,onClick:()=>done()}));
+  const e=handEls.get(k.uid);e.classList.add('picked');let r=0;
+  if(need){await ask(done=>{const im=()=>{const i=handEls.get(k.uid).querySelector('img');i.style.transform=`rotate(${r*90}deg)`+(r%2?' scale(.78)':'')};
+      btns([{id:'rot',label:ic('rot','mini')+' Çevir',kind:'n',pulse:true}],()=>{r++;sfx('flip');im();if(r===need){$('#pbtns').innerHTML='';done()}});
+      ui.show(Object.assign({target:()=>$('#pbtns .gbtn'),pos:'top'},capRot))})}
+  const els=()=>({getBoundingClientRect(){const q=[cellEl(cellA),cellEl(cellB)].map(x=>x.getBoundingClientRect()),l=Math.min(q[0].left,q[1].left),t=Math.min(q[0].top,q[1].top);return{left:l,top:t,width:Math.max(q[0].right,q[1].right)-l,height:Math.max(q[0].bottom,q[1].bottom)-t}}});
+  ui.show(Object.assign({target:els,pos:'top'},capTap));
+  await ask(done=>{const a=cellEl(cellA),b=cellEl(cellB),f=()=>{[a,b].forEach(x=>{x.classList.remove('hot');x.removeEventListener('click',f)});done()};[a,b].forEach(x=>{x.classList.add('hot');x.addEventListener('click',f)})});
+  ui.hide();showHand(hand.filter(x=>x!==k));if(ghost){ghost(k,cellA,cellB);sfx('put');await sleep(500);ghost(null)}}
+
+/* ---- Amiral Battı ---- */
+async function abTut(){
+  SPEED=1;tutSet('miu-hint-ab');const WIDE=window.innerWidth>=700,low=!WIDE&&window.innerHeight<760;
+  if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  const RW=($('#ring').clientWidth||388);
+  const cw=WIDE?Math.max(36,Math.min(60,Math.floor((window.innerHeight-520)/6))):Math.floor(Math.max(30,Math.min(low?40:48,(RW-44-5*ABG)/ABN,(window.innerHeight*1.12-330)/ABN)));
+  const bs=ABN*cw+5*ABG,FT=WIDE?130:(low?70:130),feltH=bs+90,RH=FT+feltH+(low?70:118);
+  const nm=tutPair();
+  const C=setupTable(nm,{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:[]});
+  $('#ring').style.height=RH+'px';C[1].el.style.top=(FT-(low?14:36))+'px';C[0].el.style.top=(FT+feltH+(low?20:30))+'px';
+  if(low){C.forEach(c=>c.el.style.transformOrigin='0 0');C[1].el.style.scale='.52';C[0].el.style.scale='.66'}
+  window.HANDSC=WIDE?1:(low?.62:.8);C.forEach(c=>{c.sub('<b style="color:var(--sari)">Alıştırma</b>');c.slot('')});
+  setCenter(`<div class="abwrap"><div class="abtl" id="abt1"></div><div id="abm"></div></div>`);
+  const PW='<svg viewBox="0 0 24 24"><path d="M12 11.2c-3.1 0-6.3 3.3-6.3 6.1 0 2.1 1.5 3.2 3.2 3.2 1.2 0 2-.6 3.1-.6s1.9.6 3.1.6c1.7 0 3.2-1.1 3.2-3.2 0-2.8-3.2-6.1-6.3-6.1z"/><circle cx="4.5" cy="10.6" r="2.3"/><circle cx="8.9" cy="5.3" r="2.5"/><circle cx="15.1" cy="5.3" r="2.5"/><circle cx="19.5" cy="10.6" r="2.3"/></svg>';
+  const XM='<svg viewBox="0 0 24 24"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/></svg>';
+  const el=$('#abm');el.className='abbd';el.style.cssText=`--cw:${cw}px;--g:${ABG}px;width:${bs}px;height:${bs}px`;
+  let cells=[],sl,gl,ml;
+  const at=i=>{const[x,y]=abXY(i);return`left:${x*(cw+ABG)}px;top:${y*(cw+ABG)}px`};
+  const ship=(k,a,b)=>{const[ax,ay]=abXY(a),[bx,by]=abXY(b),rot=bx===ax?(by>ay?0:180):(bx>ax?270:90),d=document.createElement('div');d.className='abship';
+    d.style.cssText=`left:${Math.min(ax,bx)*(cw+ABG)}px;top:${Math.min(ay,by)*(cw+ABG)}px;width:${(Math.abs(ax-bx)+1)*(cw+ABG)-ABG}px;height:${(Math.abs(ay-by)+1)*(cw+ABG)-ABG}px;--rot:${rot}deg;--cw:${cw}px;--g:${ABG}px`;d.innerHTML=`<img src="${k.img}" alt="${cardName(k)}">`;return d};
+  function board(title,ships,marks){$('#abt1').textContent=title;el.innerHTML='';cells=[];
+    for(let i=0;i<ABS;i++){const b=document.createElement('button');b.className='abc';b.style.cssText=at(i);el.appendChild(b);cells.push(b)}
+    sl=document.createElement('div');sl.className='abships';gl=document.createElement('div');gl.className='abghost';ml=document.createElement('div');ml.className='abmarks';el.append(sl,gl,ml);
+    (ships||[]).forEach(s=>sl.appendChild(ship(s[0],s[1],s[2])));marks&&mark(marks)}
+  const M=new Map();
+  function mark(m){ml.innerHTML='';Object.keys(m).forEach(i=>{const[v,col]=m[i],d=document.createElement('div');d.className='mk m'+v+' pop';d.style.cssText=at(+i);d.innerHTML=v===4?XM:v>1?PW:'';if(v===2)d.style.setProperty('--pc',CH[col]);ml.appendChild(d)})}
+  const ghost=(k,a,b)=>{gl.innerHTML='';if(k)gl.appendChild(ship(k,a,b))};
+  const cellEl=i=>cells[i],I=(x,y)=>y*ABN+x;
+  const boardT=()=>$('#abm');
+  const T2=tutCard;
+  const mine=[T2('sari','sari'),T2('yesil','yesil'),T2('mavi','pembe'),T2('turuncu','eflatun')];
+  const myShips=[[mine[0],I(1,1),I(0,1)],[mine[1],I(3,0),I(3,1)],[mine[2],I(1,3),I(1,4)],[mine[3],I(4,4),I(5,4)]];
+  const ui=tutUI('ab',8);
+  const shot=async(hand,k,a,b,marks,o)=>{await tutPlace(ui,Object.assign({hand,k,cellA:a,cellB:b,N:ABN,cellEl,ghost},o));mark(marks);sfx(Object.values(marks).some(v=>v[0]>2)?'good':'flip');await sleep(500)};
+  try{
+    ui.hide();await tutIntro('Amiral Battı');actOnly(C[0]);
+    board('Senin tahtan');showHand(mine);await sleep(300);
+    await ui.show({step:1,pos:'top',next:'Devam',target:()=>$('#hand'),text:'Gemilerin 4 kart: <b>2 Saf, 2 Hibrit</b>. Onları gizlice tahtana yerleştir.'});
+    await tutPlace(ui,{hand:mine,k:mine[0],cellA:I(1,1),cellB:I(0,1),N:ABN,cellEl,capSel:{step:2,text:'Bir kart seç.'},capRot:{step:2,text:'<b>Çevir</b> ile yönünü değiştir: yan yatır.'},capTap:{step:2,text:'Sürükle ya da sarı kareye dokun.'}});
+    board('Senin tahtan',[myShips[0]]);showHand(mine.slice(1));
+    {const p=tutBtn('rnd','Rastgele','n');ui.show({step:2,pos:'top',target:()=>$('#pbtns .gbtn'),text:'Kalanları hızlıca yerleştir: <b>Rastgele</b>.'});await p;ui.hide()}
+    board('Senin tahtan',myShips);$('#hand').innerHTML='';sfx('deal');
+    await ui.show({step:2,pos:'top',next:'Devam',target:boardT,text:'Gemiler <b>köşeden bile değemez</b>. Yerleşen gemiye dokunursan geri alırsın.'});
+    {const p=tutBtn('ok','Hazır','p');ui.show({step:2,pos:'top',target:()=>$('#pbtns .gbtn'),text:'<b>Hazır</b> de, savaş başlasın.'});await p;ui.hide()}
+    /* atışlar */
+    const m={};let hand=[T2('yesil','yesil'),T2('turuncu','turuncu'),T2('mavi','pembe'),T2('murdum','eflatun')];
+    board(nm[1]+' tahtası');showHand(hand);
+    await shot(hand,hand[0],I(4,0),I(4,1),Object.assign(m,{[I(4,0)]:[1],[I(4,1)]:[1]}),{capSel:{step:3,text:'Rakibin tahtasına bir kart at: <b>2 kareyi</b> yoklar.'},capTap:{step:3,text:'Buraya at.'}});
+    await ui.show({step:3,pos:'top',next:'Devam',target:boardT,text:'Nokta = <b>ıska</b>. Kullandığın kartın yerine aynı türden yenisi gelir.'});
+    ui.hide();actOnly(C[1]);board('Senin tahtan',myShips);$('#hand').innerHTML='';ui.show({step:3,pos:'low',text:'Her atıştan sonra <b>sıra geçer</b>. Rakip de seni yokluyor.'});await sleep(900);ghost(T2('sari','mavi'),I(1,1),I(1,2));await sleep(700);ghost(null);mark({[I(1,1)]:[3],[I(1,2)]:[1]});sfx('good');await sleep(1800);
+    actOnly(C[0]);board(nm[1]+' tahtası',[],m);hand=[T2('mavi','pembe'),T2('turuncu','turuncu'),T2('eflatun','eflatun'),T2('murdum','eflatun')];showHand(hand);
+    await shot(hand,hand[0],I(1,2),I(1,3),Object.assign(m,{[I(1,2)]:[2,'sari'],[I(1,3)]:[1]}),{capSel:{step:4,text:'Yine dene: mavi-pembe kart.'},capTap:{step:4,text:'Buraya at.'}});
+    await ui.show({step:4,pos:'top',next:'Devam',target:()=>cells[I(1,2)],text:'Beyaz pati: gemi var ama renk tutmadı. Patinin rengi o karenin <b>gerçek rengi</b>: Sarı.'});
+    hand=[T2('turuncu','turuncu'),T2('eflatun','eflatun'),T2('murdum','eflatun'),T2('yesil','turuncu')];showHand(hand);
+    {const p=tutBtn('ref','Yenile (2)','n');ui.show({step:5,pos:'top',target:()=>$('#pbtns .gbtn'),text:'Elinde sarı yok. <b>Yenile</b> tüm elini değiştirir: oyun boyunca 2 hak.'});await p;ui.hide()}
+    hand=[T2('sari','sari'),T2('mavi','mavi'),T2('sari','yesil'),T2('pembe','turuncu')];sfx('deal');showHand(hand);
+    await shot(hand,hand[0],I(1,2),I(0,2),Object.assign(m,{[I(1,2)]:[3],[I(0,2)]:[1]}),{capSel:{step:5,text:'Saf Sarı geldi. Seç.'},capRot:{step:5,text:'Yan çevir.'},capTap:{step:5,text:'Beyaz patinin üstüne at.'}});
+    await ui.show({step:6,pos:'top',next:'Devam',target:()=>cells[I(1,2)],text:'<b>Kırmızı pati</b>: doğru renk. Geminin öbür karesi komşularından biri.'});
+    hand=hand.slice(1).concat(T2('yesil','yesil'));showHand(hand);
+    Object.assign(m,{[I(1,1)]:[4],[I(1,2)]:[4],[I(0,1)]:[1]});
+    await shot(hand,hand[0],I(1,1),I(0,1),m,{capSel:{step:6,text:'Üstü mavi olabilir. Saf Mavi’yi seç.'},capRot:{step:6,text:'Yan çevir.'},capTap:{step:6,text:'At!'}});shake();
+    await ui.show({step:6,pos:'top',next:'Devam',target:boardT,text:'İki karesi de bulunan gemi <b>batar</b>: kırmızı çarpılar.'});
+    /* son gemi */
+    ui.hide();await banner('Birkaç tur sonra',{icon:'clock',bg:'var(--mavi)',fg:'#fff',sub:'3 gemi batırdın',ms:1100});
+    const f={[I(1,1)]:[4],[I(1,2)]:[4],[I(3,0)]:[4],[I(3,1)]:[4],[I(4,3)]:[4],[I(4,4)]:[4],[I(1,4)]:[3],[I(2,4)]:[2,'pembe']};
+    board(nm[1]+' tahtası',[],f);hand=[T2('pembe','pembe'),T2('turuncu','turuncu'),T2('sari','mavi'),T2('yesil','eflatun')];showHand(hand);
+    Object.assign(f,{[I(2,4)]:[4],[I(1,4)]:[4],});
+    await shot(hand,hand[0],I(2,4),I(3,4),Object.assign(f,{[I(3,4)]:[1]}),{capSel:{step:7,text:'Son geminin beyaz karesi Pembe. Saf Pembe’yi seç.'},capRot:{step:7,text:'Çevir.'},capTap:{step:7,text:'Bitir!'}});shake();
+    await tutWin(C[0],'Kazandın!','Dört gemiyi de batırdın');
+    await tutInfo(ui,['<b>4 gemiyi ilk batıran</b> kazanır.'],8,{last:'Oyuna başla',anchor:'#hand'});
+    ui.hide();tutSet('miu-tut-ab');return'again'
+  }finally{ui.end()}}
+
+/* ---- Renk Yolu ---- */
+async function yrTut(){
+  SPEED=1;tutSet('miu-hint-yr');const WIDE=window.innerWidth>=700,low=!WIDE&&window.innerHeight<640;
+  const RW=($('#ring').clientWidth||388);
+  const FT=WIDE?96:(low?70:112),TOPR=WIDE?74:70,RH0=WIDE?Math.max(640,Math.min(1000,window.innerHeight-110)):0;
+  const cw=WIDE?Math.floor(Math.max(28,Math.min(54,(RH0-FT-100-TOPR-14-(YN-1)*YG)/YN))):Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));
+  const BW=YN*cw+(YN-1)*YG,feltH=WIDE?RH0-FT-100:TOPR+14+BW,RH=WIDE?RH0:FT+feltH+(low?52:118);
+  const nm=[myName(),...sesNames(3,[myName()])];
+  const C=setupTable(nm,{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',acc:'fut',humans:[]});
+  $('#ring').style.height=RH+'px';if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  {const mid=FT+TOPR+BW/2,sx=BW/2+(WIDE?92:0);C[2].el.style.left='50%';C[2].el.style.top=(WIDE?FT-34:56)+'px';
+   if(WIDE){C[1].el.style.left=`calc(50% + ${sx}px)`;C[3].el.style.left=`calc(50% - ${sx}px)`}else{C[1].el.style.left='91%';C[3].el.style.left='9%'}
+   C[1].el.style.top=C[3].el.style.top=mid+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';if(low){C.forEach(c=>{c.el.style.transformOrigin='0 0';c.el.style.scale='.78'});C[2].el.style.top='56px';C[0].el.style.top=(FT+feltH+20)+'px'}}
+  window.HANDSC=WIDE?1:(low?.62:.74);
+  const tc=['sari','mavi','pembe','yesil'],alive=[true,true,true,true];
+  const own=new Int8Array(YS).fill(-1),colr=new Int8Array(YS).fill(-1);
+  const reset=()=>{own.fill(-1);colr.fill(-1);yBase.forEach((a,s)=>a.forEach(i=>{own[i]=s;colr[i]=yCI(tc[s])}))};
+  const set=(x,y,p,col)=>{const i=y*YN+x;own[i]=p;colr[i]=yCI(col)};
+  const PW='<svg viewBox="0 0 24 24"><path d="M12 11.2c-3.1 0-6.3 3.3-6.3 6.1 0 2.1 1.5 3.2 3.2 3.2 1.2 0 2-.6 3.1-.6s1.9.6 3.1.6c1.7 0 3.2-1.1 3.2-3.2 0-2.8-3.2-6.1-6.3-6.1z"/><circle cx="4.5" cy="10.6" r="2.3"/><circle cx="8.9" cy="5.3" r="2.5"/><circle cx="15.1" cy="5.3" r="2.5"/><circle cx="19.5" cy="10.6" r="2.3"/></svg>';
+  const HM='<svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>';
+  setCenter(`<div class="ywrap" style="padding-top:${WIDE?40:44}px"><div id="ybd"></div></div>`);
+  const el=$('#ybd');el.className='ybd';el.style.cssText=`--cw:${cw}px;--g:${YG}px;width:${BW}px;height:${BW}px`;
+  const cells=Array(YS).fill(null);
+  for(let d=0;d<YS;d++){if(!yAct[d])continue;const[x,y]=yXY(d),b=document.createElement('button');b.className='yc';b.style.cssText=`left:${x*(cw+YG)}px;top:${y*(cw+YG)}px`;b.innerHTML='<i class="yf"></i><span class="yp"></span>';el.appendChild(b);cells[d]=b}
+  const gl=document.createElement('div');gl.className='abghost';el.appendChild(gl);
+  const ghost=(k,a,b)=>{gl.innerHTML='';if(!k)return;const[ax,ay]=yXY(a),[bx,by]=yXY(b),rot=bx===ax?(by>ay?0:180):(bx>ax?270:90),d=document.createElement('div');d.className='abship';
+    d.style.cssText=`left:${Math.min(ax,bx)*(cw+YG)}px;top:${Math.min(ay,by)*(cw+YG)}px;width:${(Math.abs(ax-bx)+1)*(cw+YG)-YG}px;height:${(Math.abs(ay-by)+1)*(cw+YG)-YG}px;--rot:${rot}deg;--cw:${cw}px;--g:${YG}px`;d.innerHTML=`<img src="${k.img}" alt="">`;gl.appendChild(d)};
+  function paint(){const cn=alive.map((al,s)=>al?yConn(own,s):null);
+    for(let d=0;d<YS;d++){const b=cells[d];if(!b)continue;const o=own[d];let cls='yc';if(o===0)cls+=' mine';else if(o>0)cls+=' theirs';
+      if(yBaseOf[d]>=0){cls+=' base';if(!alive[o])cls+=' bdead'}else if(o>=0&&(!alive[o]||!cn[o][d]))cls+=' det';
+      b.className=cls;b.style.setProperty('--pc',o>=0?CH[COLORS[colr[d]]]:'transparent');b.style.setProperty('--oc',o>=0?CH[tc[o]]:'#fff');b.querySelector('.yp').innerHTML=yBaseOf[d]>=0?HM:(o>=0?PW:'')}
+    C.forEach((c,i)=>{c.sub(i?dotc(tc[i])+(alive[i]?'':' elendi'):'<b style="color:var(--sari)">Sarı takım</b>');c.slot('')})}
+  const prune=()=>{for(let e=0;e<4;e++)if(alive[e]){const cn=yConn(own,e);for(let i=0;i<YS;i++)if(own[i]===e&&yBaseOf[i]<0&&!cn[i]){own[i]=-1;colr[i]=-1}}};
+  const I=(x,y)=>y*YN+x,cellEl=i=>cells[i],boardT=()=>$('#ybd'),T2=tutCard;
+  const ui=tutUI('yr',8);
+  /* X karesine hangi renk geleceğine göre kartın iki ucunu yerleştir */
+  async function move(hand,k,X,cx,Y,o){const a=k.cols[0]===cx?X:Y,b=a===X?Y:X;(window.__tutYr=window.__tutYr||[]).push(yLegal(own,colr,0,a,b,yCI(k.cols[0]),yCI(k.cols[1]),yNear(own,colr,0)));
+    await tutPlace(ui,Object.assign({hand,k,cellA:a,cellB:b,N:YN,cellEl,ghost},o));own[a]=own[b]=0;colr[a]=yCI(k.cols[0]);colr[b]=yCI(k.cols[1]);prune();paint();await sleep(600)}
+  try{
+    ui.hide();await tutIntro('Renk Yolu');actOnly(C[0]);reset();paint();await sleep(300);
+    await ui.show({step:1,pos:'top',next:'Devam',target:boardT,text:'Senin üssün altta, rengin <b>Sarı</b>. Yol uzatıp <b>rakip üslerine</b> değeceksin.'});
+    let hand=[T2('sari','mavi'),T2('sari','yesil'),T2('sari','pembe'),T2('sari','turuncu')];showHand(hand);
+    await move(hand,hand[0],I(5,9),'sari',I(5,8),{capSel:{step:2,text:'Her kartında senin rengin var. Sarı-Mavi’yi seç.'},capRot:{step:2,text:'<b>Çevir</b>: sarı ucu üsse baksın.'},capTap:{step:2,text:'Sarı uç üssün yanına gelsin.'}});
+    await ui.show({step:2,pos:'top',next:'Devam',target:boardT,text:'Kartın bir ucu, yolundaki <b>aynı renkli</b> kareye kenardan komşu olmalı. Köşe sayılmaz.'});
+    hand=[T2('sari','mavi'),T2('sari','yesil'),T2('sari','pembe'),T2('sari','turuncu')];showHand(hand);
+    await move(hand,hand[0],I(5,7),'mavi',I(4,7),{capSel:{step:3,text:'Şimdi mavi kareden devam et: kartı seç.'},capRot:{step:3,text:'Mavi uç aşağıdaki maviye gelsin diye <b>Çevir</b>.'},capTap:{step:3,text:'Buraya.'}});
+    /* rakibin karesini boyama ve kopan yol */
+    reset();for(let y=9;y>=6;y--)set(5,y,0,y%2?'sari':'mavi');set(9,5,1,'mavi');set(8,5,1,'yesil');set(7,5,1,'mavi');set(6,5,1,'sari');set(5,5,1,'mavi');set(4,5,1,'pembe');set(3,5,1,'mavi');paint();
+    await ui.show({step:4,pos:'top',next:'Devam',target:boardT,text:'Mavi rakip sağ üsten yol uzatmış. <b>Onun karesini de</b> boyayabilirsin.'});
+    hand=[T2('sari','mavi'),T2('sari','yesil'),T2('sari','pembe'),T2('sari','turuncu')];showHand(hand);
+    await move(hand,hand[0],I(6,6),'mavi',I(6,5),{capSel:{step:4,text:'Yolundaki maviye dayanacak kartı seç.'},capRot:{step:4,text:'<b>Çevir</b>.'},capTap:{step:4,text:'Rakibin karesinin üstüne at.'}});
+    await ui.show({step:4,pos:'top',next:'Devam',target:boardT,text:'Üssüne bağlantısı <b>kopan kareler silinir</b>. Rakibin ucu kayboldu.'});
+    await ui.show({step:4,pos:'top',next:'Devam',target:boardT,text:'Rakibin az önce boyadığı <b>aynı iki kareyi</b> hemen geri alamazsın (🔒).'});
+    hand=[T2('sari','turuncu'),T2('sari','eflatun'),T2('sari','murdum'),T2('sari','yesil')];showHand(hand);
+    {const p=tutBtn('ref','Yenile (2)','n');ui.show({step:5,pos:'top',target:()=>$('#pbtns .gbtn'),text:'Elin işine yaramazsa <b>Yenile</b>: 2 hak. Hiç hamlen yoksa Pas geçilir.'});await p;ui.hide();sfx('deal')}
+    /* eleme */
+    ui.hide();await banner('Birkaç tur sonra',{icon:'clock',bg:'var(--yesil)',fg:'#fff',ms:900});
+    reset();const col=['sari','mavi'];for(let y=9;y>=3;y--)set(5,y,0,y===3?'mavi':col[y%2]);for(let x=9;x>=7;x--)set(x,5,1,'mavi');for(let x=1;x<=3;x++)set(x,5,3,'yesil');paint();
+    hand=[T2('sari','mavi'),T2('sari','yesil'),T2('sari','pembe'),T2('sari','turuncu')];showHand(hand);
+    await move(hand,hand[0],I(5,2),'mavi',I(5,1),{capSel:{step:6,text:'Üstteki üssün dibindesin. Kartı seç.'},capRot:{step:6,text:'<b>Çevir</b>.'},capTap:{step:6,text:'Üssün yanındaki kareye değ!'}});
+    alive[2]=false;C[2].die();shake();sfx('good');paint();await sleep(900);
+    await ui.show({step:6,pos:'low',next:'Devam',text:'Elendi! Her eleme <b>1 puan</b>; son rakibi eleyip oyunu bitiren <b>3 puan</b>.'});
+    await ui.show({step:7,pos:'top',next:'Devam',target:()=>cells[I(5,9)],text:'Dikkat: rakip rengi <b>senin üssünün yanına</b> değerse sen elenirsin.'});
+    /* son iki rakip */
+    for(let x=6;x<=8;x++)set(x,5,0,x%2?'mavi':'sari');set(5,5,0,'mavi');prune();paint();
+    hand=[T2('sari','mavi'),T2('sari','yesil'),T2('sari','pembe'),T2('sari','turuncu')];showHand(hand);
+    alive[3]=false;for(let i=0;i<YS;i++)if(own[i]===3&&yBaseOf[i]<0){own[i]=-1;colr[i]=-1}C[3].die();paint();
+    await ui.show({step:8,pos:'low',next:'Devam',text:'Bir rakip daha elendi. Geriye yalnız sağdaki kaldı.'});
+    await move(hand,hand[0],I(9,5),'sari',I(9,4),{capSel:{step:8,text:'Son hamle: kartı seç.'},capRot:{step:8,text:'<b>Çevir</b>.'},capTap:{step:8,text:'Sağ üssün yanına değ!'}});
+    alive[1]=false;C[1].die();shake();paint();
+    await tutWin(C[0],'Son kalan sensin!','Oyunu bitiren eleme: 3 puan');
+    await tutInfo(ui,['<b>Son kalan</b> kazanır.','30 turda kimse kalamazsa <b>en çok karesi</b> olan kazanır (1 puan); eşitse berabere.'],8,{last:'Oyuna başla',pos:'low'});
+    ui.hide();tutSet('miu-tut-yr');return'again'
+  }finally{ui.end()}}
+
+/* ---- Katil Kim ---- */
+async function kkTut(){
+  SPEED=1;tutSet('miu-hint-kk');
+  const nm=[myName(),...sesNames(6,[myName()])];
+  const C=setupTable(nm,{shape:'round',mb:30,acc:'kupe',D:304,fit:440,over:62,rx:32,sw:64,humans:[]});
+  window.HANDSC=.78;
+  /* sen Sarı köylüsün; Katil: 3. kedi */
+  const col=['sari','mavi','yesil','murdum','turuncu','pembe','eflatun'],KAT=3,alive=Array(7).fill(true),known=new Set([0]);let shield=0,round=1,masum=-1,hand,open=false;
+  const T2=tutCard;
+  const paint=()=>{C.forEach((c,i)=>{c.sub(!alive[i]||known.has(i)?dotc(col[i])+(i?CN[col[i]]:'Köylü'):'');
+      if(i===0)c.tc(ART.pure[col[0]],{me:true,label:'Kimliğin'});else c.tc(!alive[i]||known.has(i)?ART.pure[col[i]]:COSM.backFor({cat:c}),{dead:!alive[i]});
+      c.slot(masum===i?'<span class="tagc">'+ic('check')+' Masum</span>':'')});
+    setCenter(`<div class="cinfo">${chip('Tur <b>'+round+'</b>')}${chip('Hayatta <b>'+alive.filter(Boolean).length+'</b>/7')}</div><div class="shield" id="shd">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<shield?'on':''}">${SHIELD_P}</svg>`).join('')}</div>
+      <div class="revealrow" style="gap:22px;flex-wrap:nowrap;align-items:flex-end"><div class="obj" id="deckobj"><div class="deck">${imgs(3)}</div><span>Deste</span></div><div class="obj chest${open?' open':''}" id="chest">${CHEST_SVG}<span>Gece Sandığı</span></div></div>`);
+    showHand(hand)};
+  const ui=tutUI('kk',9);
+  const give=async(k,o,to,hidden)=>{const tgt=()=>to===-1?$('#chest'):C[to].wrap;ui.show(Object.assign({pos:'top',target:()=>handEls.get(k.uid)},o));
+    const r=await pick('',hand,x=>x===k,null,null,tgt());ui.hide();hand=hand.filter(x=>x!==k);showHand(hand);await fly(COSM.backFor({cat:C[0]}),r.rect||$('#hand'),tgt(),{w:42,dur:520,lift:-50,throw:true});sfx(to===-1?'thud':'put')};
+  const night=async(cards,o)=>{ui.hide();setTod('night');sleepAll(C.filter((c,i)=>alive[i]));await banner('Gece',{icon:'moon',bg:'var(--ink3)',fg:'var(--cream)',sub:'Sandık açılıyor…',ms:1000,sfx:'night'});
+    open=true;$('#chest').classList.add('open');wakeAll(C);await sleep(500);
+    const f=$('#felt'),nr=document.createElement('div');nr.id='nrev';nr.innerHTML=cards.map((k,i)=>`<div class="rc ${isSafM(k)?'gy':(k.kind==='hyb'&&k.cols.includes('murdum')?'gr':'')}" style="--i:${i}">${cimg(k)}</div>`).join('');
+    nr.style.left=(f.offsetLeft+f.offsetWidth/2)+'px';nr.style.top=(f.offsetTop+f.offsetHeight/2)+'px';nr.style.width=Math.round(f.offsetWidth*.96)+'px';$('#ring').appendChild(nr);sfx('flip');await sleep(1200);
+    await ui.show(Object.assign({pos:'low',next:'Devam'},o));ui.hide();nr.remove();open=false;setTod('day')};
+  const kill=async i=>{alive[i]=false;C[i].mood('shock',800);sfx('skull');shake();await sleep(400);C[i].die();paint();await sleep(500)};
+  try{
+    ui.hide();await tutIntro('Katil Kim');hand=[T2('murdum','murdum'),T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe')];paint();await sleep(400);
+    await ui.show({step:1,pos:'top',next:'Devam',target:()=>C[0].el,text:'7 kedi, biri gizli <b>Katil</b> (Mürdüm). Sen <b>Sarı köylüsün</b>; kimliğini yalnız sen bilirsin.'});
+    actOnly(C[6]);ui.show({step:2,pos:'top',text:'Sıran gelince <b>solundaki</b> kedinin uzattığı kartı alır, desteden bir kart çekersin.'});
+    const got=T2('mavi','eflatun'),drawn=T2('pembe','yesil');await fly(COSM.backFor({cat:C[6]}),C[6].wrap,$('#hand'),{w:46,dur:600});hand.push(got);showHand(hand,{fresh:new Set([got.uid])});await sleep(800);
+    actOnly(C[0]);await fly(drawn.img,$('#deckobj'),$('#hand'),{w:46,dur:600});hand.push(drawn);showHand(hand,{fresh:new Set([drawn.uid])});await sleep(2200);
+    await give(hand[0],{step:3,text:'<b>Gece Sandığı</b>’na gizlice bir kart koy. Saf Mürdüm’ü seç.'},-1);
+    await give(hand[1],{step:4,text:'Sonra <b>sağındaki</b> kediye bir kart ver. Yine 4 kartın kalır.'},1);
+    await night([T2('murdum','murdum'),T2('yesil','mavi'),T2('murdum','turuncu'),T2('pembe','eflatun')],{step:5,text:'Sandıkta <b>Saf Mürdüm</b> varsa Kızıl Kalkan çalışır: <b>kimse ölmez</b>. Üçüncü kalkanda Katil ölür.'});
+    shield=1;round=2;paint();sfx('shield');await sleep(600);
+    await night([T2('murdum','yesil'),T2('murdum','mavi'),T2('murdum','mavi'),T2('turuncu','pembe')],{step:6,text:'Kalkan yoksa her <b>Mürdüm hibriti</b>, öbür rengin sahibini vurur. Aynı kişiye <b>2 kart</b> gelirse kurtulur.'});
+    paint();await banner('Çifte saldırı: Mavi kurtuldu',{icon:'shield',bg:CH.mavi,fg:'#2a1226',ms:1200});
+    await kill(2);known.add(2);paint();
+    await ui.show({step:6,pos:'low',next:'Devam',target:()=>C[2].wrap,text:'Yeşil öldü ve rengi açıklandı. <b>Mürdüm+Sarı</b> sandığa girerse hedef sen olursun.'});
+    /* sorgu */
+    hand=[T2('murdum','sari'),T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe')];paint();
+    await ui.show({step:7,pos:'top',next:'Devam',target:()=>$('#hand'),text:'2. turdan itibaren elinde <b>2 Mürdüm karesi + 2 kendi rengin</b> varsa sorgu açabilirsin. Sende var.'});
+    {const p=tutBtn('y','Sorguya çek','p');ui.show({step:7,pos:'top',target:()=>$('#pbtns .gbtn'),text:'<b>Sorguya çek</b>’e bas. (Rengin herkese açıklanır, o yüzden Katil sorgu açamaz.)'});await p;ui.hide()}
+    ui.show({step:7,pos:'low',target:()=>C[KAT].wrap,text:'Şüpheliye dokun.'});await chooseObj('',{[KAT]:C[KAT].wrap});ui.hide();
+    const sh=[T2('murdum','turuncu'),T2('murdum','mavi'),T2('murdum','pembe'),T2('eflatun','yesil')];C[0].say('SORGU!',{kind:'big alert',ms:1200});sfx('ding');
+    setCenter(`<div class="cinfo">${chip(nm[KAT]+' elini gösteriyor')}${chip(dotc('murdum')+' <b>'+cnt(sh,'murdum')+'</b> Mürdüm karesi')}</div><div class="revealrow lg">${sh.map((k,i)=>`<div class="rc ${k.cols.includes('murdum')?'gr':''}" style="--i:${i}">${cimg(k)}</div>`).join('')}</div><div class="board"><small>İnfaz</small><span class="num" id="vi">0</span><span>·</span><span class="num" id="vb">0</span><small>Beraat</small></div>`);sfx('flip');await sleep(1200);
+    {const p=tutBtn('i','İnfaz','d');ui.show({step:8,pos:'top',dim:'soft',target:()=>$('#pbtns .gbtn'),text:'Sorgulanan dışında herkes oy verir. Eşitlikte beraat. Sen <b>İnfaz</b> de.'});await p;ui.hide()}
+    let inf=1,ber=0;$('#vi').textContent=1;for(const[i,y]of[[1,1],[4,1],[5,0],[6,1]]){C[i].say(y?'İnfaz!':'Beraat',{kind:y?'alert':'yes',ms:900});sfx(y?'bad':'pop');y?inf++:ber++;$('#vi').textContent=inf;$('#vb').textContent=ber;await sleep(450)}
+    await sleep(500);alive[KAT]=false;known.add(KAT);C[KAT].die();sfx('boom');shake();paint();
+    await tutWin(C[0],'Köy kazandı!','Sorguda Katil’in kimliği açıldı');
+    await tutInfo(ui,['Masum biri infaz edilirse ölür. Sorguyu açan <b>Masum</b> olur, sorguya çekilemez ve 4 yeni kart alır.','<b>Köy</b> kazanır: Katil infaz edilirse, 3. kalkanda ölürse ya da geri kalan herkesin rengi sorguda açılırsa.','<b>Katil</b> kazanır: hayatta yalnız <b>2 kişi</b> kalırsa.','Katil sensen: hedefinin rengini taşıyan <b>Mürdüm hibritini</b> sandığa at ve yakalanma.'],9,{last:'Oyuna başla',pos:'low'});
+    ui.hide();tutSet('miu-tut-kk');return'again'
+  }finally{ui.end()}}
 /*TUT-END*/
 /* ---------- Renk Blöfü ---------- */
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
@@ -2299,6 +2626,7 @@ const Phi=z=>.5*(1+erf(z/Math.SQRT2));
 async function bluff(n){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='bl')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'bl'))return blTut();
   if(cfg)n=cfg.seats.length;
   const seatsG=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):null;
   if(cfg)cfg.live=seatsG;
@@ -2423,6 +2751,7 @@ async function deathFx2(p){const c=p.cat;await banner(p.human?'Elendin!':'Ölüm
 /* ---------- Pati (eski adıyla Pati) ---------- */
 const rzPure=k=>k.kind==='pure',rzShare=(a,b)=>a.cols.some(c=>b.cols.includes(c)),rzSame=(a,b)=>vkey(a.cols)===vkey(b.cols);
 async function zincir(n){
+  if(typeof tutWanted==='function'&&tutWanted(null,'rz'))return rzTut();
   SPEED=1;n=Math.max(2,Math.min(6,(n|0)||4));
   const nm=sesNames(n-1,[myName()]);
   const P=[{name:myName(),human:true},...nm.map(x=>({name:x,human:false}))];
@@ -2916,6 +3245,7 @@ function abBotMove(M,K,hand,rf){
 async function amiral(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='ab')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'ab'))return abTut();
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
   if(cfg)cfg.live=seats;
   const mi=Math.max(0,seats.findIndex(x=>x.local)),oi=1-mi,WIDE=window.innerWidth>=700;
@@ -3242,6 +3572,7 @@ function yBotMove(own,colr,p,hand,alive,rf,eps){
 async function yol(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='yr')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'yr'))return yrTut();
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},...sesNames(3,[myName()]).map(n=>({name:n,kind:'bot'}))];
   if(cfg)cfg.live=seats;
   const mi=Math.max(0,seats.findIndex(x=>x.local)),WIDE=window.innerWidth>=700;
