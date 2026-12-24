@@ -2083,7 +2083,7 @@ async function okTut(){
     ui.hide();await banner('Alıştırma eli',{icon:'paw',bg:'var(--yesil)',fg:'#1f3410',sub:'Oynayarak öğren',ms:1100});
     actOnly(P[0].cat);paint();await sleep(500);
     await ui.show({step:1,target:cards,pips:sari(),next:'Devam',text:'Her kartta <b>2 renk karesi</b> var. 4 kartında aynı renkten <b>5 kare</b> topla.'});
-    ui.show({step:2,target:()=>$('#odeck'),pips:sari(),text:'Sıra sende. <b>Desteden</b> bir kart çek.'});
+    ui.show({step:2,target:()=>$('#center .okrow'),pips:sari(),text:'<b>Desteden</b> ya da <b>açık karttan</b> çekilir. Açıkta sarı yok: desteden çek.'});
     await chooseObj('',{d:$('#odeck')});ui.hide();
     hand.push(drawn);await fly(drawn.img,$('#odeck'),$('#hand'),{w:60,dur:560});showHand(hand,{fresh:new Set([drawn.uid])});
     await sleep(350);
