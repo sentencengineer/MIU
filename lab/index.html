@@ -5247,11 +5247,12 @@ const pmb=document.createElement('button');pmb.id='pmb';pmb.type='button';pmb.se
 const pm=document.createElement('div');pm.id='pm';pm.hidden=true;document.body.appendChild(pm);let held=false;
 const resume=()=>{pm.hidden=true;if(held){held=false;holdFree()}};
 pmb.onclick=()=>{const off=!online();if(off&&!HOLD){HOLD=new Promise(r=>HOLDR=r);held=true}
- pm.innerHTML=`<div class="pg"><div class="woodh">${off?'MOLA':'MENÜ'}</div><button class="go" data-a="go">Devam et</button><button data-a="rl">Kurallar</button><button data-a="spd">${$q('#spd').textContent||'Oyun hızı'}</button><div class="two"><button data-a="mus">Müzik</button><button data-a="snd">Ses</button></div>${off?'<button class="danger" data-a="rst">Yeniden başlat</button>':''}<button class="danger" data-a="back">Ana menüye dön</button></div>`;
+ pm.innerHTML=`<div class="pg"><div class="woodh">${off?'MOLA':'MENÜ'}</div><button class="go" data-a="go">Devam et</button><button data-a="rl">Kurallar</button>${off&&$q('#stage').dataset.m==='ok'&&typeof okTut==='function'?'<button data-a="tut">Öğreticiyi başlat</button>':''}<button data-a="spd">${$q('#spd').textContent||'Oyun hızı'}</button><div class="two"><button data-a="mus">Müzik</button><button data-a="snd">Ses</button></div>${off?'<button class="danger" data-a="rst">Yeniden başlat</button>':''}<button class="danger" data-a="back">Ana menüye dön</button></div>`;
  pm.hidden=false;try{sfx('pop')}catch(e){}};
 pm.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===pm)resume();return}const a=b.dataset.a;e.stopPropagation();
  if(a==='go')return resume();
  if(a==='rl')return $q('#rl').click();
+ if(a==='tut'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bu el biter. Tekrar dokun';return}resume();window.TUTFORCE=1;launch('ok');return}
  if(a==='spd'){$q('#spd').click();b.textContent=$q('#spd').textContent;return}
  if(a==='mus'||a==='snd')return openVol(b,a==='mus');
  if(a==='rst'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misin? Tekrar dokun';return}resume();const r=$q('#rst');r.click();r.click();return}
