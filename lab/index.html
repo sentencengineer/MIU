@@ -2029,13 +2029,13 @@ async function okey(){
 
 /*TUT-BEGIN*/
 /* ---------- Renk Okeyi öğreticisi (oynatarak öğretir; yalnız tek kişilik) ---------- */
-const tutGet=()=>{try{return localStorage.getItem('miu-tut-ok')}catch(e){return 1}},tutSet=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
-function tutWanted(cfg){const f=window.TUTFORCE;window.TUTFORCE=0;return !cfg&&!AUTO()&&(f||!tutGet())}
-function tutUI(){
+const tutGet=m=>{try{return localStorage.getItem('miu-tut-'+m)}catch(e){return 1}},tutSet=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+function tutWanted(cfg,m='ok'){const f=window.TUTFORCE;window.TUTFORCE=0;return !cfg&&!AUTO()&&(f||!tutGet(m))}
+function tutUI(mode='ok',n=7){
   const spot=document.createElement('div');spot.id='tspot';spot.className='off';
   const box=document.createElement('div');box.id='tbox';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
   document.body.append(spot,box);document.body.classList.add('tuton');
-  let tgt=null,dim=true,anchor=null;
+  let tgt=null,dim=true,anchor=null,pos=null;
   function place(){
     const cov=['#pm','#modal'].some(q=>{const e=document.querySelector(q);return e&&!e.hidden});box.style.visibility=spot.style.visibility=cov?'hidden':'';
     const t=tgt&&tgt(),vw=document.documentElement.clientWidth,vh=window.visualViewport?visualViewport.height:innerHeight;
@@ -2043,7 +2043,8 @@ function tutUI(){
     if(r&&dim){spot.className='';spot.style.cssText=`left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`}else spot.className='off';
     if(box.hidden)return;
     const bw=box.offsetWidth,bh=box.offsetHeight;let x=(vw-bw)/2,y,tail='';
-    if(r){x=Math.max(10,Math.min(vw-bw-10,r.l+r.w/2-bw/2));
+    if(pos){y=pos==='top'?8:vh-bh-10}
+    else if(r){x=Math.max(10,Math.min(vw-bw-10,r.l+r.w/2-bw/2));
       if(r.t-bh-14>=8){y=r.t-bh-14;tail='down'}else if(r.t+r.h+bh+14<=vh-8){y=r.t+r.h+14;tail='up'}else y=8;
       box.style.setProperty('--ax',Math.max(20,Math.min(bw-20,r.l+r.w/2-x))+'px')}
     else{const a=anchor&&document.querySelector(anchor);const q=a&&a.getBoundingClientRect();y=q&&q.height?Math.max(8,Math.min(vh-bh-10,q.top+(q.height-bh)/2)):vh-bh-14}
@@ -2052,12 +2053,12 @@ function tutUI(){
   let last=-1;
   return{
     /* o: {text, step, target, dim, anchor, pips, next} */
-    show(o){tgt=o.target||null;dim=o.dim!==false;anchor=o.anchor||null;box.hidden=false;
+    show(o){tgt=o.target||null;dim=o.dim!==false;anchor=o.anchor||null;pos=o.pos||null;box.hidden=false;
       const pips=o.pips==null?'':`<div class="tpips"><span>Sarı</span>${[0,1,2,3,4].map(i=>`<i class="${i<o.pips?'on':''}${i<o.pips&&i>=last&&last>=0?' pop':''}"></i>`).join('')}<b>${o.pips}/5</b></div>`;
       if(o.pips!=null)last=o.pips;
       const rb=o.rb?`<div class="tpips rb">${COLORS.map(c=>`<i class="${o.rb.includes(c)?'on':''}" style="--c:${CH[c]}" title="${CN[c]}"></i>`).join('')}<b>${o.rb.length}/7</b></div>`:'';
-      box.innerHTML=`<p>${o.text}</p>${pips}${rb}<div class="tfoot"><span class="tdots">${[1,2,3,4,5,6].map(i=>`<i class="${i===o.step?'on':''}"></i>`).join('')}</span><button type="button" class="tskip">Geç</button>${o.next?`<button type="button" class="gbtn p s tnext">${o.next}</button>`:''}</div>`;
-      box.querySelector('.tskip').onclick=()=>{sfx('tap');tutSet('miu-tut-ok');launch('ok')};
+      box.innerHTML=`<p>${o.text}</p>${pips}${rb}<div class="tfoot"><span class="tdots">${Array.from({length:n},(_,i)=>i+1).map(i=>`<i class="${i===o.step?'on':''}"></i>`).join('')}</span><button type="button" class="tskip">Geç</button>${o.next?`<button type="button" class="gbtn p s tnext">${o.next}</button>`:''}</div>`;
+      box.querySelector('.tskip').onclick=()=>{sfx('tap');tutSet('miu-tut-'+mode);launch(mode)};
       if(!o.next)place();
       else{place();return ask(done=>{box.querySelector('.tnext').onclick=()=>{sfx('tap');done()}})}},
     hide(){tgt=null;box.hidden=true;spot.className='off'},
@@ -2128,8 +2129,168 @@ async function okTut(){
     setCenter(`<div class="revealrow lg">${w2.keep.map((k,i)=>`<div class="rc gy" style="--i:${i}">${cimg(k)}</div>`).join('')}</div>`);$('#hand').innerHTML='';
     burstAt(P[0].cat.wrap,{n:36,speed:7,shapes:['star','circle','paw']});
     await banner('Gökkuşağı!',{icon:'star',bg:'var(--sari)',fg:'#3a1a2a',sub:'Yedi rengin hepsi: 3 puan',ms:1600});FX.confetti();
-    await ui.show({step:6,anchor:'#hand',next:'Oyuna başla',rb:have(w2.keep),text:'Hazırsın! <b>5 aynı renk</b> 1 puan, <b>7 farklı renk</b> 3 puan.'});
+    await ui.show({step:6,anchor:'#hand',next:'Devam',rb:have(w2.keep),text:'<b>5 aynı renk</b> 1 puan, <b>7 farklı renk</b> 3 puan.'});
+    await ui.show({step:7,anchor:'#hand',next:'Devam',text:'Başlayan <b>5 kartla</b> gelir ve çekmeden atar. <b>İlk turda</b> kimse el açamaz.'});
+    await ui.show({step:7,anchor:'#hand',next:'Oyuna başla',text:'Maç <b>5 el</b>: sonunda en çok puanı olan kazanır. Eşitlikte son eli alan öne geçer.'});
     ui.hide();return'again'
+  }finally{ui.end()}}
+/* ---- ortak parçalar ---- */
+const TUT_MODES=['ok','es','rd','vm'];
+const tutCard=(a,b)=>{const d=mkDeck();return d.find(k=>k.cols[0]===a&&k.cols[1]===b)||d.find(k=>k.cols[0]===b&&k.cols[1]===a)};
+async function tutIntro(title){await banner('Alıştırma',{icon:'paw',bg:'var(--yesil)',fg:'#1f3410',sub:title,ms:1100})}
+async function tutWin(P,title,sub){P.mood('happy',1600);sfx('win');burstAt(P.wrap,{n:36,speed:7,shapes:['star','circle','paw']});await banner(title,{icon:'crown',bg:'var(--sari)',fg:'#3a1a2a',sub,ms:1500});FX.confetti()}
+const tutPair=()=>{const n=sesNames(1,[myName()])[0];return[myName(),n]};
+
+/* ---- Eşleştirme ---- */
+async function esTut(){
+  SPEED=1;tutSet('miu-hint-es');const WIDE=window.innerWidth>=700;
+  if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  const RW=($('#ring').clientWidth||388),low=window.innerHeight<760;
+  const cw=WIDE?86:Math.min(low?62:74,Math.floor((RW-110)/3)),gp=14,gx=18,gridH=Math.round(2*cw*2.03+gp),FT=low?74:150,feltH=gridH+112,RH=FT+feltH+(low?78:118);
+  const nm=tutPair();
+  const C=setupTable(nm,{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:[]});
+  $('#ring').style.height=RH+'px';C[1].el.style.top=(FT-(low?14:36))+'px';C[0].el.style.top=(FT+feltH+(low?20:30))+'px';
+  if(low&&!WIDE){C.forEach(c=>c.el.style.transformOrigin='0 0');C[1].el.style.scale='.52';C[0].el.style.scale='.66'}
+  const pts=[0,0],paint=()=>C.forEach((c,i)=>{c.sub(`<b style="color:var(--sari)">${pts[i]} eş</b>`);c.slot('')});
+  const fam=[tutCard('sari','mavi'),tutCard('yesil','pembe'),tutCard('turuncu','eflatun')];
+  const layout=[0,1,2,1,0,2];
+  setCenter(`<div class="esgrid" id="esg"></div>`);const g=$('#esg');
+  g.style.setProperty('--cols',3);g.style.setProperty('--cw',cw+'px');g.style.setProperty('--gp',gp+'px');g.style.setProperty('--gx',gx+'px');g.style.height=gridH+'px';g.style.justifyContent='center';
+  const cells=layout.map((f,i)=>{const b=document.createElement('button');b.className='esc';b.setAttribute('aria-label','Kapalı kart');b.innerHTML=`<span class="in"><img class="bk" src="${ART.back}" alt=""><img class="fr" src="${fam[f].img}" alt="${cardName(fam[f])}"></span>`;g.appendChild(b);return{f,el:b,k:fam[f]}});
+  const flip=(i,up)=>{cells[i].el.classList.toggle('up',up);if(up)sfx('flip')};
+  /* yalnız listedeki kartlar açılabilir; hangisine dokunulduysa onu döndürür */
+  const tap=list=>ask(done=>{list.forEach(i=>{const e=cells[i].el;e.classList.add('hot');e.onclick=()=>{list.forEach(j=>{cells[j].el.classList.remove('hot');cells[j].el.onclick=null});flip(i,true);done(i)}})});
+  const cellT=i=>()=>cells[i].el,gridT=()=>$('#esg');
+  const take=async(a,b,who)=>{const e=[cells[a].el,cells[b].el];e.forEach(x=>x.classList.add('ok'));sfx('good');C[who].mood('happy',900);await sleep(550);pts[who]++;
+    await Promise.all([a,b].map(i=>fly(cells[i].k.img,cells[i].el,C[who].wrap,{w:cw+6,dur:520,throw:true})));e.forEach(x=>{x.classList.add('gone');x.classList.remove('ok','up')});sfx('ding');paint()};
+  const miss=async(a,b,who)=>{const e=[cells[a].el,cells[b].el];sfx('bad');C[who].mood(who?'no':'sad',900);e.forEach(x=>x.classList.add('no'));await sleep(800);e.forEach(x=>x.classList.remove('no'));flip(a,false);flip(b,false);await sleep(450)};
+  const ui=tutUI('es',6);
+  try{
+    ui.hide();await tutIntro('Eşleştirme');actOnly(C[0]);paint();await sleep(400);
+    await ui.show({step:1,target:gridT,next:'Devam',text:'Her kartın bir <b>eşi</b> var. <b>En çok eşi</b> toplayan kazanır.'});
+    ui.show({step:2,pos:'low',target:cellT(0),text:'Bir kart aç.'});await tap([0]);await sleep(500);
+    ui.show({step:2,pos:'low',target:cellT(4),text:'Her turda <b>iki kart</b> açılır. Eşi burada, onu aç.'});await tap([4]);await sleep(500);ui.hide();await take(0,4,0);
+    ui.show({step:3,pos:'low',target:cellT(1),text:'Eşleşti! Kartlar senin ve <b>bir kez daha</b> açarsın.'});await tap([1]);await sleep(450);
+    ui.show({step:3,pos:'low',target:cellT(2),text:'Şimdi bunu aç.'});await tap([2]);await sleep(600);
+    await ui.show({step:3,target:gridT,next:'Devam',text:'Eşleşmedi: kartlar kapanır, sıra <b>rakibe</b> geçer. Yerlerini aklında tut.'});ui.hide();await miss(1,2,0);
+    actOnly(C[1]);ui.show({step:4,anchor:'#seats .seat.mine',text:'Rakip açarken de izle, kartların yerini öğrenirsin.'});
+    C[1].mood('think',700);await sleep(900);flip(5,true);await sleep(800);flip(3,true);await sleep(1700);await miss(5,3,1);
+    actOnly(C[0]);
+    ui.show({step:5,pos:'low',target:cellT(2),text:'Sıra sende. Az önce ikisini de gördün: önce bunu aç.'});await tap([2]);await sleep(400);
+    ui.show({step:5,pos:'low',target:cellT(5),text:'Rakibin açtığı kart bunun eşiydi.'});await tap([5]);await sleep(500);ui.hide();await take(2,5,0);
+    ui.show({step:5,pos:'low',target:gridT,text:'Son çifti kendin aç.'});const x=await tap([1,3]);await sleep(350);await tap([x===1?3:1]);await sleep(500);ui.hide();await take(1,3,0);
+    await tutWin(C[0],'Kazandın!','3 – 0');
+    await ui.show({step:6,anchor:'#seats .seat.mine',next:'Devam',text:'Eş sayısı eşitse <b>daha az kaçıran</b> kazanır. O da eşitse berabere.'});
+    await ui.show({step:6,anchor:'#seats .seat.mine',next:'Oyuna başla',text:'12 kartta maç <b>en iyi 3</b> oyundur. 36 kartta eşler <b>üçlü</b>dür: üç kart açarsın.'});
+    ui.hide();tutSet('miu-tut-es');return'again'
+  }finally{ui.end()}}
+
+/* ---- Renk Dörtlüsü ---- */
+async function rdTut(){
+  SPEED=1;tutSet('miu-hint-rd');const WIDE=window.innerWidth>=700;
+  if(WIDE)$('#ring').style.width='min(100%,1100px)';
+  const RW=($('#ring').clientWidth||388);let gx=WIDE?12:4,FT,cw,RH,feltH,bh;
+  if(WIDE){FT=150;RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(34,Math.min(90,(feltH-88)/RDH/2.03,(RW-60-(RDW-1)*gx)/RDW)));bh=Math.round(RDH*cw*2.03)}
+  else{cw=Math.floor(Math.min(56,(RW-44-(RDW-1)*gx)/RDW));FT=74;bh=Math.round(RDH*cw*2.03);feltH=bh+84;RH=FT+feltH+52}
+  const ch=cw*2.03,nm=tutPair();
+  const C=setupTable(nm,{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',big:true,acc:'fut',humans:[]});
+  $('#ring').style.height=RH+'px';C[1].el.style.top=(FT-36)+'px';C[0].el.style.top=(FT+feltH+(WIDE?38:30))+'px';
+  if(!WIDE){C[1].el.style.top=(FT-14)+'px';C[1].el.style.transformOrigin=C[0].el.style.transformOrigin='0 0';C[1].el.style.scale='.52';C[0].el.style.top=(FT+feltH+20)+'px';C[0].el.style.scale='.66'}
+  window.HANDSC=WIDE?1:.66;C.forEach(c=>{c.sub('<b style="color:var(--sari)">Alıştırma</b>');c.slot('')});
+  let bd,board,colEls;
+  const K=(top,bot)=>{const k=tutCard(top,bot);return k.cols[0]===top?k:Object.assign({},k,{cols:[top,bot],rot:true})};
+  function build(cols){
+    bd=Array.from({length:RDW},(_,c)=>(cols[c]||[]).slice());
+    const bw=RDW*cw+(RDW-1)*gx;
+    setCenter(`<div class="rdwrap"><div class="rdboard" id="rdb" style="--cw:${cw}px;--ch:${ch}px;--gx:${gx}px;width:${bw}px;height:${Math.round(ch*RDH)}px">${bd.map(col=>`<button class="rdcol">${Array.from({length:RDH},(_,r)=>col[r]?`<div class="rdslot on"><img src="${col[r].img}" alt="${cardName(col[r])}"${col[r].rot?' class="rot"':''}></div>`:'<div class="rdslot"></div>').join('')}</button>`).join('')}</div></div>`);
+    board=$('#rdb');colEls=[...board.querySelectorAll('.rdcol')]}
+  /* istenen kart seçilir, gerekiyorsa döndürülür, sonra yalnız hedef sütun açılır */
+  async function move(hand,want,col,rotate,say1,say2,say3){
+    const cardT=()=>handEls.get(want.uid),colT=()=>colEls[col];
+    showHand(hand,{ok:k=>k===want,onClick:()=>{}});
+    ui.show(Object.assign({target:cardT,pos:'top'},say1));
+    await ask(done=>{showHand(hand,{ok:k=>k===want,onClick:()=>done()})});
+    handEls.get(want.uid).classList.add('picked');let o=want;
+    if(rotate){const rb=()=>$('#pbtns .gbtn');
+      await ask(done=>{btns([{id:'rot',label:ic('rot','mini')+' Döndür',kind:'n'}],()=>{handEls.get(want.uid).classList.add('rot');sfx('flip');done()});ui.show(Object.assign({target:rb,pos:'top'},say2))});
+      $('#pbtns').innerHTML='';o=rdOri(want)[1]}
+    ui.show(Object.assign({target:colT},say3));
+    await ask(done=>{const e=colEls[col];e.classList.add('hot');e.onclick=()=>{e.classList.remove('hot');e.onclick=null;done()}});ui.hide();
+    const slot=colEls[col].children[bd[col].length];bd[col].push(o);showHand(hand.filter(k=>k!==want));
+    await fly(want.img,C[0].wrap,slot,{w:cw+4,dur:520,throw:true,quiet:true});slot.innerHTML=`<img src="${want.img}" alt="${cardName(o)}"${o.rot?' class="rot"':''}>`;slot.classList.add('on','drop');sfx('put');await sleep(300);
+    const line=rdLine(bd);if(line){line.cells.forEach(([c,r])=>{const d=document.createElement('div');d.className='rdwin';d.style.cssText=`left:${c*(cw+gx)}px;bottom:${r*ch/2}px;width:${cw}px;height:${ch/2}px;--wc:${CH[line.col]}`;board.appendChild(d)});sfx('good');await sleep(900)}
+    return line}
+  const boardT=()=>$('#rdb');
+  const ui=tutUI('rd',5);
+  try{
+    ui.hide();await tutIntro('Renk Dörtlüsü');actOnly(C[0]);
+    /* 1: yan yana */
+    build([[K('mavi','sari')],[K('yesil','sari')],[K('pembe','sari')]]);showHand([]);await sleep(400);
+    await ui.show({step:1,target:boardT,next:'Devam',text:'Aynı renkten <b>4 kareyi</b> dizen kazanır. Her kart bir sütuna düşer ve <b>2 kare</b> kaplar.'});
+    const s=K('sari','sari');
+    await move([s,K('turuncu','eflatun'),K('yesil','murdum'),K('mavi','pembe')],s,3,false,{step:2,text:'<b>Yan yana:</b> altta 3 sarı var. Sarı kartı seç.'},null,{step:2,text:'Şimdi bu sütuna bırak.'});
+    await banner('Yan yana 4!',{icon:'bolt',bg:'var(--sari)',fg:'#3a1a2a',ms:1100});
+    /* 2: üst üste */
+    ui.hide();build([[K('pembe','yesil')],[],[],[K('mavi','mavi')]]);const m=K('mavi','mavi');await sleep(300);
+    await move([m,K('pembe','turuncu'),K('sari','eflatun'),K('yesil','yesil')],m,3,false,{step:3,text:'<b>Üst üste:</b> mavi kartı seç.'},null,{step:3,text:'Mavinin üstüne bırak: 2 + 2 kare.'});
+    await banner('Üst üste 4!',{icon:'bolt',bg:'var(--sari)',fg:'#3a1a2a',ms:1100});
+    /* 3: çapraz + döndürme + rakibin hattı */
+    ui.hide();build([[K('mavi','yesil')],[K('yesil','pembe')],[K('turuncu','sari'),K('mavi','yesil')],[K('eflatun','pembe')]]);
+    const h=mkDeck().find(k=>k.kind==='hyb'&&k.cols[1]==='yesil');await sleep(300);
+    await ui.show({step:4,target:boardT,next:'Devam',text:'<b>Çapraz</b> da sayılır (iki yöne). Bu yeşil hattı rakip başlattı; <b>bitiren kazanır</b>.'});
+    await move([h,K('pembe','pembe'),K('turuncu','mavi'),K('murdum','sari')],h,3,true,{step:4,text:'Yeşili olan kartı seç.'},{step:4,text:'Yeşil altta kaldı. <b>Döndür</b> ve üste al.'},{step:4,text:'Şimdi bu sütuna bırak.'});
+    await tutWin(C[0],'Çapraz 4!','Rakibin hattını sen bitirdin');
+    await ui.show({step:5,anchor:'#hand',next:'Devam',text:'Elindeki <b>4 kart bitince</b> 4 yeni kart gelir. Tahta dolar da dörtlü çıkmazsa <b>berabere</b>.'});
+    await ui.show({step:5,anchor:'#hand',next:'Oyuna başla',text:'Maç <b>en iyi 3</b> oyundur: 2 oyun alan kazanır.'});
+    ui.hide();tutSet('miu-tut-rd');return'again'
+  }finally{ui.end()}}
+
+/* ---- Var mı Yok mu ---- */
+async function vmTut(){
+  SPEED=1;tutSet('miu-hint-vm');
+  const nm=tutPair();
+  const C=setupTable(nm,{rh:600,ft:'40%',fb:'20%',fl:'4%',big:true,acc:'gozlem',humans:[]});
+  const mine=[tutCard('yesil','turuncu'),tutCard('murdum','eflatun')],opp=[tutCard('sari','mavi'),tutCard('pembe','pembe')],open=[false,false],mo=[],colSt={};let found=null;
+  function paint(){
+    C[1].sub(`${opp.length-open.filter(Boolean).length} kart`);C[0].sub('<b style="color:var(--sari)">Alıştırma</b>');C[1].slot('');
+    setCenter(`<div class="revealrow" id="brow">${opp.map((k,i)=>open[i]?`<div class="rc">${cimg(k,k===found?'found':'')}</div>`:`<div class="rc">${cimg({img:COSM.backFor({cat:C[1]}),cols:['x','x']})}</div>`).join('')}</div>${mo.length?`<div class="revealrow">${mo.map(k=>`<div class="rc bdim">${cimg(k)}</div>`).join('')}</div>`:''}<div class="gems">${COLORS.map(c=>`<span class="gem${colSt[c]===-1?' dim':''}" style="--c:${CH[c]}">${colSt[c]===1?ic('check'):colSt[c]===-1?ic('cross'):''}</span>`).join('')}</div>`);
+    showHand(mine.filter(k=>!mo.includes(k)))}
+  const panel=()=>$('#pbtns');
+  /* soru paneli: yalnız istenen soru türü ve renkler basılabilir */
+  async function quiz(mode,colors,o){
+    const p=vmAsk();const b=$('#pbtns'),rows=b.querySelectorAll('.fr'),mi={c:0,h:1,p:2}[mode];
+    rows[0].querySelectorAll('button').forEach((e,i)=>{if(i!==mi)e.disabled=true;else{e.classList.add('pulse');e.addEventListener('click',()=>e.classList.remove('pulse'))}});
+    if(mode==='c')rows[0].querySelector('button').classList.remove('pulse');
+    rows[1].querySelectorAll('button').forEach((e,i)=>{if(!colors.includes(COLORS[i]))e.disabled=true});
+    ui.show(Object.assign({target:panel,pos:'top'},o));await p;ui.hide();
+    const cols=mode==='p'?[colors[0],colors[0]]:colors;
+    C[0].say(vqText(cols),{ms:1300,kind:''});await sleep(800);
+    const card=cols.length===2,idx=card?opp.findIndex((k,i)=>!open[i]&&vkey(k.cols)===vkey(cols)):-1,ans=card?idx>=0:vhas(opp.filter((_,i)=>!open[i]),cols);
+    C[1].mood(ans?'yes':'no',900);C[1].say(ans?'Evet!':'Hayır',{kind:ans?'yes':'no',ms:1100,big:true});sfx(ans?'good':'bad');
+    if(!card){colSt[colors[0]]=ans?1:-1}
+    await sleep(900);
+    if(ans&&card){open[idx]=true;found=opp[idx];opp[idx].cols.forEach(c=>delete colSt[c]);paint();sfx('ding');await sleep(900);found=null}
+    paint()}
+  async function botAsk(cols){C[1].mood('think',800);await sleep(900);C[1].say(vqText(cols),{ms:1300,kind:''});await sleep(1000);
+    const i=cols.length===2?mine.findIndex(k=>!mo.includes(k)&&vkey(k.cols)===vkey(cols)):-1,ans=cols.length===2?i>=0:vhas(mine,cols);
+    C[0].mood(ans?'yes':'no',900);C[0].say(ans?'Evet!':'Hayır',{kind:ans?'yes':'no',ms:1100,big:true});sfx(ans?'good':'bad');await sleep(1200)}
+  const ui=tutUI('vm',6);
+  try{
+    ui.hide();await tutIntro('Var mı Yok mu');actOnly(C[0]);paint();await sleep(400);
+    await ui.show({step:1,target:()=>$('#brow'),next:'Devam',text:'Rakibin kartları kapalı. Sorarak bul: <b>hepsini ilk açan</b> kazanır.'});
+    await quiz('c',['sari'],{step:2,text:'<b>Renk sorusu:</b> Sarı’yı seç ve Sor’a bas.'});
+    await ui.show({step:2,target:()=>$('#center .gems'),next:'Devam',text:'Evet! Sarı işaretlendi ve <b>sıra sende kalır</b>. Ama renk sorusu kart açmaz.'});
+    await quiz('h',['sari','mavi'],{step:3,text:'Kart açmak için <b>Aynı kartta 2 renk</b> sor: Sarı ve Mavi.'});
+    await quiz('c',['yesil'],{step:4,text:'Kart açıldı, sıra hâlâ sende. <b>Renk var mı</b> ile Yeşil’i dene.'});
+    await ui.show({step:4,target:()=>$('#center .gems'),next:'Devam',text:'Hayır: renk elenir ve sıra <b>rakibe</b> geçer.'});
+    ui.hide();actOnly(C[1]);ui.show({step:4,anchor:'#pbtns',text:'Rakip de senin kartlarını arıyor.'});await botAsk(['turuncu']);await botAsk(['sari','sari']);
+    actOnly(C[0]);
+    await quiz('c',['pembe'],{step:5,text:'Sıra sende. Pembe var mı, sor.'});
+    await quiz('p',['pembe'],{step:5,text:'Tek renkli kartlar <b>Saf kart</b> sorusuyla açılır. Saf Pembe’yi sor.'});
+    await tutWin(C[0],'Kazandın!','Tüm kartları açtın');
+    await ui.show({step:6,anchor:'#pbtns',next:'Devam',text:'Üç soru: <b>renk</b> (ipucu), <b>2 renk</b> ve <b>Saf</b> (kart açar). Evet gelirse sıra sende kalır.'});
+    await ui.show({step:6,anchor:'#pbtns',next:'Oyuna başla',text:'Maç <b>en iyi 3</b> oyundur. Kart sayısını menüden seçebilirsin.'});
+    ui.hide();tutSet('miu-tut-vm');return'again'
   }finally{ui.end()}}
 /*TUT-END*/
 /* ---------- Renk Blöfü ---------- */
@@ -2373,6 +2534,7 @@ function vmAsk(){
 async function varmi(level){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='vm')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'vm'))return vmTut();
   if(cfg)level=cfg.opt||level;
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
   if(cfg)cfg.live=seats;
@@ -2463,6 +2625,7 @@ const ESL={1:{n:2,rows:3,cols:4,ids:6,cw:80,gp:22},2:{n:2,rows:6,cols:4,ids:12,c
 async function esles(level){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='es')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'es'))return esTut();
   if(cfg)level=cfg.opt||1;
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
   if(cfg)cfg.live=seats;
@@ -2594,6 +2757,7 @@ function rdLineThru(bd,c){const R=RDH*2,top=bd[c].length*2-1;
 async function rdort(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='rd')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'rd'))return rdTut();
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP,hand:[]})):[{name:myName(),kind:'human',local:true,hand:[]},{name:sesNames(1,[myName()])[0],kind:'bot',hand:[]}];
   if(cfg)cfg.live=seats;
   const mi=Math.max(0,seats.findIndex(x=>x.local)),oi=1-mi;const WIDE=window.innerWidth>=700;
@@ -3765,8 +3929,8 @@ function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULE
  go(0);
  if(typeof tutReplayBtn==='function')tutReplayBtn(k,m)}
 /*TUT-BEGIN*/
-function tutReplayBtn(k,m){if(k!=='ok'||NETL.phase==='game'||(NETL.phase==='party'&&netPlayers().length>=2))return;
- const b=document.createElement('button');b.type='button';b.className='gbtn g s';b.id='tutre';b.textContent='▶ Oynayarak öğren';b.onclick=()=>{sfx('tap');window.TUTFORCE=1;m.hidden=true;const x=document.querySelector('.shx');if(x)x.click();launch('ok')};m.querySelector('.rtabs').after(b)}
+function tutReplayBtn(k,m){if(!TUT_MODES.includes(k)||NETL.phase==='game'||(NETL.phase==='party'&&netPlayers().length>=2))return;
+ const b=document.createElement('button');b.type='button';b.className='gbtn g s';b.id='tutre';b.textContent='▶ Oynayarak öğren';b.onclick=()=>{sfx('tap');window.TUTFORCE=1;m.hidden=true;const x=document.querySelector('.shx');if(x)x.click();launch(k)};m.querySelector('.rtabs').after(b)}
 /*TUT-END*/
 const WAGONS=[
  {k:'kk',id:'kupe',name:'Malikâne Odası',title:'Katil Kim',meta:'7 oyuncu · 6 bot',desc:'Bir Katil, altı Köylü. Gece Sandığı\'na kart koy, sorguya çek, infaz et.',acc:'kupe',look:2},
@@ -5247,12 +5411,12 @@ const pmb=document.createElement('button');pmb.id='pmb';pmb.type='button';pmb.se
 const pm=document.createElement('div');pm.id='pm';pm.hidden=true;document.body.appendChild(pm);let held=false;
 const resume=()=>{pm.hidden=true;if(held){held=false;holdFree()}};
 pmb.onclick=()=>{const off=!online();if(off&&!HOLD){HOLD=new Promise(r=>HOLDR=r);held=true}
- pm.innerHTML=`<div class="pg"><div class="woodh">${off?'MOLA':'MENÜ'}</div><button class="go" data-a="go">Devam et</button><button data-a="rl">Kurallar</button>${off&&$q('#stage').dataset.m==='ok'&&typeof okTut==='function'?'<button data-a="tut">Öğreticiyi başlat</button>':''}<button data-a="spd">${$q('#spd').textContent||'Oyun hızı'}</button><div class="two"><button data-a="mus">Müzik</button><button data-a="snd">Ses</button></div>${off?'<button class="danger" data-a="rst">Yeniden başlat</button>':''}<button class="danger" data-a="back">Ana menüye dön</button></div>`;
+ pm.innerHTML=`<div class="pg"><div class="woodh">${off?'MOLA':'MENÜ'}</div><button class="go" data-a="go">Devam et</button><button data-a="rl">Kurallar</button>${off&&typeof TUT_MODES!=='undefined'&&TUT_MODES.includes($q('#stage').dataset.m)?'<button data-a="tut">Öğreticiyi başlat</button>':''}<button data-a="spd">${$q('#spd').textContent||'Oyun hızı'}</button><div class="two"><button data-a="mus">Müzik</button><button data-a="snd">Ses</button></div>${off?'<button class="danger" data-a="rst">Yeniden başlat</button>':''}<button class="danger" data-a="back">Ana menüye dön</button></div>`;
  pm.hidden=false;try{sfx('pop')}catch(e){}};
 pm.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===pm)resume();return}const a=b.dataset.a;e.stopPropagation();
  if(a==='go')return resume();
  if(a==='rl')return $q('#rl').click();
- if(a==='tut'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bu el biter. Tekrar dokun';return}resume();window.TUTFORCE=1;launch('ok');return}
+ if(a==='tut'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bu el biter. Tekrar dokun';return}const tm=$q('#stage').dataset.m;resume();window.TUTFORCE=1;launch(tm);return}
  if(a==='spd'){$q('#spd').click();b.textContent=$q('#spd').textContent;return}
  if(a==='mus'||a==='snd')return openVol(b,a==='mus');
  if(a==='rst'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misin? Tekrar dokun';return}resume();const r=$q('#rst');r.click();r.click();return}
