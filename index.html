@@ -17,7 +17,9 @@
 .lite .catsvg .eye,.lite .nc .eye{animation:none}
 .lite .yc.mine{box-shadow:inset 0 0 0 3px #fff!important}
 .lite .yc.theirs{box-shadow:inset 0 0 0 2.5px rgba(70,30,70,.5)!important}
-:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="rulestxt">#modal .rsheet p{color:#4a2a18}#modal .rsdots i{background:rgba(74,42,24,.25)}#modal .rsdots i.on{background:#a8376f}</style>
+<style id="tutcss"></style>
+</head><body>
 <meta charset="utf-8">
 <title>MIU</title>
 <meta name="claude:search" content="MIU is a collection of nine colourful card and board games played with cat characters: murder mystery, colour rummy, matching, colour connect-four, battleship, colour path, bluffing and the shedding game Pati. You play against bots or friends in the browser, drag cards onto the board, and tap to rotate or confirm. It looks like a bright, cartoon cat card table. Also called a cat card game or party card game.">
@@ -1903,6 +1905,7 @@ function val(h4){const c=COLORS.map(x=>cnt(h4,x));const mx=Math.max(...c),d=c.fi
 async function okey(){
   SPEED=1;const nm=shuffle(NAMES).slice(0,3);
   const cfg=(NETL.cur&&NETL.cur.game==='ok')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg))return okTut();
   const seatsG=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):null;
   if(cfg)cfg.live=seatsG;
   const mi=cfg?Math.max(0,seatsG.findIndex(x=>x.local)):0;
@@ -3626,7 +3629,8 @@ function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULE
  img.onerror=()=>{img.hidden=true};
  m.querySelector('#rsp').onclick=()=>go(i-1);m.querySelector('#rsn').onclick=()=>go(i+1);dots.onclick=e=>{if(e.target.dataset.i!=null)go(+e.target.dataset.i)};
  tabs.forEach(t=>t.onclick=()=>{const w=t.dataset.t==='w';tabs.forEach(x=>x.classList.toggle('on',x===t));full.hidden=!w;stp.hidden=w});
- go(0)}
+ go(0);
+ if(typeof tutReplayBtn==='function')tutReplayBtn(k,m)}
 const WAGONS=[
  {k:'kk',id:'kupe',name:'Malikâne Odası',title:'Katil Kim',meta:'7 oyuncu · 6 bot',desc:'Bir Katil, altı Köylü. Gece Sandığı\'na kart koy, sorguya çek, infaz et.',acc:'kupe',look:2},
  {k:'yr',id:'yr',name:'Harita Odası',title:'Renk Yolu',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir ve sen puan kazanırsın. Son kalan kazanır.',acc:'fut',look:7},

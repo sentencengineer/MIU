@@ -17,7 +17,36 @@
 .lite .catsvg .eye,.lite .nc .eye{animation:none}
 .lite .yc.mine{box-shadow:inset 0 0 0 3px #fff!important}
 .lite .yc.theirs{box-shadow:inset 0 0 0 2.5px rgba(70,30,70,.5)!important}
-:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="rulestxt">#modal .rsheet p{color:#4a2a18}#modal .rsdots i{background:rgba(74,42,24,.25)}#modal .rsdots i.on{background:#a8376f}</style>
+<style id="tutcss">/*TUT-BEGIN*/
+#tspot{position:fixed;z-index:44;border-radius:18px;pointer-events:none;box-shadow:0 0 0 3px var(--sari),0 0 18px 4px rgba(242,207,91,.45),0 0 0 200vmax rgba(18,7,17,.62);transition:left .35s cubic-bezier(.3,.8,.3,1),top .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1),height .35s cubic-bezier(.3,.8,.3,1),opacity .25s}
+#tspot.off{opacity:0;box-shadow:none}
+#tbox{position:fixed;z-index:46;box-sizing:border-box;width:min(320px,calc(100vw - 20px));background:var(--cream);color:#3a1a2a;border-radius:18px;padding:12px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.35);text-align:left;animation:tin .28s cubic-bezier(.2,1.3,.4,1)}
+#tbox[hidden]{display:none}
+#tbox p{margin:0;font:700 16px/1.35 var(--disp)}
+#tbox p b{color:#a8376f}
+#tbox::after{content:"";position:absolute;left:var(--ax,50%);margin-left:-9px;border:9px solid transparent;display:none}
+#tbox[data-tail=down]::after{display:block;top:100%;border-top-color:var(--cream);border-bottom:0}
+#tbox[data-tail=up]::after{display:block;bottom:100%;border-bottom-color:var(--cream);border-top:0}
+#tbox .tfoot{display:flex;align-items:center;gap:10px;margin-top:8px}
+#tbox .tdots{display:flex;gap:5px;margin-right:auto}
+#tbox .tdots i{width:7px;height:7px;border-radius:50%;background:rgba(58,26,42,.22)}
+#tbox .tdots i.on{width:18px;border-radius:4px;background:#a8376f}
+#tbox .tskip{border:0;background:none;color:rgba(58,26,42,.65);font:700 14px var(--disp);padding:8px 10px;margin:-4px 0;cursor:pointer;text-decoration:underline}
+#tbox .tnext{margin:0}
+.tpips{display:flex;align-items:center;gap:5px;margin-top:8px;font:700 13px var(--disp)}
+.tpips span{margin-right:3px}
+.tpips i{width:14px;height:14px;border-radius:4px;background:rgba(58,26,42,.14);box-shadow:inset 0 0 0 1.5px rgba(58,26,42,.25)}
+.tpips i.on{background:#f2cf5b;box-shadow:inset 0 0 0 1.5px #a8842a}
+.tpips i.pop{animation:tpop .45s cubic-bezier(.2,1.8,.4,1) both}
+.tpips b{margin-left:4px}
+body.tuton #myturn,body.tuton #hint{display:none!important}
+@keyframes tin{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes tpop{from{transform:scale(.2)}}
+.lite #tspot{transition:none}.lite #tbox,.lite .tpips i.pop{animation:none}
+@media(prefers-reduced-motion:reduce){#tspot{transition:none}#tbox,.tpips i.pop{animation:none}}
+/*TUT-END*/</style>
+</head><body>
 <meta charset="utf-8">
 <title>MIU Lab</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1902,6 +1931,7 @@ function val(h4){const c=COLORS.map(x=>cnt(h4,x));const mx=Math.max(...c),d=c.fi
 async function okey(){
   SPEED=1;const nm=shuffle(NAMES).slice(0,3);
   const cfg=(NETL.cur&&NETL.cur.game==='ok')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg))return okTut();
   const seatsG=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):null;
   if(cfg)cfg.live=seatsG;
   const mi=cfg?Math.max(0,seatsG.findIndex(x=>x.local)):0;
@@ -1995,6 +2025,89 @@ async function okey(){
     start=(start+1)%4;if(AUTO()&&handNo>=3)return'menu';
   }}
 
+/*TUT-BEGIN*/
+/* ---------- Renk Okeyi öğreticisi (oynatarak öğretir; yalnız tek kişilik) ---------- */
+const tutGet=()=>{try{return localStorage.getItem('miu-tut-ok')}catch(e){return 1}},tutSet=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+function tutWanted(cfg){const f=window.TUTFORCE;window.TUTFORCE=0;return !cfg&&!AUTO()&&(f||!tutGet())}
+function tutUI(){
+  const spot=document.createElement('div');spot.id='tspot';spot.className='off';
+  const box=document.createElement('div');box.id='tbox';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+  document.body.append(spot,box);document.body.classList.add('tuton');
+  let tgt=null,dim=true,anchor=null;
+  function place(){
+    const cov=['#pm','#modal'].some(q=>{const e=document.querySelector(q);return e&&!e.hidden});box.style.visibility=spot.style.visibility=cov?'hidden':'';
+    const t=tgt&&tgt(),vw=document.documentElement.clientWidth,vh=window.visualViewport?visualViewport.height:innerHeight;
+    let r=null;if(t){const a=t.getBoundingClientRect();if(a.width>4)r={l:a.left-10,t:a.top-10,w:a.width+20,h:a.height+20}}
+    if(r&&dim){spot.className='';spot.style.cssText=`left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`}else spot.className='off';
+    if(box.hidden)return;
+    const bw=box.offsetWidth,bh=box.offsetHeight;let x=(vw-bw)/2,y,tail='';
+    if(r){x=Math.max(10,Math.min(vw-bw-10,r.l+r.w/2-bw/2));
+      if(r.t-bh-14>=8){y=r.t-bh-14;tail='down'}else if(r.t+r.h+bh+14<=vh-8){y=r.t+r.h+14;tail='up'}else y=8;
+      box.style.setProperty('--ax',Math.max(20,Math.min(bw-20,r.l+r.w/2-x))+'px')}
+    else{const a=anchor&&document.querySelector(anchor);const q=a&&a.getBoundingClientRect();y=q&&q.height?Math.max(8,Math.min(vh-bh-10,q.top+(q.height-bh)/2)):vh-bh-14}
+    box.dataset.tail=tail;box.style.left=Math.round(x)+'px';box.style.top=Math.round(y)+'px'}
+  const iv=setInterval(place,120);
+  let last=-1;
+  return{
+    /* o: {text, step, target, dim, anchor, pips, next} */
+    show(o){tgt=o.target||null;dim=o.dim!==false;anchor=o.anchor||null;box.hidden=false;
+      const pips=o.pips==null?'':`<div class="tpips"><span>Sarı</span>${[0,1,2,3,4].map(i=>`<i class="${i<o.pips?'on':''}${i<o.pips&&i>=last&&last>=0?' pop':''}"></i>`).join('')}<b>${o.pips}/5</b></div>`;
+      if(o.pips!=null)last=o.pips;
+      box.innerHTML=`<p>${o.text}</p>${pips}<div class="tfoot"><span class="tdots">${[1,2,3,4].map(i=>`<i class="${i===o.step?'on':''}"></i>`).join('')}</span><button type="button" class="tskip">Geç</button>${o.next?`<button type="button" class="gbtn p s tnext">${o.next}</button>`:''}</div>`;
+      box.querySelector('.tskip').onclick=()=>{sfx('tap');tutSet('miu-tut-ok');launch('ok')};
+      if(!o.next)place();
+      else{place();return ask(done=>{box.querySelector('.tnext').onclick=()=>{sfx('tap');done()}})}},
+    hide(){tgt=null;box.hidden=true;spot.className='off'},
+    end(){clearInterval(iv);spot.remove();box.remove();document.body.classList.remove('tuton')}}}
+async function okTut(){
+  SPEED=1;tutSet('miu-hint-ok');
+  const nm=shuffle(NAMES).slice(0,3),P=[{name:myName(),human:true},...nm.map(n=>({name:n,human:false}))];
+  const C=setupTable(P.map(p=>p.name),{shape:'sq',mb:30,acc:'salon',dy:38,humans:[]});
+  P.forEach((p,i)=>{p.cat=C[i];p.cat.sub('<b style="color:var(--sari)">Alıştırma</b>');p.cat.slot('')});
+  setTod('day');
+  /* hazır dağıtım: her adımda söylenen şey gerçekten doğru olsun */
+  const full=mkDeck(),take=(a,b)=>{const i=full.findIndex(k=>(k.cols[0]===a&&k.cols[1]===b)||(k.cols[0]===b&&k.cols[1]===a));return full.splice(i,1)[0]};
+  let hand=[take('sari','sari'),take('sari','mavi'),take('yesil','pembe'),take('murdum','turuncu')];
+  const drawn=take('sari','yesil'),botIn=[take('mavi','pembe'),take('turuncu','eflatun'),take('sari','pembe')];
+  let top=take('eflatun','mavi');
+  const pile=()=>{const e=$('#opile');if(e)e.innerHTML=top?cimg(top):'<div class="cimg ph"></div>'};
+  const paint=()=>{setCenter(`<div class="okrow"><div class="obj" id="odeck"><div class="deck">${imgs(3)}</div></div><div class="obj" id="opile"></div></div>`);pile();showHand(hand)};
+  const sari=()=>Math.min(5,cnt(best4(hand)?best4(hand).keep:hand,'sari'));
+  const ui=tutUI();
+  const cards=()=>({getBoundingClientRect(){const r=$$('#hand .hc').map(e=>e.getBoundingClientRect());if(!r.length)return{width:0};
+    const l=Math.min(...r.map(x=>x.left)),t=Math.min(...r.map(x=>x.top));return{left:l,top:t,width:Math.max(...r.map(x=>x.right))-l,height:Math.max(...r.map(x=>x.bottom))-t}}});
+  try{
+    ui.hide();await banner('Alıştırma eli',{icon:'paw',bg:'var(--yesil)',fg:'#1f3410',sub:'Oynayarak öğren',ms:1100});
+    actOnly(P[0].cat);paint();await sleep(500);
+    await ui.show({step:1,target:cards,pips:sari(),next:'Devam',text:'Her kartta <b>2 renk karesi</b> var. 4 kartında aynı renkten <b>5 kare</b> topla.'});
+    ui.show({step:2,target:()=>$('#odeck'),pips:sari(),text:'Sıra sende. <b>Desteden</b> bir kart çek.'});
+    await chooseObj('',{d:$('#odeck')});ui.hide();
+    hand.push(drawn);await fly(drawn.img,$('#odeck'),$('#hand'),{w:60,dur:560});showHand(hand,{fresh:new Set([drawn.uid])});
+    await sleep(350);
+    const useless=k=>!k.cols.includes('sari');
+    ui.show({step:2,target:cards,pips:sari(),text:'Bir sarı daha geldi! Şimdi <b>sarısı olmayan</b> bir kartı at.'});
+    const r=await pick('',hand,useless);ui.hide();
+    hand=hand.filter(k=>k!==r.card);showHand(hand);await fly(r.card.img,r.rect||$('#hand'),$('#opile'),{w:60,dur:500,throw:true});top=r.card;pile();
+    ui.show({step:3,anchor:'#hand',text:'Şimdi sıra rakiplerde. Attıkları kart ortada açık durur.'});
+    for(let i=1;i<4;i++){const c=P[i].cat;actOnly(c);c.mood('think',700);await sleep(650);
+      await fly(COSM.backFor(P[i]),$('#odeck'),c.wrap,{w:60,dur:420});await sleep(200);
+      const d=botIn[i-1];await fly(d.img,c.wrap,$('#opile'),{w:60,dur:460,throw:true});top=d;pile();await sleep(250)}
+    actOnly(P[0].cat);
+    ui.show({step:3,target:()=>$('#opile'),pips:sari(),text:'Açık kartta sarı var! Desteden değil, <b>onu al</b>.'});
+    await chooseObj('',{o:$('#opile')});ui.hide();
+    const got=top;top=null;await fly(got.img,$('#opile'),$('#hand'),{w:60,dur:560});pile();hand.push(got);showHand(hand,{fresh:new Set([got.uid])});
+    await sleep(350);
+    ui.show({step:4,target:()=>$('#pbtns .gbtn'),pips:5,text:'5 sarı tamam! <b>Eli aç</b>.'});
+    await pick('',hand,()=>false,[{id:'win',label:'Bitir · Eli aç',kind:'g',pulse:true}]);ui.hide();
+    const w=best4(hand);hand=w.keep;P[0].cat.mood('happy',1600);sfx('win');
+    setCenter(`<div class="revealrow lg">${w.keep.map((k,i)=>`<div class="rc gy" style="--i:${i}">${cimg(k)}</div>`).join('')}</div>`);$('#hand').innerHTML='';
+    burstAt(P[0].cat.wrap,{n:36,speed:7,shapes:['star','circle','paw']});
+    await banner('Monokrom!',{icon:'bolt',bg:'var(--sari)',fg:'#3a1a2a',sub:'Aynı renkten 5 kare: 1 puan',ms:1600});FX.confetti();
+    tutSet('miu-tut-ok');
+    await ui.show({step:4,anchor:'#hand',next:'Oyuna başla',text:'Harika! Bir yol daha var: <b>7 rengin hepsini</b> toplarsan <b>Gökkuşağı</b>, 3 puan.'});
+    ui.hide();return'again'
+  }finally{ui.end()}}
+/*TUT-END*/
 /* ---------- Renk Blöfü ---------- */
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
 const Phi=z=>.5*(1+erf(z/Math.SQRT2));
@@ -3625,7 +3738,12 @@ function showRules(k){const st=STEPS[k];if(!st)return openModal(RULES[k][0],RULE
  img.onerror=()=>{img.hidden=true};
  m.querySelector('#rsp').onclick=()=>go(i-1);m.querySelector('#rsn').onclick=()=>go(i+1);dots.onclick=e=>{if(e.target.dataset.i!=null)go(+e.target.dataset.i)};
  tabs.forEach(t=>t.onclick=()=>{const w=t.dataset.t==='w';tabs.forEach(x=>x.classList.toggle('on',x===t));full.hidden=!w;stp.hidden=w});
- go(0)}
+ go(0);
+ if(typeof tutReplayBtn==='function')tutReplayBtn(k,m)}
+/*TUT-BEGIN*/
+function tutReplayBtn(k,m){if(k!=='ok'||NETL.phase==='game'||(NETL.phase==='party'&&netPlayers().length>=2))return;
+ const b=document.createElement('button');b.type='button';b.className='gbtn g s';b.id='tutre';b.textContent='▶ Oynayarak öğren';b.onclick=()=>{sfx('tap');window.TUTFORCE=1;m.hidden=true;const x=document.querySelector('.shx');if(x)x.click();launch('ok')};m.querySelector('.rtabs').after(b)}
+/*TUT-END*/
 const WAGONS=[
  {k:'kk',id:'kupe',name:'Malikâne Odası',title:'Katil Kim',meta:'7 oyuncu · 6 bot',desc:'Bir Katil, altı Köylü. Gece Sandığı\'na kart koy, sorguya çek, infaz et.',acc:'kupe',look:2},
  {k:'yr',id:'yr',name:'Harita Odası',title:'Renk Yolu',meta:'4 oyuncu · 3 bot',desc:'Her oyuncu kendi kenarından kartlarla yol uzatır. Rakibin üssüne bir kart değdirirsen o elenir ve sen puan kazanırsın. Son kalan kazanır.',acc:'fut',look:7},
