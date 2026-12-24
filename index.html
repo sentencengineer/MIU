@@ -18,6 +18,10 @@
 .lite .yc.mine{box-shadow:inset 0 0 0 3px #fff!important}
 .lite .yc.theirs{box-shadow:inset 0 0 0 2.5px rgba(70,30,70,.5)!important}
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="rulestxt">#modal .rsheet p{color:#4a2a18}#modal .rsdots i{background:rgba(74,42,24,.25)}#modal .rsdots i.on{background:#a8376f}</style>
+<style id="yrseatcss">
+#seats .seat.seat.yrme{flex-direction:row;align-items:center;gap:6px;width:max-content;max-width:none}#seats .seat.seat.yrme .catwrap{width:50px;flex:0 0 50px}#seats .seat.seat.yrme .plate{margin:0;min-width:62px}
+#seats .seat.seat.yrme.act::before{left:25px;width:56px;top:2px}
+</style>
 <style id="tutcss"></style>
 </head><body>
 <meta charset="utf-8">
@@ -1669,6 +1673,7 @@ let chest=[];
 async function kk(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='kk')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'kk'))return kkTut();
   const seatsG=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):null;
   if(cfg)cfg.live=seatsG;
   const mi=cfg?Math.max(0,seatsG.findIndex(x=>x.local)):0,off=cfg?cfg.start:0;let lastStart=null;
@@ -2005,6 +2010,7 @@ const Phi=z=>.5*(1+erf(z/Math.SQRT2));
 async function bluff(n){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='bl')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'bl'))return blTut();
   if(cfg)n=cfg.seats.length;
   const seatsG=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):null;
   if(cfg)cfg.live=seatsG;
@@ -2129,6 +2135,7 @@ async function deathFx2(p){const c=p.cat;await banner(p.human?'Elendin!':'Ölüm
 /* ---------- Pati (eski adıyla Pati) ---------- */
 const rzPure=k=>k.kind==='pure',rzShare=(a,b)=>a.cols.some(c=>b.cols.includes(c)),rzSame=(a,b)=>vkey(a.cols)===vkey(b.cols);
 async function zincir(n){
+  if(typeof tutWanted==='function'&&tutWanted(null,'rz'))return rzTut();
   SPEED=1;n=Math.max(2,Math.min(6,(n|0)||4));
   const nm=sesNames(n-1,[myName()]);
   const P=[{name:myName(),human:true},...nm.map(x=>({name:x,human:false}))];
@@ -2622,6 +2629,7 @@ function abBotMove(M,K,hand,rf){
 async function amiral(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='ab')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'ab'))return abTut();
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
   if(cfg)cfg.live=seats;
   const mi=Math.max(0,seats.findIndex(x=>x.local)),oi=1-mi,WIDE=window.innerWidth>=700;
@@ -2945,9 +2953,14 @@ function yBotMove(own,colr,p,hand,alive,rf,eps){
   if(eps&&r()<eps)return all[Math.floor(r()*all.length)];
   let best=all[0];for(const m of all)if(m.sc>best.sc)best=m;return best}
 
+/* Renk Yolu: kendi kedin tahtanın hemen altında, ortada; isim kartı yanında durur, kare kapatmaz */
+function yrSeat(el){const rg=$('#ring'),bd=$('#ybd'),hd=$('#hand');if(!bd||!hd)return;el.classList.add('yrme');
+  const k=rg.getBoundingClientRect().width/(rg.offsetWidth||1)||1,b=bd.getBoundingClientRect().bottom,room=(hd.getBoundingClientRect().top-40-b)/k-3,/* düğme şeridi elin ~40px üstünde; sıra bende değilken gizli olduğu için elden ölçülür */ s=Math.max(.5,Math.min(1,room/(el.offsetHeight||60)));
+  el.style.top=((b-rg.getBoundingClientRect().top)/k+3)+'px';el.style.left='50%';el.style.scale='none';el.style.transformOrigin='50% 0';el.style.setProperty('transform',`translate(-50%,0) scale(${s.toFixed(3)})`,'important')}
 async function yol(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='yr')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'yr'))return yrTut();
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},...sesNames(3,[myName()]).map(n=>({name:n,kind:'bot'}))];
   if(cfg)cfg.live=seats;
   const mi=Math.max(0,seats.findIndex(x=>x.local)),WIDE=window.innerWidth>=700;
@@ -2958,6 +2971,7 @@ async function yol(){
   let FT=WIDE?96:112,cw,RH,feltH;const TOPR=WIDE?74:70;
   if(WIDE){RH=Math.max(640,Math.min(1000,window.innerHeight-110));feltH=RH-FT-100;cw=Math.floor(Math.max(28,Math.min(54,(feltH-TOPR-14-(YN-1)*YG)/YN)))}
   else if(window.innerHeight<640){FT=70;cw=Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+52}else{cw=Math.floor(Math.min(34,(RW-14-(YN-1)*YG)/YN));feltH=TOPR+14+YN*cw+(YN-1)*YG;RH=FT+feltH+118}
+  if(!WIDE&&window.innerHeight<600)cw-=1;/* çok kısa ekranda kediye tahtanın altında yer aç */
   const BWID=YN*cw+(YN-1)*YG;
   const humansRel=[1,2,3].filter(k=>seats[(mi+k)%4].kind==='human');
   const C=setupTable([0,1,2,3].map(k=>seats[(mi+k)%4].name),{rh:RH,ft:FT+'px',fb:(RH-FT-feltH)+'px',fl:'0px',acc:'fut',humans:humansRel});
@@ -3040,7 +3054,7 @@ async function yol(){
     B.on=f=>{B.tap=f;el.classList.toggle('tap',!!f)};
     return B}
   setCenter(`<div class="ywrap" style="padding-top:${WIDE?40:44}px"><div class="yinfo" id="yri"></div><div class="yhint" id="yrd"></div><div id="ybd"></div></div>`);
-  const mainB=mkBoard($('#ybd'),cw,YG);window.__yrBoard=()=>mainB;
+  const mainB=mkBoard($('#ybd'),cw,YG);window.__yrBoard=()=>mainB;yrSeat(C[0].el);
   let roundNo=1;
   const info=()=>{const e=$('#yri');if(e)e.innerHTML=chip(dotc(tcn(mi))+' Senin rengin <b>'+CN[tcn(mi)]+'</b>')+chip('Tur <b>'+Math.min(roundNo,YK)+'/'+YK+'</b>')+chip('Kalan <b>'+aliveN()+'</b>')};
   let dockH='';const dock=h=>{dockH=h;const e=$('#yrd');if(e)e.innerHTML=h};const dockT=h=>{const e=$('#yrd');if(e)e.innerHTML=h};
@@ -3048,7 +3062,7 @@ async function yol(){
   const paint=()=>{seats.forEach((x,s)=>{const r=rel(s);x.cat.sub(r===0?sesStar(x.name)+' · '+yCells(own,s)+' kare':dotc(tcn(s))+' '+ARW[r]+' '+yCells(own,s)+(alive[s]?'':' · elendi'))})};
   window.__yrDbg=()=>({own:[...own],colr:[...colr],hands,refLeft,tc,mi,first,roundNo,alive:[...alive],legal:(p,k,a,b)=>legalK(p,k,a,b),dist:(p,e)=>{yDist(own,p);return yTo(e)},d2c,c2d});
   window.__yrPoke=a=>{window.__yrNearDirty=true;a.forEach(([c,o,col])=>{own[c]=o;colr[c]=col});mainB.paint(false);paint()};/* yalnız anlatım kaydı için */
-  mainB.paint(false);info();paint();
+  mainB.paint(false);info();paint();yrSeat(C[0].el);
   const first=cfg?cfg.start%4:Math.floor(Math.random()*4);
   await banner('Renk Yolu',{icon:'bolt',bg:'var(--yesil)',fg:'#fff',sub:`Senin rengin ${CN[tcn(mi)]} · elediğin her rakip 1 puan, oyunu bitiren eleme 3 puan`,ms:1700});
 
@@ -5136,17 +5150,11 @@ const HINTS={ok:'Desteden ya da açık karttan çek, sonra bir kart at. 5 aynı 
  bl:'Aktif renkten kaç karen olduğunu söyle ya da abart. İnanmıyorsan BLÖF! de.',
  rz:'Ortadaki kartla en az bir rengi tutan kartı at. Elini ilk bitiren kazanır.'};
 let hintFor='';
-/* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
-function yrPlace(me){const yr=$q('#stage').dataset.m==='yr',k=$q('#stage').getBoundingClientRect().width/($q('#stage').offsetWidth||1)||1;
- if(!yr){if(me.style.translate)me.style.translate='';return}
- const old=parseFloat(me.style.translate)||0,r=me.getBoundingClientRect(),dx=Math.round(old+($q('#stage').getBoundingClientRect().left+8-r.left)/k);
- if(Math.abs(dx-old)>1)me.style.translate=dx+'px 0'}
-addEventListener('resize',()=>setTimeout(()=>later(),150));
 function tick(){qd=0;
  const g=inGame();
  if(!g){wasMine=false;hintFor='';{const r=$q('#result');if(!r.hidden){r.hidden=true;r.innerHTML=''}}['#hint','#emo','#myturn'].forEach(x=>{const e=$q(x);if(e)e.remove()});document.querySelectorAll('.ebub').forEach(e=>e.remove());if(!pm.hidden&&!$q('#menu').hidden)resume();return}
  const me=$q('#seats .seat');if(me&&!me.classList.contains('mine'))me.classList.add('mine');
- if(me)yrPlace(me);
+ 
  const res=!$q('#result').hidden;
  if(res)['#hint','#emo','#myturn'].forEach(x=>{const e=$q(x);if(e)e.remove()});
  const mine=!res&&!!(me&&(me.classList.contains('act')||$q('#hand .hc.sel')));
@@ -5761,16 +5769,4 @@ document.addEventListener('touchmove',e=>{if(!ing()||zoomed()||!e.cancelable)ret
 <style id="rdbig">@media(max-width:699px){#stage[data-m=rd] #ring{width:calc(100% - 20px);margin-left:auto;margin-right:auto}#stage[data-m=rd] #felt{padding-top:54px!important}#stage[data-m=rd] #hand{min-height:104px}#stage[data-m=rd] #prompt{min-height:0}#stage[data-m=rd]{min-height:calc(100dvh - 2px)}}</style>
 <style id="big2">@media(max-width:699px) and (max-height:759px){#stage[data-m=ab] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=ab] #hand{min-height:104px}#stage[data-m=ab] #prompt{min-height:0}#stage[data-m=ab]{min-height:calc(100dvh - 2px)}}@media(max-width:699px) and (max-height:639px){#stage[data-m=yr] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=yr] #hand{min-height:104px}#stage[data-m=yr] #prompt{min-height:0}#stage[data-m=yr]{min-height:calc(100dvh - 2px)}}</style>
 <style id="bigES">@media(max-width:699px) and (min-height:501px) and (max-height:759px){#stage[data-m=es] #ring{width:calc(100% - 16px);margin-left:auto;margin-right:auto}#stage[data-m=es] #prompt{min-height:0}#stage[data-m=es]{min-height:calc(100dvh - 2px)}}</style>
-<script id="yrfix">
-/* Renk Yolu: kendi kedin tahtadaki karelerin üstüne gelmesin, sol alt boşluğa geçsin */
-(()=>{const q=x=>document.querySelector(x);let w=0;
-function place(){w=0;const me=q('#seats .seat'),st=q('#stage');if(!me)return;
- if(st.dataset.m!=='yr'){if(me.style.translate)me.style.translate='';return}
- const k=st.getBoundingClientRect().width/(st.offsetWidth||1)||1,old=parseFloat(me.style.translate)||0,dx=Math.round(old+(st.getBoundingClientRect().left+8-me.getBoundingClientRect().left)/k);
- if(Math.abs(dx-old)>1)me.style.translate=dx+'px 0'}
-const later=()=>{if(!w)w=requestAnimationFrame(place)};
-new MutationObserver(later).observe(q('#seats'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-new MutationObserver(later).observe(q('#hand'),{childList:true});
-addEventListener('resize',()=>setTimeout(later,150));})();
-</script>
 </body></html>
