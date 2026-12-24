@@ -2240,6 +2240,7 @@ function vmAsk(){
 async function varmi(level){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='vm')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'vm'))return vmTut();
   if(cfg)level=cfg.opt||level;
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
   if(cfg)cfg.live=seats;
@@ -2330,6 +2331,7 @@ const ESL={1:{n:2,rows:3,cols:4,ids:6,cw:80,gp:22},2:{n:2,rows:6,cols:4,ids:12,c
 async function esles(level){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='es')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'es'))return esTut();
   if(cfg)level=cfg.opt||1;
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP})):[{name:myName(),kind:'human',local:true},{name:sesNames(1,[myName()])[0],kind:'bot'}];
   if(cfg)cfg.live=seats;
@@ -2428,12 +2430,12 @@ async function esles(level){
       P.miss++;sfx('bad');P.cat.mood(P===me?'sad':'no',900);picks.forEach(c=>c.el.classList.add('no'));await sleep(650);
       picks.forEach(c=>{c.el.classList.remove('no');flip(c,false)});await sleep(450);turn=1-turn}}
   actOnly(null);paint();
-  let w=me.score>bot.score?me:bot.score>me.score?bot:me.miss<bot.miss?me:bot.miss<me.miss?bot:null;
+  let w=me.score>bot.score?me:bot.score>me.score?bot:null;/* yalnız toplanan eş sayısı; eşitse berabere */
   if(w)sesAdd(w.name,1);
   if(w){w.cat.mood('happy',0);(w===me?bot:me).cat.mood('sad',0)}
   const iWon=w===me;if(w){if(iWon){sfx('win');FX.confetti()}else{sfx('bad');FX.lose()}}else sfx('ding');
   window.__esRes={w:w?w.name:null,n:seq,sid:cfg?cfg.sid:null};const onlineGuest=cfg&&!isHost;
-  const ttl=!w?'Berabere':iWon?'Kazandın!':`${bot.name} kazandı`,sub=`${me.score} – ${bot.score}`+(me.score===bot.score?(w?' · daha az kaçırma':''):'');
+  const ttl=!w?'Berabere':iWon?'Kazandın!':`${bot.name} kazandı`,sub=`${me.score} – ${bot.score}`;
   await banner(ttl,{icon:!w?'paw':iWon?'crown':'skull',bg:!w?'var(--eflatun)':iWon?'var(--sari)':'var(--murdum)',fg:!w||!iWon?'#fff':'#3a1a2a',sub,ms:1600});
   xpGame('es',{won:iWon,draw:!w,level:level,h:XH(cfg),n:2});
   const res=await showResult({title:ttl,sub,html:`<div class="cinfo">${chip(ic('star','mini')+' <b>'+me.score+'</b> – <b>'+bot.score+'</b>')}</div>${w?rcat(w.cat):''}${sesTable([me.name,bot.name])}${onlineGuest?'<div class="cinfo" style="margin-top:6px">Kurucu yeni oyunu başlatınca devam eder</div>':''}`,buttons:(onlineGuest?[]:[{id:'again',label:'Tekrar oyna',kind:'p'}]).concat([{id:'menu',label:'Menü',kind:'n',auto:true}])});
@@ -2461,6 +2463,7 @@ function rdLineThru(bd,c){const R=RDH*2,top=bd[c].length*2-1;
 async function rdort(){
   SPEED=1;
   const cfg=(NETL.cur&&NETL.cur.game==='rd')?NETL.cur:null,isHost=!cfg||NETL.host,selfP=cfg?netSelfPeer():null;
+  if(typeof tutWanted==='function'&&tutWanted(cfg,'rd'))return rdTut();
   const seats=cfg?cfg.seats.map(x=>({name:x.n,kind:x.p?'human':'bot',peer:x.p||null,local:!!x.p&&x.p===selfP,hand:[]})):[{name:myName(),kind:'human',local:true,hand:[]},{name:sesNames(1,[myName()])[0],kind:'bot',hand:[]}];
   if(cfg)cfg.live=seats;
   const mi=Math.max(0,seats.findIndex(x=>x.local)),oi=1-mi;const WIDE=window.innerWidth>=700;
@@ -3548,7 +3551,7 @@ ab:['Amiral Battı','<ul><li>2 oyuncu oynar. Gemilerin kartlardır: başta 2 saf
 kk:['Katil Kim','<ul><li>7 oyuncu. Biri Katil (Mürdüm), altısı Köylü. Herkes gizli bir Temsil kartı ve 4 kartla başlar. Temsil kartları oynanmaz, sadece kimliği belirler. Kimliğini sadece sen bilirsin (köşedeki kart).</li><li><b>Gündüz (sıcak patates):</b> kartlar sırayla dolaşır. İlk turda başlayan oyuncu desteden fazladan bir kart çeker ve sağındakine kapalı bir kart verir. Sıradaki, soldakinin verdiği kartı tutar ya da kasaya bırakıp desteden başka kart çeker, sonra sağındakine bir kart verir. Sonra herkes Gece Sandığı\'na gizlice bir kart koyar. Sonraki turlarda sıran gelince önce soldakinin kartını alır, desteden bir kart çeker, sandığa bir kart koyar ve sağındakine bir kart verirsin.</li><li><b>Gece:</b> sandıkta en az bir Saf Mürdüm varsa Kızıl Kalkan çalışır, kimse ölmez. Üçüncü kalkanda Katil ölür. Kalkan yoksa sandıktaki her Mürdüm hibriti, diğer renginin sahibini öldürür. Aynı kişiyi iki ayrı kart hedef alırsa (aynı karttan iki tane) o kişi kurtulur, ikisi de onu öldüremez.</li><li><b>Sorgu</b> (2. turdan itibaren): elinde en az 2 Mürdüm karesi ve 2 kendi renginden kare varsa birini sorguya çekebilirsin. Sorgu açan oyuncunun rengi herkese açıklanır, bu yüzden Katil sorgu açamaz. Sorgulanan elini gösterir, diğerleri İnfaz ya da Beraat oyu verir. İnfazda kimlik açılır: Mürdüm ise köy kazanır, değilse o oyuncu ölür. Sorguyu açan Tescilli Masum olur ve 4 yeni kart çeker.</li><li>Katil, hayatta iki kişi kalınca kazanır. Katil ölürse köy kazanır.</li></ul>'],
 ok:['Renk Okeyi','<ul><li>4 oyuncu, 4 kartlık el. Başlayan oyuncu 5 kartla başlar ve çekmeden atar.</li><li>Sıran gelince kapalı desteden çek ya da açık kartı al, sonra bir kart at.</li><li><b>Monokrom:</b> 4 kartın 8 karesinde aynı renkten toplam 5 veya daha fazla kare. 1 puan.</li><li><b>Gökkuşağı:</b> 8 karede yedi rengin hepsinden en az 1 kare. 3 puan.</li><li>Şart sağlanınca <b>Bitir</b> düğmesi belirir. İlk turda (herkes bir kez oynayana kadar) el açmak yasaktır. Şart yokken el açılamaz.</li><li>Saf kart 2 kare, Hibrit kart iki renkten 1\'er kare sayılır.</li></ul>'],
 rd:['Renk Dörtlüsü','<ul><li>2 oyuncu. Ortada 8 sütun var, her sütuna en çok 4 kart konur. Elinde 4 kart bulunur; dördü de bitince yeni 4 kart gelir. Hibrit kartı koymadan önce döndürebilirsin.</li><li>Sırası gelen, elinden bir kart seçip bir sütuna koyar; kart sütunun en üstüne oturur.</li><li>Saf kart aynı renkten 2 kare, Hibrit kart iki farklı renkten 1\'er kare sayılır. Kareler kartın üst ve alt yarısıdır.</li><li>Renkler ortaktır: aynı renkten 4 kareyi yan yana, üst üste ya da çapraz tamamlayan oyuncu kazanır. Başkasının başladığı hattı sen de bitirebilirsin.</li><li>Rakibe 3\'lü hazır bırakma. Tahta dolarsa oyun berabere biter.</li></ul>'],
-es:['Eşleştirme','<ul><li>2 oyuncu. Ortada yüzü kapalı kartlar dizilir: Kolay 12, Orta 24, Zor 36 kart. Temsil ve Saf kartlar oyunda yoktur.</li><li>Sadece Hibrit (iki renkli) kartlar kullanılır; Saf kartlar yoktur. Kolay ve Orta seviyede her karttan 2, Zor seviyede 3 tane vardır.</li><li>Sıra sende: Kolay ve Orta\'da 2, Zor\'da 3 kapalı kart seç. Kartlar seçildiği anda açılır, ikiniz de görürsünüz.</li><li>Seçtiklerin hepsi <b>aynı karttaysa</b> kartlar masadan çıkıp senin yığınına eklenir, <b>1 puan</b> alırsın ve bir kez daha seçersin.</li><li>Aynı değillerse kartlar kapanır ve sıra rakibe geçer.</li><li>Kartlar bitince en çok puanı olan kazanır. Puan eşitse daha az kaçıran kazanır.</li></ul>'],
+es:['Eşleştirme','<ul><li>2 oyuncu. Ortada yüzü kapalı kartlar dizilir: Kolay 12, Orta 24, Zor 36 kart. Temsil ve Saf kartlar oyunda yoktur.</li><li>Sadece Hibrit (iki renkli) kartlar kullanılır; Saf kartlar yoktur. Kolay ve Orta seviyede her karttan 2, Zor seviyede 3 tane vardır.</li><li>Sıra sende: Kolay ve Orta\'da 2, Zor\'da 3 kapalı kart seç. Kartlar seçildiği anda açılır, ikiniz de görürsünüz.</li><li>Seçtiklerin hepsi <b>aynı karttaysa</b> kartlar masadan çıkıp senin yığınına eklenir, <b>1 puan</b> alırsın ve bir kez daha seçersin.</li><li>Aynı değillerse kartlar kapanır ve sıra rakibe geçer.</li><li>Kartlar bitince en çok kart eşi toplayan kazanır. Sayılar eşitse berabere.</li></ul>'],
 vm:['Var mı Yok mu','<ul><li>2 oyuncu. Kolay seviyede 2, orta seviyede 3, zor seviyede 4 kart alırsın. Sadece sen kendi elini görürsün.</li><li>Sırası gelen rakibine evet/hayır sorusu sorar: <b>Renk var mı?</b>, <b>Aynı kartta 2 renk</b> ya da <b>Saf (tek renk) kart</b>.</li><li>Cevap <b>evetse</b> sıra değişmez. Cevap <b>hayırsa</b> sıra rakibe geçer.</li><li>Kart sorusuna cevap <b>evetse</b> o kart hemen açılır, rakibin eli bir azalır ve sıra sende kalır.</li><li>"Renk var mı?" sorusu sadece bilgi verir.</li><li>Rakibin elini ilk bitiren kazanır.</li></ul>'],
 bl:['Renk Blöfü','<ul><li>3–6 oyuncu. Her tur kartlar baştan dağıtılır, herkese 4 kart. Sadece kendi elini görürsün.</li><li>Her tur bir Aktif Renk belirlenir. Teklif, kendi elindeki o rengin kare sayısı iddiasıdır (en fazla 8).</li><li>Sıra sende: teklifi yükselt, <b>BLÖF!</b> de ya da <b>Pas</b> de. Kendi teklifine blöf diyemezsin. Oyun boyunca 3 pas hakkın var; hakkın bitince artık pas diyemezsin (elenmezsin).</li><li>Blöf denince yalnızca bir önceki teklifi veren oyuncunun eli açılır. Elinde teklif kadar ya da daha fazla kare varsa teklif doğrudur ve blöf diyen kaybeder. Aksi halde teklifi veren kaybeder.</li><li>Kaybeden <b>Ölümcül Çekiliş</b> yapar: desteden bir kart çeker. Kartta aktif renk ya da Lanet Havuzu\'ndaki bir renk varsa elenir. Yoksa aktif renk havuzuna eklenir.</li><li><b>Lanet Havuzu:</b> Ölümcül Çekiliş\'ten sağ çıkan herkesin kendi havuzudur. O turun aktif rengi havuza kalıcı eklenir ve adının altında renk noktası olarak görünür. Havuz büyüdükçe çekilen kartın seni eleme ihtimali artar.</li><li>Ayakta kalan son oyuncu Renk Ustası olur.</li></ul>']
 };
@@ -5111,11 +5114,12 @@ const pmb=document.createElement('button');pmb.id='pmb';pmb.type='button';pmb.se
 const pm=document.createElement('div');pm.id='pm';pm.hidden=true;document.body.appendChild(pm);let held=false;
 const resume=()=>{pm.hidden=true;if(held){held=false;holdFree()}};
 pmb.onclick=()=>{const off=!online();if(off&&!HOLD){HOLD=new Promise(r=>HOLDR=r);held=true}
- pm.innerHTML=`<div class="pg"><div class="woodh">${off?'MOLA':'MENÜ'}</div><button class="go" data-a="go">Devam et</button><button data-a="rl">Kurallar</button><button data-a="spd">${$q('#spd').textContent||'Oyun hızı'}</button><div class="two"><button data-a="mus">Müzik</button><button data-a="snd">Ses</button></div>${off?'<button class="danger" data-a="rst">Yeniden başlat</button>':''}<button class="danger" data-a="back">Ana menüye dön</button></div>`;
+ pm.innerHTML=`<div class="pg"><div class="woodh">${off?'MOLA':'MENÜ'}</div><button class="go" data-a="go">Devam et</button><button data-a="rl">Kurallar</button>${off&&typeof TUT_MODES!=='undefined'&&TUT_MODES.includes($q('#stage').dataset.m)?'<button data-a="tut">Öğreticiyi başlat</button>':''}<button data-a="spd">${$q('#spd').textContent||'Oyun hızı'}</button><div class="two"><button data-a="mus">Müzik</button><button data-a="snd">Ses</button></div>${off?'<button class="danger" data-a="rst">Yeniden başlat</button>':''}<button class="danger" data-a="back">Ana menüye dön</button></div>`;
  pm.hidden=false;try{sfx('pop')}catch(e){}};
 pm.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===pm)resume();return}const a=b.dataset.a;e.stopPropagation();
  if(a==='go')return resume();
  if(a==='rl')return $q('#rl').click();
+ if(a==='tut'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bu el biter. Tekrar dokun';return}const tm=$q('#stage').dataset.m;resume();window.TUTFORCE=1;launch(tm);return}
  if(a==='spd'){$q('#spd').click();b.textContent=$q('#spd').textContent;return}
  if(a==='mus'||a==='snd')return openVol(b,a==='mus');
  if(a==='rst'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misin? Tekrar dokun';return}resume();const r=$q('#rst');r.click();r.click();return}
