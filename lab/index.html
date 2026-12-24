@@ -40,6 +40,8 @@
 .tpips i.on{background:#f2cf5b;box-shadow:inset 0 0 0 1.5px #a8842a}
 .tpips i.pop{animation:tpop .45s cubic-bezier(.2,1.8,.4,1) both}
 .tpips b{margin-left:4px}
+.tpips.rb i{width:18px;height:18px;border-radius:5px;background:none;box-shadow:none;border:2px dashed var(--c);box-sizing:border-box}
+.tpips.rb i.on{background:var(--c);box-shadow:none;border:2px solid rgba(58,26,42,.35)}
 body.tuton #myturn,body.tuton #hint{display:none!important}
 @keyframes tin{from{opacity:0;transform:translateY(8px) scale(.96)}}
 @keyframes tpop{from{transform:scale(.2)}}
@@ -2053,7 +2055,8 @@ function tutUI(){
     show(o){tgt=o.target||null;dim=o.dim!==false;anchor=o.anchor||null;box.hidden=false;
       const pips=o.pips==null?'':`<div class="tpips"><span>Sarı</span>${[0,1,2,3,4].map(i=>`<i class="${i<o.pips?'on':''}${i<o.pips&&i>=last&&last>=0?' pop':''}"></i>`).join('')}<b>${o.pips}/5</b></div>`;
       if(o.pips!=null)last=o.pips;
-      box.innerHTML=`<p>${o.text}</p>${pips}<div class="tfoot"><span class="tdots">${[1,2,3,4].map(i=>`<i class="${i===o.step?'on':''}"></i>`).join('')}</span><button type="button" class="tskip">Geç</button>${o.next?`<button type="button" class="gbtn p s tnext">${o.next}</button>`:''}</div>`;
+      const rb=o.rb?`<div class="tpips rb">${COLORS.map(c=>`<i class="${o.rb.includes(c)?'on':''}" style="--c:${CH[c]}" title="${CN[c]}"></i>`).join('')}<b>${o.rb.length}/7</b></div>`:'';
+      box.innerHTML=`<p>${o.text}</p>${pips}${rb}<div class="tfoot"><span class="tdots">${[1,2,3,4,5,6].map(i=>`<i class="${i===o.step?'on':''}"></i>`).join('')}</span><button type="button" class="tskip">Geç</button>${o.next?`<button type="button" class="gbtn p s tnext">${o.next}</button>`:''}</div>`;
       box.querySelector('.tskip').onclick=()=>{sfx('tap');tutSet('miu-tut-ok');launch('ok')};
       if(!o.next)place();
       else{place();return ask(done=>{box.querySelector('.tnext').onclick=()=>{sfx('tap');done()}})}},
@@ -2104,7 +2107,28 @@ async function okTut(){
     burstAt(P[0].cat.wrap,{n:36,speed:7,shapes:['star','circle','paw']});
     await banner('Monokrom!',{icon:'bolt',bg:'var(--sari)',fg:'#3a1a2a',sub:'Aynı renkten 5 kare: 1 puan',ms:1600});FX.confetti();
     tutSet('miu-tut-ok');
-    await ui.show({step:4,anchor:'#hand',next:'Oyuna başla',text:'Harika! Bir yol daha var: <b>7 rengin hepsini</b> toplarsan <b>Gökkuşağı</b>, 3 puan.'});
+    await ui.show({step:4,anchor:'#hand',next:'Onu da dene',text:'Harika! Bir yol daha var: <b>Gökkuşağı</b>, 3 puan.'});
+    /* 2. alıştırma: Gökkuşağı (yeni hazır el) */
+    ui.hide();
+    const deck2=mkDeck(),take2=(a,b)=>{const i=deck2.findIndex(k=>(k.cols[0]===a&&k.cols[1]===b)||(k.cols[0]===b&&k.cols[1]===a));return deck2.splice(i,1)[0]};
+    hand=[take2('sari','mavi'),take2('yesil','murdum'),take2('pembe','pembe'),take2('sari','yesil')];
+    const last7=take2('turuncu','eflatun');top=take2('mavi','murdum');
+    const have=h=>COLORS.filter(c=>cnt(h,c)>0);
+    $('#center').innerHTML='';await banner('Gökkuşağı eli',{icon:'star',bg:'var(--yesil)',fg:'#1f3410',sub:'Birkaç tur oynadın diyelim',ms:1200});
+    paint();await sleep(500);
+    await ui.show({step:5,target:cards,rb:have(hand),next:'Devam',text:'4 kartında <b>7 rengin hepsi</b> olmalı. Eksiklerin: <b>Turuncu</b> ve <b>Eflatun</b>.'});
+    ui.show({step:6,target:()=>$('#odeck'),rb:have(hand),text:'<b>Desteden</b> bir kart çek.'});
+    await chooseObj('',{d:$('#odeck')});ui.hide();
+    hand.push(last7);await fly(last7.img,$('#odeck'),$('#hand'),{w:60,dur:560});showHand(hand,{fresh:new Set([last7.uid])});
+    await sleep(350);
+    const w2=best4(hand);
+    ui.show({step:6,target:()=>$('#pbtns .gbtn'),rb:have(w2.keep),text:'7 renk tamam! <b>Eli aç</b>, fazla kart kendiliğinden ayrılır.'});
+    await pick('',hand,()=>false,[{id:'win',label:'Bitir · Eli aç',kind:'g',pulse:true}]);ui.hide();
+    hand=w2.keep;P[0].cat.mood('happy',1600);sfx('win');
+    setCenter(`<div class="revealrow lg">${w2.keep.map((k,i)=>`<div class="rc gy" style="--i:${i}">${cimg(k)}</div>`).join('')}</div>`);$('#hand').innerHTML='';
+    burstAt(P[0].cat.wrap,{n:36,speed:7,shapes:['star','circle','paw']});
+    await banner('Gökkuşağı!',{icon:'star',bg:'var(--sari)',fg:'#3a1a2a',sub:'Yedi rengin hepsi: 3 puan',ms:1600});FX.confetti();
+    await ui.show({step:6,anchor:'#hand',next:'Oyuna başla',rb:have(w2.keep),text:'Hazırsın! <b>5 aynı renk</b> 1 puan, <b>7 farklı renk</b> 3 puan.'});
     ui.hide();return'again'
   }finally{ui.end()}}
 /*TUT-END*/
