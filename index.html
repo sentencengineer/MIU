@@ -4132,7 +4132,7 @@ function crewRender(){
 let kickArm='',kickT=0,lbTab='chat',lbWas=false,lbEdit=false;
 function note(t){let n=document.getElementById('patit');if(!n){n=document.createElement('div');n.id='patit';document.body.appendChild(n)}n.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>n.remove(),4000)}
 /* davet: telefonda paylaşım menüsü, yoksa kodu kopyala; her durumda ekranda geri bildirim */
-async function invite(){const own=ownCode().toUpperCase(),url=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?' '+location.origin:'',msg='MIU oynayalım! Kodum: '+own+url;
+async function invite(){const own=ownCode().toUpperCase(),url=window.Capacitor?' https://miu-eight-tau.vercel.app':/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?' '+location.origin:'',msg='MIU oynayalım! Kodum: '+own+url;
   if(navigator.share)try{await navigator.share({text:msg});return}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(msg);note('Davet mesajı kopyalandı · kodun '+own)}catch(e){note('Arkadaşına bu kodu ver: '+own)}}
 const QUICK=['Selam! 👋','Hazır mısın?','Bir el daha?','İyi oyundu 👏'];
@@ -6229,7 +6229,7 @@ body:has(#lobby:not([hidden])) :is(#gift,#xpbar,#labfab){display:none!important}
 /* ====== Sosyal sunucusu (Supabase): hesap, arkadaş, oyuncu kartı, kişisel mesaj ====== */
 window.MIUS=(()=>{
   const SB=window.__SB||{url:'https://ozukqqjdhqhegrbnezyd.supabase.co',key:'sb_publishable_BKROYZhxJK7os7iEesuQlQ_jse5LQ2C'};
-  const on=!!window.__SB||(!window.claude&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)/.test(location.hostname));
+  const on=!!window.__SB||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||(!window.claude&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)/.test(location.hostname));
   const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
   const SK='miu-sb',OFF='miu-sb-off';
   let ses=null;try{ses=JSON.parse(ls.get(SK)||'null')}catch(e){}

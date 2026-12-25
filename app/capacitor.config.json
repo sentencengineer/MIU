@@ -1,0 +1,7 @@
+{
+  "appId": "com.miu.oyun",
+  "appName": "MIU",
+  "webDir": "www",
+  "backgroundColor": "#fff3e2",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}
