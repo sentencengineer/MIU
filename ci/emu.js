@@ -1,12 +1,12 @@
 // Test APK'sini sanal telefonda gezer; ekran goruntusu ve rapor yazar. Sunucuda hesap ACMAZ.
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
 const fs = require('fs');
 const sh = c => { try { return execSync(c, { encoding: 'utf8', maxBuffer: 1e8 }).trim(); } catch (e) { return 'HATA ' + String(e.message).slice(0, 200); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const out = [], log = (...a) => { const l = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); out.push(l); console.log(l); fs.writeFileSync('shots/rapor.txt', out.join('\n')); };
 fs.mkdirSync('shots', { recursive: true });
 let n = 0;
-const shot = name => sh(`adb exec-out screencap -p > shots/${String(++n).padStart(2, '0')}_${name}.png`);
+const shot = name => log('ekran', name, 'uygulama-pid=' + sh('adb shell pidof com.miu.oyun || true'), 'kare=' + ++n) || sh(`adb exec-out screencap -p > shots/${String(n).padStart(2, '0')}_${name}.png`);
 let ws, id = 0; const wait = new Map(), errors = [];
 async function connect() {
   let pid = '';
@@ -35,6 +35,9 @@ const size = () => js('innerWidth+"x"+innerHeight');
 (async () => {
   log('kurulum', sh('adb install -r MIU-test.apk'));
   sh('adb logcat -c');
+  spawn('sh', ['-c', 'adb logcat -v time > /tmp/logcat.txt 2>&1'], { detached: true, stdio: 'ignore' }).unref();
+  const keep = () => sh("grep -aE 'FATAL|lowmemorykiller|lmkd|Process com.miu|com.miu.oyun.*(died|crash|kill)|Killing .*miu|WIN DEATH|Renderer process|render process|Fatal signal|ANR in|am_crash|Force finishing|chromium.*(ERROR|crash)' /tmp/logcat.txt | tail -150 > shots/logcat.txt");
+  setInterval(keep, 5000).unref(); process.on('exit', keep);
   const start = () => sh('adb shell am start -W -n com.miu.oyun/.MainActivity');
   const t0 = Date.now(); log('acilis', start().split('\n').filter(x => /Status|TotalTime/.test(x)).join(' '));
   await connect(); await sleep(8000); shot('acilis');
