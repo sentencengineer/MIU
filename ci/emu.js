@@ -29,6 +29,7 @@ async function tap(sel) {
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   return true;
 }
+const alive = () => sh('adb get-state') === 'device';
 const focus = () => sh("adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'");
 const size = () => js('innerWidth+"x"+innerHeight');
 (async () => {
@@ -43,15 +44,8 @@ const size = () => js('innerWidth+"x"+innerHeight');
   log('supabase erisim', await js(`fetch('https://ozukqqjdhqhegrbnezyd.supabase.co/auth/v1/health',{headers:{apikey:'sb_publishable_BKROYZhxJK7os7iEesuQlQ_jse5LQ2C'}}).then(r=>r.status,e=>String(e))`));
   sh('adb shell settings put system accelerometer_rotation 0'); sh('adb shell settings put system user_rotation 1'); await sleep(4000);
   log('yan cevirince', await size()); shot('yan'); sh('adb shell settings put system user_rotation 0'); await sleep(3000);
-  for (const m of ['ok', 'es', 'rd', 'vm', 'rz', 'bl', 'ab', 'yr', 'kk']) {
-    await js('showMenu()'); await sleep(1500);
-    await js(`localStorage.removeItem('miu-tut-${m}');launch('${m}');1`); await sleep(5000); shot(m + '_ogretici');
-    const a = await js(`document.querySelector('#tbox p')?.textContent||''`);
-    const tapped = await tap('#tbox .tnext'); await sleep(3500);
-    log(m, { kutu: !!a, dokunma: tapped, sonraDegisti: a !== await js(`document.querySelector('#tbox p')?.textContent||''`) });
-    await js(`localStorage.setItem('miu-tut-${m}','1');showMenu()`); await sleep(1500);
-    await js(`launch('${m}');1`); await sleep(7000); shot(m + '_oyun');
-  }
+  await js(`localStorage.setItem('miu-tut-ok','1');launch('ok');1`); await sleep(6000); shot('yazi_tipi_oyun');
+  log('yazi tipi oyunda', await js(`document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family+' '+f.weight).slice(0,8))`));
   log('geri tusu oncesi', focus()); sh('adb shell input keyevent 4'); await sleep(2500); log('geri tusu sonrasi', focus()); shot('geri_tusu');
   if (!/com\.miu\.oyun/.test(focus())) { start(); await connect(); await sleep(6000); }
   await js(`localStorage.setItem('emu-kalici','evet');1`); await sleep(2000);
@@ -65,6 +59,16 @@ const size = () => js('innerWidth+"x"+innerHeight');
   log('mikrofon penceresi', b ? 'cikti' : 'CIKMADI');
   if (b) { sh(`adb shell input tap ${(+b[1] + +b[3]) / 2} ${(+b[2] + +b[4]) / 2}`); await sleep(4000); }
   log('mikrofon', await js('window.__mic||"cevap yok"'));
+  for (const m of ['ok', 'es', 'rd', 'vm', 'rz', 'bl', 'ab', 'yr', 'kk']) {
+    if (!alive()) throw new Error('sanal telefon kapandi, mod: ' + m);
+    await js('showMenu()'); await sleep(1500);
+    await js(`localStorage.removeItem('miu-tut-${m}');launch('${m}');1`); await sleep(5000); shot(m + '_ogretici');
+    const a = await js(`document.querySelector('#tbox p')?.textContent||''`);
+    const tapped = await tap('#tbox .tnext'); await sleep(3500);
+    log(m, { kutu: !!a, dokunma: tapped, sonraDegisti: a !== await js(`document.querySelector('#tbox p')?.textContent||''`) });
+    await js(`localStorage.setItem('miu-tut-${m}','1');showMenu()`); await sleep(1500);
+    await js(`launch('${m}');1`); await sleep(7000); shot(m + '_oyun');
+  }
   log('sayfa hatalari', errors.slice(0, 10));
   log('cokme', sh("adb logcat -d -b crash | grep -c 'com.miu.oyun' || true"));
   process.exit(0);
