@@ -1,0 +1,20 @@
+12-26 01:31:02.484 E/ActivityManager(  545): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-26 01:31:02.484 E/ActivityManager(  545):   1.7% 151/lmkd: 0% user + 1.7% kernel
+12-26 01:31:02.603 I/WindowManager(  545): WIN DEATH: Window{5f486f3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-26 01:31:55.826 I/init    (    0): processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-26 01:31:55.832 I/init    (    0): processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-26 01:31:55.835 I/init    (    0): starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-26 01:31:55.841 I/init    (    0): ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5602
+12-26 01:31:55.665 I/lowmemorykiller(  151): lmkd data connection established
+12-26 01:31:55.850 I/lowmemorykiller(  151): Using psi monitors for memory pressure detection
+12-26 01:31:55.850 I/lowmemorykiller(  151): Properties reinitilized
+12-26 01:31:55.901 I/lowmemorykiller( 5602): lmkd updated properties successfully
+12-26 01:31:55.901 I/lowmemorykiller(  151): lmkd data connection dropped
+12-26 01:31:55.901 I/lowmemorykiller(  151): closing lmkd data connection
+12-26 01:31:56.107 I/init    (    0): Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5602) exited with status 0 oneshot service took 0.267000 seconds in background
+12-26 01:31:56.117 I/init    (    0): Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5602) process group...
+12-26 01:32:40.701 I/ActivityManager(  545): Killing 3903:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 905): isolated not needed
+12-26 01:32:54.068 I/ActivityManager(  545): Killing 3715:com.miu.oyun/u0a192 (adj 0): stop com.miu.oyun due to from pid 6521
+12-26 01:32:54.069 I/ActivityManager(  545): Killing 6419:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a192i1 (adj 0): isolated not needed
+12-26 01:32:54.070 W/ActivityTaskManager(  545): Force removing ActivityRecord{86a2f12 u0 com.miu.oyun/.MainActivity t9 f}}: app died, no saved state
+12-26 01:32:54.161 I/WindowManager(  545): WIN DEATH: Window{40ce11c u0 com.miu.oyun/com.miu.oyun.MainActivity}

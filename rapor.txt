@@ -1,0 +1,24 @@
+kurulum Performing Streamed Install
+Success
+acilis Status: ok TotalTime: 6187
+ekran acilis uygulama-pid=3715 kare=1
+ortam 
+kural resmi yuklendi 900
+yazi tipi false
+supabase erisim 200
+yan cevirince 412x842
+ekran yan uygulama-pid=3715 kare=2
+ekran yazi_tipi_oyun uygulama-pid=3715 kare=3
+yazi tipi oyunda ["Fredoka 600","Fredoka 700","Nunito 700"]
+geri tusu oncesi topResumedActivity=ActivityRecord{1088ab1 u0 com.miu.oyun/.MainActivity t8}
+geri tusu sonrasi topResumedActivity=ActivityRecord{c806735 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ekran geri_tusu uygulama-pid=3715 kare=4
+kapat-ac sonrasi veri evet
+ekran mikrofon_izni uygulama-pid=6536 kare=5
+mikrofon penceresi cikti
+mikrofon izin verildi, ses kanali 1
+ekran ok_ogretici uygulama-pid=6536 kare=6
+ok {"kutu":true,"dokunma":true,"sonraDegisti":true}
+ekran ok_oyun uygulama-pid= kare=7
+TEST DURDU sanal telefon kapandi, mod: es
+ekran durdu uygulama-pid= kare=8
