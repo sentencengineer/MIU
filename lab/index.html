@@ -1061,7 +1061,15 @@ let FIT=1;
 const COLORS=['sari','mavi','yesil','murdum','turuncu','pembe','eflatun'];
 const CN={sari:_t`Sarı`,mavi:_t`Mavi`,yesil:_t`Yeşil`,murdum:_t`Mürdüm`,turuncu:_t`Turuncu`,pembe:_t`Pembe`,eflatun:_t`Eflatun`};
 const CH={sari:'#f2cf5b',mavi:'#6fa9cf',yesil:'#9bc65a',murdum:'#6a2f57',turuncu:'#e0704f',pembe:'#c0668f',eflatun:'#8d7cc4'};
-const NAMES=['Pamuk','Zeytin','Tekir','Mırmır','Boncuk','Şakir','Duman','Fındık','Limon','Kömür'];
+/* bot adları dile göre; aynı sıra = aynı koltuk (online'da sıra numarası taşınır) */
+const BOTN={tr:['Pamuk','Zeytin','Tekir','Mırmır','Boncuk','Şakir','Duman','Fındık','Limon','Kömür'],
+en:['Bella','Oliver','Milo','Luna','Cleo','Oreo','Smokey','Ginger','Pepper','Shadow'],
+de:['Mimi','Moritz','Minka','Charly','Lilly','Mauzi','Fritzi','Flocke','Lucy','Krümel'],
+fr:['Minou','Caramel','Chipie','Filou','Praline','Biscotte','Moka','Noisette','Plume','Câline'],
+es:['Michi','Canela','Pelusa','Bigotes','Coco','Nube','Trufa','Copito','Luna','Mishi'],
+pt:['Mel','Chico','Amora','Pipoca','Paçoca','Cacau','Jujuba','Bichano','Nina','Fumaça'],
+ru:['Барсик','Мурка','Васька','Рыжик','Пушок','Соня','Кузя','Муся','Тишка','Снежок']};
+const NAMES=BOTN[MIUL.lang]||BOTN.tr;
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -4038,6 +4046,8 @@ function netMsg(d,m){
   if(d.t==='pace'&&fromHost&&PACES.some(p=>p[0]===d.v)){NETL.paceH=d.v;syncHud();return}
   if(d.t==='chat'){if(typeof chatIn==='function')chatIn(d,m);return}
   if(d.t==='go'){
+    /* bot adlarını kendi dilimde göster; bir oyuncunun adıyla çakışıyorsa kurucununki kalır */
+    if(Array.isArray(d.seats)){const used=new Set(d.seats.filter(x=>x&&x.p).map(x=>String(x.n).toLowerCase()));d.seats.forEach(x=>{const n=x&&!x.p&&NAMES[x.b];if(n&&!used.has(n.toLowerCase()))x.n=n})}
     if(fromHost&&PACES.some(p=>p[0]===d.pace)){NETL.paceH=d.pace;syncHud()}
     if(!fromHost||!Array.isArray(d.seats)||d.seats.length<2||d.seats.length>7||(d.game==='bl'&&d.seats.length<3)||!GAMEMAX[d.game])return;
     const sp=netSelfPeer();if(!d.seats.some(s=>s&&s.p===sp))return;
@@ -4107,7 +4117,7 @@ function netBuild(game,prev,opt){
   const keep=prev?prev.seats.filter(s=>s.p&&ps.some(p=>p.peer===s.p)):ps.slice(0,max).map(p=>({p:p.peer,n:cleanName(p.presence.n)}));
   keep.forEach(s=>seats.push({p:s.p,n:uniq(s.n)}));
   const pool=shuffle(NAMES.filter(n=>!used.has(n.toLowerCase())));
-  while(seats.length<max)seats.push({p:null,n:pool.pop()});
+  while(seats.length<max){const n=pool.pop();seats.push({p:null,n,b:NAMES.indexOf(n)})}
   return{sid:netRand().toString(36),game,opt:prev?prev.opt:opt,re:prev?1:0,seed:netRand(),start:prev?(prev.start+1)%max:Math.floor(Math.random()*max),seats}}
 function netBroadcastGo(cfg){NETL.tr.send({t:'go',sid:cfg.sid,game:cfg.game,seed:cfg.seed,start:cfg.start,opt:cfg.opt,pace:PACE,re:cfg.re?1:0,seats:cfg.seats})}
 function netStartHost(game,opt){
