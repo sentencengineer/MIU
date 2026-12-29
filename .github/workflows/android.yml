@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'rules/**', 'app/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'app/**', '.github/workflows/android.yml']
 permissions:
   contents: write
 concurrency:
@@ -22,7 +22,7 @@ jobs:
         working-directory: app
         run: |
           npm install --no-audit --no-fund
-          mkdir -p www && cp ../index.html www/ && cp -r ../rules www/
+          mkdir -p www && cp ../index.html www/
           npx cap add android
           python3 patch_android.py
           npx cap sync android
