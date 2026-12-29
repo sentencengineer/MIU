@@ -1,0 +1,21 @@
+12-29 15:34:25.567 E/chromium( 3836): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.miu.oyun/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-29 15:34:25.567 E/chromium( 3836): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-29 15:35:04.737 I/init    (    0): processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-29 15:35:04.747 I/init    (    0): processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-29 15:35:04.751 I/init    (    0): starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-29 15:35:04.757 I/init    (    0): ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5461
+12-29 15:35:04.582 I/lowmemorykiller(  153): lmkd data connection established
+12-29 15:35:04.627 I/lowmemorykiller(  153): Using psi monitors for memory pressure detection
+12-29 15:35:04.627 I/lowmemorykiller(  153): Properties reinitilized
+12-29 15:35:04.627 I/lowmemorykiller( 5461): lmkd updated properties successfully
+12-29 15:35:04.627 I/lowmemorykiller(  153): lmkd data connection dropped
+12-29 15:35:04.627 I/lowmemorykiller(  153): closing lmkd data connection
+12-29 15:35:04.829 I/init    (    0): Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5461) exited with status 0 oneshot service took 0.075000 seconds in background
+12-29 15:35:04.838 I/init    (    0): Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5461) process group...
+12-29 15:35:36.322 I/WindowManager(  547): ANR in Window{b91c4bf u0 com.miu.oyun/com.miu.oyun.MainActivity}. Reason:Input dispatching timed out (b91c4bf com.miu.oyun/com.miu.oyun.MainActivity (server) is not responding. Waited 5001ms for FocusEvent(hasFocus=false))
+12-29 15:35:38.261 I/ActivityManager(  547): Killing 4005:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-29 15:35:39.693 E/ActivityManager(  547): ANR in com.miu.oyun (com.miu.oyun/.MainActivity)
+12-29 15:35:50.750 I/ActivityManager(  547): Killing 3836:com.miu.oyun/u0a192 (adj 0): stop com.miu.oyun due to from pid 6272
+12-29 15:35:50.751 I/ActivityManager(  547): Killing 6174:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a192i1 (adj 0): isolated not needed
+12-29 15:35:50.751 W/ActivityTaskManager(  547): Force removing ActivityRecord{b74607 u0 com.miu.oyun/.MainActivity t9 f}}: app died, no saved state
+12-29 15:35:50.851 I/WindowManager(  547): WIN DEATH: Window{440f7ec u0 com.miu.oyun/com.miu.oyun.MainActivity}
