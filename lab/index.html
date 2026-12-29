@@ -91,14 +91,14 @@ body.tuton #myturn,body.tuton #hint{display:none!important}
 </svg>
 <div class="spl-bar"><div class="spl-track"><div class="spl-fill"></div></div><div class="spl-run"><svg class="spl-paw" viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" fill="#ffd34d" stroke="#fff" stroke-width="3"/><g fill="#8a4a1c"><ellipse cx="19" cy="23.5" rx="7" ry="5.6"/><circle cx="10.5" cy="17" r="3"/><circle cx="15.5" cy="11.5" r="3.2"/><circle cx="22.5" cy="11.5" r="3.2"/><circle cx="27.5" cy="17" r="3"/></g></svg></div></div>
 </div>
-<script>/* açılış ekranı: oyun hazır olunca kalkar; en az 1 sn görünür, ne olursa olsun 8 sn sonra kapanır */
+<script>/* açılış ekranı: oyun hazır olunca kalkar; en az 1 sn görünür, ne olursa olsun 30 sn sonra kapanır */
 (function(){var e=document.getElementById('splash'),t=Date.now(),g=0;
 function go(){if(g)return;g=1;var f=e.querySelector('.spl-fill'),r=e.querySelector('.spl-run');
 [[f,'translateX(0%)'],[r,'translateX(100%)']].forEach(function(a){var x=a[0],c=getComputedStyle(x).transform;x.style.animation='none';x.style.transform=c;x.offsetWidth;x.style.transition='transform .25s';x.style.transform=a[1]});
 setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},380)},280)}
 function ready(){var w=document.fonts&&document.fonts.ready||Promise.resolve();
 Promise.race([w,new Promise(function(k){setTimeout(k,2000)})]).then(function(){setTimeout(go,Math.max(0,1000-(Date.now()-t)))})}
-document.addEventListener('DOMContentLoaded',ready);setTimeout(go,8000)})();</script>
+document.addEventListener('DOMContentLoaded',ready);setTimeout(go,30000)})();</script>
 <!--/SPLASH-->
 <meta charset="utf-8">
 <title>MIU Lab</title>
