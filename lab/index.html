@@ -1027,7 +1027,7 @@ body:has(#menu:not([hidden])){background:transparent}
 .elim .ebox{position:relative;width:min(58vw,230px);z-index:1;animation:fxshake .5s .12s both}
 .elim.katil .ebox,.elim.me .ebox{width:min(70vw,280px)}
 .elim .fxc{animation:fxpop .45s cubic-bezier(.2,1.6,.4,1) both}
-.elim .fxc.drop{animation:fxdrop .7s cubic-bezier(.4,0,.6,1.4) both}
+.elim .fxc.drop{animation:fxdrop 1.2s cubic-bezier(.4,0,.6,1.4) both}
 .elim .ettl{z-index:2;font:700 clamp(30px,9vw,42px) var(--disp);color:#fff;-webkit-text-stroke:8px #3a1430;paint-order:stroke fill;text-align:center;padding:0 12px;animation:fxttl .5s .25s cubic-bezier(.2,1.7,.4,1) both}
 .elim.katil .ettl{color:#ff6f8a;transform:rotate(-3deg)}
 .elim .esub{z-index:2;color:#fff;font:700 15px var(--disp);background:rgba(0,0,0,.35);padding:4px 16px;border-radius:99px}
@@ -1889,10 +1889,12 @@ async function elimFx(c,o={}){
   const ttl=kind==='katil'?_t`Katil yakalandı`:kind==='me'?_t`Elendin!`:_t`${c.name} elendi`;
   d.innerHTML=`<i class="rays"></i>${o.card?`<div class="ecard"><img src="${o.card}" alt=""></div>`:''}<div class="ebox">${fxCat(c,'saskin')}</div><div class="ettl">${fxEsc(ttl)}</div>${kind==='bot'?'':`<div class="esub">${fxEsc(o.sub||(kind==='me'?_t`Oyunu izlemeye devam ediyorsun`:c.name))}</div>`}`;
   document.body.appendChild(d);fxPose(d);
-  const t=setTimeout(()=>{const x=d.querySelector('.fxc');if(x){mimik(x,'uzgun');x.classList.add('drop')}},Math.max(60,T(650)));
+  /* süre (ms): oyun hızına göre Yavaş / Normal / Hızlı / Çok hızlı */
+  const dur=(kind==='bot'?3400:4800)*({1.8:1.4,1:1,.5:.75,.15:.55}[effPace()]||1);
+  const t=setTimeout(()=>{const x=d.querySelector('.fxc');if(x){mimik(x,'uzgun');x.classList.add('drop')}},dur*.35);
   sfx(kind==='me'?'bad':'skull');vibe(kind==='bot'?30:[60,50,90]);
-  /* en fazla 3 sn (yavaş hızda da); oyundan çıkılırsa katman ekranda kalmaz */
-  try{await Promise.race([sleep(Math.min(kind==='bot'?1900:2900,3000/(SPEED*effPace()*.8))),new Promise(r=>d.addEventListener('click',r,{once:true}))])}
+  /* dokununca geçer; oyundan çıkılırsa katman ekranda kalmaz */
+  try{await Promise.race([sleep(dur/(SPEED*effPace()*.8)),new Promise(r=>d.addEventListener('click',r,{once:true}))])}
   finally{clearTimeout(t);d.classList.add('out');setTimeout(()=>d.remove(),260)}
 }
 function rcat(c){return c?`<div class="rcat">${c.el.querySelector('.catbox').innerHTML}</div>`:''}
