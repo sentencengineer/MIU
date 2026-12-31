@@ -1340,7 +1340,7 @@ function burstAt(e,o){const r=rectOf(e);FX.burst(r.x,r.y,o)}
 function floatText(e,txt,color){if(AUTO())return;const r=rectOf(e),d=document.createElement('div');d.className='floatt';d.textContent=txt;if(color)d.style.color=color;d.style.left=(r.x-30)+'px';d.style.top=(r.y-20)+'px';document.body.appendChild(d);FLY.add(d);
   const a=d.animate([{transform:'translateY(0) scale(.6)',opacity:0},{transform:'translateY(-30px) scale(1.2)',opacity:1,offset:.25},{transform:'translateY(-80px) scale(1)',opacity:0}],{duration:T(1400),easing:'ease-out'});a.onfinish=()=>{d.remove();FLY.delete(d)}}
 function flash(color){const f=$('#flash');f.style.background=color||'#fff';f.animate([{opacity:0},{opacity:.3,offset:.3},{opacity:0}],{duration:760,easing:'ease-out'})}
-function shake(){const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');setTimeout(()=>s.classList.remove('shake'),520)}
+function shake(t){if(AUTO()||!t||!t.animate||(window.LITE&&LITE.on))return;t.animate([{translate:'0 0'},{translate:'-5px 1px'},{translate:'5px -1px'},{translate:'-3px 0'},{translate:'2px 0'},{translate:'0 0'}],{duration:400,easing:'ease-out'})}
 /* uçan kart: kaynak ve hedef eleman ya da dikdörtgen */
 function fly(src,from,to,o={}){sfx('deal');
   if(AUTO())return Promise.resolve();
@@ -1866,7 +1866,7 @@ async function kk(){
     else exposed()}
   /* Vampir dışındaki tüm oyunda kalanların rengi sorguyla açığa çıktıysa, kalan tek kişi Vampir'dir: köy kazanır */
   function exposed(){if(winner||!katil.alive)return;const o=alive().filter(x=>x!==katil);if(o.length&&o.every(x=>x.revealed)){winner='village';reason=_t`Vampir dışındaki herkesin rengi sorguda açığa çıktı. Geriye kalan tek kişi Vampir: ${katil.name}.`}}
-  async function deathFx(p,wk){const c=p.cat;if(wk)await fly(wk.img,$('#rr')||chestEl,c.wrap,{w:54,dur:650});c.mood('shock',900);sfx('skull');await sleep(500);shake();flash('rgba(106,47,87,.8)');sfx('boom');FX.slam(c.wrap,2,{quiet:true});burstAt(c.wrap,{n:34,colors:[CH[p.color],'#fbf1dc','#6a2f57'],speed:7,shapes:['circle','paw']});
+  async function deathFx(p,wk){const c=p.cat;if(wk)await fly(wk.img,$('#rr')||chestEl,c.wrap,{w:54,dur:650});c.mood('shock',900);sfx('skull');await sleep(500);shake(c.wrap);flash('rgba(106,47,87,.8)');sfx('boom');FX.slam(c.wrap,2,{quiet:true});burstAt(c.wrap,{n:34,colors:[CH[p.color],'#fbf1dc','#6a2f57'],speed:7,shapes:['circle','paw']});
     c.die();upd();await sleep(700)}
   const deadCol=()=>new Set(graves.map(g=>g.color));
   const harmless=(k,dc)=>!k.cols.includes('murdum')||(k.kind==='hyb'&&dc.has(k.cols.find(c=>c!=='murdum')));
@@ -1925,7 +1925,7 @@ async function kk(){
       t.cat.mood('shock',1200);await banner(_t`Elendi!`,{icon:'paw',bg:'var(--turuncu)',fg:'#fff',sub:_t`${t.name} kimliğini açıyor`,ms:1100});
       setCenter(`<div class="cinfo">${chip(_t`${t.name} kimliği`)}</div><div class="revealrow lg"><div class="rc ${t===katil?'gr':''}" style="--i:0">${cimg({img:ART.pure[t.color],cols:[t.color,t.color]})}</div></div>`);sfx('flip');
       await sleep(1100);
-      if(t===katil){winner='village';reason=_t`Vampir ${t.name} sorguda yakalandı ve elendi (kimliği Mürdüm çıktı).`;t.revealed=true;t.cat.die();upd();sfx('boom');shake()}
+      if(t===katil){winner='village';reason=_t`Vampir ${t.name} sorguda yakalandı ve elendi (kimliği Mürdüm çıktı).`;t.revealed=true;t.cat.die();upd();sfx('boom');shake(t.cat.wrap)}
       else{kill(t,_t`Masum biri elendi.`);await deathFx(t)}}
     else{t.cat.mood('happy',1400);t.cat.say(_t`Oyunda kaldım!`,{kind:'yes',ms:1400});burstAt(t.cat.wrap,{n:18,colors:[CH[t.color],'#9bc65a','#fbf1dc']});sfx('good');await sleep(900)}
     learnVotes(t,q,m,votes,executed);
@@ -2486,7 +2486,7 @@ async function blTut(){
       b.querySelector('#go').onclick=()=>{b.innerHTML='';done()};up()});
     ui.show(Object.assign({pos:'top',target:()=>$('#pbtns')},o));await p;ui.hide();bid=v;who=0;C[0].say(`${v} kare ${CN[active]}`,{ms:1100});sfx('raise');paint();await sleep(700)};
   const myBtn=async(id,label,kind,o)=>{actOnly(C[0]);const p=tutBtn(id,label,kind);ui.show(Object.assign({pos:'top',target:()=>$('#pbtns .gbtn')},o));await p;ui.hide()};
-  const reveal=async(i,h,caller,o)=>{const n=cnt(h,active);C[caller].say(_t`BLÖF!`,{kind:'big alert',ms:1300});shake();sfx('bluff');await sleep(900);
+  const reveal=async(i,h,caller,o)=>{const n=cnt(h,active);C[caller].say(_t`BLÖF!`,{kind:'big alert',ms:1300});shake(C[caller].wrap);sfx('bluff');await sleep(900);
     setCenter(`<div class="cinfo">${chip(i?_t`${names[i]} elini açıyor`:_t`Elini açıyorsun`)}</div><div class="revealrow lg">${h.map((k,j)=>`<div class="rc ${k.cols.includes(active)?'gy':''}" style="--i:${j}">${cimg(k)}</div>`).join('')}</div><div class="cinfo">${chip(dotc(active)+' <b>'+n+'</b> / teklif <b>'+bid+'</b>')}</div>`);sfx('flip');await sleep(700);
     await ui.show(Object.assign({pos:'low',next:_t`Devam`},o));ui.hide()};
   const fate=async(i,card,lethal)=>{actOnly(C[i]);setCenter(`<div class="cinfo">${chip(_t`${i?names[i]+' · ':''}Elenme Çekilişi`)}${chip(`${_t`Aktif ${dotc(active)}`}${CN[active]}`)}</div><div class="revealrow"><div class="obj" id="dc"><div class="deck">${imgs(3)}</div></div></div>`);
@@ -2604,14 +2604,14 @@ async function abTut(){
     await ui.show({step:6,pos:'top',next:_t`Devam`,target:()=>cells[I(1,2)],text:_t`<b>Kırmızı pati</b>: doğru renk. Geminin öbür karesi komşularından biri.`});
     hand=hand.slice(1).concat(T2('yesil','yesil'));showHand(hand);
     Object.assign(m,{[I(1,1)]:[4],[I(1,2)]:[4],[I(0,1)]:[1]});
-    await shot(hand,hand[0],I(1,1),I(0,1),m,{capSel:{step:6,text:_t`Üstü mavi olabilir. Saf Mavi’yi seç.`},capRot:{step:6,text:_t`Yan çevir.`},capTap:{step:6,text:_t`At!`}});shake();
+    await shot(hand,hand[0],I(1,1),I(0,1),m,{capSel:{step:6,text:_t`Üstü mavi olabilir. Saf Mavi’yi seç.`},capRot:{step:6,text:_t`Yan çevir.`},capTap:{step:6,text:_t`At!`}});shake($('#center'));
     await ui.show({step:6,pos:'top',next:_t`Devam`,target:boardT,text:_t`İki karesi de bulunan gemi <b>batar</b>: kırmızı çarpılar.`});
     /* son gemi */
     ui.hide();await banner(_t`Birkaç tur sonra`,{icon:'clock',bg:'var(--mavi)',fg:'#fff',sub:_t`3 gemi batırdın`,ms:1100});
     const f={[I(1,1)]:[4],[I(1,2)]:[4],[I(3,0)]:[4],[I(3,1)]:[4],[I(4,3)]:[4],[I(4,4)]:[4],[I(1,4)]:[3],[I(2,4)]:[2,'pembe']};
     board(_t`${nm[1]} tahtası`,[],f);hand=[T2('pembe','pembe'),T2('turuncu','turuncu'),T2('sari','mavi'),T2('yesil','eflatun')];showHand(hand);
     Object.assign(f,{[I(2,4)]:[4],[I(1,4)]:[4],});
-    await shot(hand,hand[0],I(2,4),I(3,4),Object.assign(f,{[I(3,4)]:[1]}),{capSel:{step:7,text:_t`Son geminin beyaz karesi Pembe. Saf Pembe’yi seç.`},capRot:{step:7,text:_t`Çevir.`},capTap:{step:7,text:_t`Bitir!`}});shake();
+    await shot(hand,hand[0],I(2,4),I(3,4),Object.assign(f,{[I(3,4)]:[1]}),{capSel:{step:7,text:_t`Son geminin beyaz karesi Pembe. Saf Pembe’yi seç.`},capRot:{step:7,text:_t`Çevir.`},capTap:{step:7,text:_t`Bitir!`}});shake($('#center'));
     await tutWin(C[0],_t`Kazandın!`,_t`Dört gemiyi de batırdın`);
     await tutInfo(ui,[_t`<b>4 gemiyi ilk batıran</b> kazanır.`],8,{last:_t`Oyuna başla`,anchor:'#hand'});
     ui.hide();tutSet('miu-tut-ab');return'again'
@@ -2677,7 +2677,7 @@ async function yrTut(){
     reset();const col=['sari','mavi'];for(let y=9;y>=3;y--)set(5,y,0,y===3?'mavi':col[y%2]);for(let x=9;x>=7;x--)set(x,5,1,'mavi');for(let x=1;x<=3;x++)set(x,5,3,'yesil');paint();
     hand=[T2('sari','mavi'),T2('sari','yesil'),T2('sari','pembe'),T2('sari','turuncu')];showHand(hand);
     await move(hand,hand[0],I(5,2),'mavi',I(5,1),{capSel:{step:6,text:_t`Üstteki üssün dibindesin. Kartı seç.`},capRot:{step:6,text:_t`<b>Çevir</b>.`},capTap:{step:6,text:_t`Üssün yanındaki kareye değ!`}});
-    alive[2]=false;C[2].die();shake();sfx('good');paint();await sleep(900);
+    alive[2]=false;C[2].die();shake(C[2].wrap);sfx('good');paint();await sleep(900);
     await ui.show({step:6,pos:'low',next:_t`Devam`,text:_t`Elendi! Her eleme <b>1 puan</b>; son rakibi eleyip oyunu bitiren <b>3 puan</b>.`});
     await ui.show({step:7,pos:'top',next:_t`Devam`,target:()=>cells[I(5,9)],text:_t`Dikkat: rakip rengi <b>senin üssünün yanına</b> değerse sen elenirsin.`});
     /* son iki rakip */
@@ -2686,7 +2686,7 @@ async function yrTut(){
     alive[3]=false;for(let i=0;i<YS;i++)if(own[i]===3&&yBaseOf[i]<0){own[i]=-1;colr[i]=-1}C[3].die();paint();
     await ui.show({step:8,pos:'low',next:_t`Devam`,text:_t`Bir rakip daha elendi. Geriye yalnız sağdaki kaldı.`});
     await move(hand,hand[0],I(9,5),'sari',I(9,4),{capSel:{step:8,text:_t`Son hamle: kartı seç.`},capRot:{step:8,text:_t`<b>Çevir</b>.`},capTap:{step:8,text:_t`Sağ üssün yanına değ!`}});
-    alive[1]=false;C[1].die();shake();paint();
+    alive[1]=false;C[1].die();shake(C[1].wrap);paint();
     await tutWin(C[0],_t`Son kalan sensin!`,_t`Oyunu bitiren eleme: 3 puan`);
     await tutInfo(ui,[_t`<b>Son kalan</b> kazanır.`,_t`30 turda kimse kalamazsa <b>en çok karesi</b> olan kazanır (1 puan); eşitse berabere.`],8,{last:_t`Oyuna başla`,pos:'low'});
     ui.hide();tutSet('miu-tut-yr');return'again'
@@ -2716,7 +2716,7 @@ async function kkTut(){
     const f=$('#felt'),nr=document.createElement('div');nr.id='nrev';nr.innerHTML=cards.map((k,i)=>`<div class="rc ${isSafM(k)?'gy':(k.kind==='hyb'&&k.cols.includes('murdum')?'gr':'')}" style="--i:${i}">${cimg(k)}</div>`).join('');
     nr.style.left=(f.offsetLeft+f.offsetWidth/2)+'px';nr.style.top=(f.offsetTop+f.offsetHeight/2)+'px';nr.style.width=Math.round(f.offsetWidth*.96)+'px';$('#ring').appendChild(nr);sfx('flip');await sleep(1200);
     await ui.show(Object.assign({pos:'low',next:_t`Devam`},o));ui.hide();nr.remove();open=false;setTod('day')};
-  const kill=async i=>{alive[i]=false;C[i].mood('shock',800);sfx('skull');shake();await sleep(400);C[i].die();paint();await sleep(500)};
+  const kill=async i=>{alive[i]=false;C[i].mood('shock',800);sfx('skull');shake(C[i].wrap);await sleep(400);C[i].die();paint();await sleep(500)};
   try{
     ui.hide();await tutIntro(_t`Vampir Köylü`);hand=[T2('murdum','murdum'),T2('murdum','sari'),T2('yesil','mavi'),T2('turuncu','pembe')];paint();await sleep(400);
     await ui.show({step:1,pos:'top',next:_t`Devam`,target:()=>C[0].el,text:_t`7 kedi, biri gizli <b>Vampir</b> (Mürdüm). Sen <b>Sarı köylüsün</b>; kimliğini yalnız sen bilirsin.`});
@@ -2744,7 +2744,7 @@ async function kkTut(){
     setCenter(`<div class="cinfo">${chip(_t`${nm[KAT]} elini gösteriyor`)}${chip(_t`${dotc('murdum')} <b>${cnt(sh,'murdum')}</b> Mürdüm karesi`)}</div><div class="revealrow lg">${sh.map((k,i)=>`<div class="rc ${k.cols.includes('murdum')?'gr':''}" style="--i:${i}">${cimg(k)}</div>`).join('')}</div><div class="board"><small>${_t`Elensin`}</small><span class="num" id="vi">0</span><span>·</span><span class="num" id="vb">0</span><small>${_t`Kalsın`}</small></div>`);sfx('flip');await sleep(1200);
     {const p=tutBtn('i',_t`Elensin`,'d');ui.show({step:8,pos:'top',dim:'soft',target:()=>$('#pbtns .gbtn'),text:_t`Sorgulanan dışında herkes oy verir. Eşitlikte oyunda kalır. Sen <b>Elensin</b> de.`});await p;ui.hide()}
     let inf=1,ber=0;$('#vi').textContent=1;/* sen */for(const[i,y]of[[1,1],[4,1],[5,0],[6,1]]){C[i].say(y?_t`Elendi!`:_t`Kalsın`,{kind:y?'alert':'yes',ms:900});sfx(y?'bad':'pop');y?inf++:ber++;$('#vi').textContent=inf;$('#vb').textContent=ber;await sleep(450)}
-    await sleep(500);alive[KAT]=false;known.add(KAT);C[KAT].die();sfx('boom');shake();paint();
+    await sleep(500);alive[KAT]=false;known.add(KAT);C[KAT].die();sfx('boom');shake(C[KAT].wrap);paint();
     await tutWin(C[0],_t`Köy kazandı!`,_t`Sorguda Vampir’in kimliği açıldı`);
     await say1(8,_t`Masum biri için Elensin çıkarsa <b>elenir</b>. Kalsın çıkarsa kimse elenmez. İki durumda da sorguyu açan <b>Masum</b> olur ve 4 yeni kart alır.`);
     await say1(9,_t`<b>Köy</b> üç yoldan kazanır: Vampir elenir, <b>3. Kızıl Kalkan</b> gelir ya da Vampir dışında herkesin rengi sorguda açılır.`,{next:_t`Vampir’e geç`});
@@ -2872,7 +2872,7 @@ async function bluff(n){
         p.pas++;p.cat.mood('no',800);p.cat.say(_t`Pas! (${p.pas}/3)`,{kind:'no',ms:1400});sfx('pass');upd();
         await sleep(500);cur=nextA(cur);continue}
       if(act.type==='call'){
-        p.cat.mood('angry',1400);p.cat.say(_t`BLÖF!`,{kind:'big alert',ms:1600,meow:true});shake();flash('rgba(224,112,79,.6)');sfx('bluff');MUSIC.tension(0);if(!p.human)FX.slam(p.cat.wrap,2);
+        p.cat.mood('angry',1400);p.cat.say(_t`BLÖF!`,{kind:'big alert',ms:1600,meow:true});shake(p.cat.wrap);flash('rgba(224,112,79,.6)');sfx('bluff');MUSIC.tension(0);if(!p.human)FX.slam(p.cat.wrap,2);
         p.cat.look&&p.cat.look(bidder.cat.wrap);await banner(_t`BLÖF!`,{icon:'bolt',bg:'var(--turuncu)',fg:'#fff',ms:900});
         const q=bidder,n=cnt(q.hand,active);cnts={};paint();q.cat.active(true);
         setCenter(`<div class="cinfo">${chip(q.human?_t`Elini açıyorsun`:_t`${q.name} elini açıyor`)}</div>
@@ -2907,7 +2907,7 @@ async function bluff(n){
   {const _rk=w.human?1:(window.__blRk||2);window.__blRk=0;xpGame('bl',{won:!!w.human,rk:_rk,h:XH(cfg),n:XN(cfg,n)})}
   const res=await showResult({title:w.human?_t`Renk Ustası sensin!`:_t`${w.name} Renk Ustası`,sub:w.human?_t`Son ayakta kalan sensin.`:_t`Son ayakta kalan o oldu.`,html:rcat(w.cat)+sesTable(P.map(p=>p.name))+(onlineGuest?`<div class="cinfo" style="margin-top:6px">${_t`Kurucu yeni oyunu başlatınca devam eder`}</div>`:''),buttons:(onlineGuest?[]:[{id:'again',label:_t`Tekrar oyna`,kind:'p'}]).concat([{id:'menu',label:_t`Menü`,kind:'n',auto:true}])});
   if(res==='again'&&cfg)netNext();return res}
-async function deathFx2(p){const c=p.cat;await banner(p.human?_t`Elendin!`:_t`Eyvah!`,{icon:'paw',bg:'var(--murdum)',fg:'#fff',sub:p.human?_t`Elendin`:`${p.name} elendi`,ms:1200,sfx:'boom'});shake();flash('rgba(106,47,87,.8)');
+async function deathFx2(p){const c=p.cat;await banner(p.human?_t`Elendin!`:_t`Eyvah!`,{icon:'paw',bg:'var(--murdum)',fg:'#fff',sub:p.human?_t`Elendin`:`${p.name} elendi`,ms:1200,sfx:'boom'});shake(c.wrap);flash('rgba(106,47,87,.8)');
   burstAt(c.wrap,{n:34,colors:['#fbf1dc','#6a2f57','#e0704f'],speed:7,shapes:['circle','paw']});c.mood('shock',700);await sleep(700)}
 
 /* ---------- Pati (eski adıyla Pati) ---------- */
@@ -3595,7 +3595,7 @@ async function amiral(){
       mainB.ghost(k,cells[0],cells[1]);await sleep(T(550));mainB.ghost(null);
       cells.forEach((c,i)=>{if(res.m[i]===2&&Menemy[c]!==3&&Menemy[c]!==4)MCe[c]=cols[i]});abApply(Menemy,cells,res.m,res.sunk,res.rc,MCe);abLearn(Kme,cells,cols,res.m,res.rc);
       mainB.mark(Menemy,true,MCe);sfxFor(res.m,res.sunk);
-      if(res.sunk.length){oppSunk+=res.sunk.length;shake();opp.cat.mood('sad',900);me.cat.mood('happy',900)}
+      if(res.sunk.length){oppSunk+=res.sunk.length;shake(mainB.el);opp.cat.mood('sad',900);me.cat.mood('happy',900)}
       else if(res.m.includes(2)){opp.cat.mood('shock',700);me.cat.mood('happy',700)}
       else if(res.m.includes(1))me.cat.mood('think',700);
       attLog.push({att:mi,cells,cols,m:res.m,sunk:res.sunk,rc:res.rc});window.__abMoves.push(['me',cells.join(','),res.m.join('')]);
@@ -3618,7 +3618,7 @@ async function amiral(){
       sideB.ghost(k,cells[0],cells[1]);opp.cat.look&&opp.cat.look(sideB.el);await sleep(T(650));sideB.ghost(null);
       cells.forEach((c,i)=>{if(res.m[i]===2&&Mown[c]!==3&&Mown[c]!==4)MCo[c]=cols[i]});abApply(Mown,cells,res.m,res.sunk,res.rc,MCo);abLearn(Kbot,cells,cols,res.m,res.rc);
       sideB.mark(Mown,true,MCo);sfxFor(res.m,res.sunk);if(res.m.includes(2)||res.sunk.length)FX.slam(sideB.el,res.sunk.length?2:1,{quiet:true});
-      if(res.sunk.length){meSunk+=res.sunk.length;shake();me.cat.mood('sad',900);opp.cat.mood('happy',900)}
+      if(res.sunk.length){meSunk+=res.sunk.length;shake(sideB.el);me.cat.mood('sad',900);opp.cat.mood('happy',900)}
       else if(res.m.includes(2)){me.cat.mood('shock',700);opp.cat.mood('happy',700)}
       attLog.push({att:oi,cells,cols,m:res.m,sunk:res.sunk,rc:res.rc});window.__abMoves.push(['opp',cells.join(','),res.m.join('')]);
       paint();sunkTxt();await sleep(T(900));
@@ -3916,7 +3916,7 @@ async function yol(){
     /* yolu kopan kareler soluk kalmaz, tahtadan kalkar: üsse bağlı olmayan kareler silinir */
     let lost=0;for(let e=0;e<4;e++)if(alive[e]){const cn=yConn(own,e);for(let i=0;i<YS;i++)if(own[i]===e&&yBaseOf[i]<0&&!cn[i]){own[i]=-1;colr[i]=-1;lost++}}
     mainB.paint(true);sfx(fl?'good':'put');
-    if(fl){if(!quick)shake();S.cat.mood('happy',800)}
+    if(fl){if(!quick)shake(mainB.el);S.cat.mood('happy',800)}
     window.__yrMoves.push([att?'me':'opp',a+','+b,fl,ca,cb,p]);
     paint();await sleep(quick?100:(att?500:700));return{pass:false,fl}}
 
@@ -3930,7 +3930,7 @@ async function yol(){
       dead.forEach(e=>{alive[e]=false;for(let i=0;i<YS;i++)if(own[i]===e&&yBaseOf[i]<0){own[i]=-1;colr[i]=-1}});
       let gain=0;if(dead.length){gain=aliveN()<=1?3:dead.length;sesAdd(seats[p].name,gain);pts[p]+=gain;dead.forEach(e=>kills.push([p,e]))}
       for(const e of dead){
-        order.push(e);const X=seats[e];paint();mainB.paint(true);X.cat.die&&X.cat.die();sfx(e===mi?'bad':'good');if(!quick)shake();
+        order.push(e);const X=seats[e];paint();mainB.paint(true);X.cat.die&&X.cat.die();sfx(e===mi?'bad':'good');if(!quick)shake(X.cat.wrap);
         X.cat.say&&X.cat.say(e===mi?_t`Elendim!`:_t`Elendim…`,{ms:1100});
         dock(chip('<b>'+X.name+'</b> elendi'));info();await sleep(quick?200:1300);
         if(e===mi){quick=true;await banner(_t`Elendin`,{icon:'paw',bg:'var(--murdum)',fg:'#fff',sub:_t`Oyun sen izlerken sürer`,ms:1100})}}
